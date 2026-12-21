@@ -59,6 +59,7 @@ export function connectImpact(document, window) {
   const panel = document.querySelector("[data-impact]");
   if (!panel) return;
   const money = panel.querySelector("[data-impact-value]");
+  const itemTotal = panel.querySelector("[data-impact-total]");
   const status = panel.querySelector("[data-impact-status]");
   const publishedAt = panel.querySelector("[data-impact-time]");
   const refreshButton = panel.querySelector("[data-impact-refresh]");
@@ -79,6 +80,8 @@ export function connectImpact(document, window) {
       const value = await loadImpact();
       const published = value.status === "published";
       for (const key of KEYS) panel.querySelector(`[data-count="${key}"]`).textContent = published ? numberFormat.format(value.totals[key]) : "Not yet published";
+      const count = published ? KEYS.reduce((total, key) => total + value.totals[key], 0) : null;
+      if (itemTotal) itemTotal.textContent = count === null ? "Not yet published" : numberFormat.format(count);
       money.textContent = published && value.estimatedValueCents !== null ? moneyFormat.format(value.estimatedValueCents / 100) : "Not yet published";
       publishedAt.hidden = !published;
       if (published) {
