@@ -82,7 +82,7 @@ export function connectImpact(document, window) {
       for (const key of KEYS) panel.querySelector(`[data-count="${key}"]`).textContent = published ? numberFormat.format(value.totals[key]) : "Not yet published";
       const count = published ? KEYS.reduce((total, key) => total + value.totals[key], 0) : null;
       if (itemTotal) itemTotal.textContent = count === null ? "Not yet published" : numberFormat.format(count);
-      money.textContent = published && value.estimatedValueCents !== null ? moneyFormat.format(value.estimatedValueCents / 100) : "Not yet published";
+      if (money) money.textContent = published && value.estimatedValueCents !== null ? moneyFormat.format(value.estimatedValueCents / 100) : "Not yet published";
       publishedAt.hidden = !published;
       if (published) {
         publishedAt.dateTime = value.updatedAt;
