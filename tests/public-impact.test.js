@@ -13,8 +13,8 @@ test("the release contains the reconciled item counts without a dollar estimate"
   assert.deepEqual(data, JSON.parse(await readFile("public/impact-summary.json", "utf8")));
   assert.equal(data.status, "published");
   assert.equal(data.estimatedValueCents, null);
-  assert.deepEqual(data.totals, { shoes: 0, clothing: 0, socks: 0, water: 0, food: 40, hygiene: 340, other: 0 });
-  assert.equal(formatImpactCounts(data.totals).total, "380");
+  assert.deepEqual(data.totals, { shoes: 0, clothing: 0, socks: 0, water: 30, food: 40, hygiene: 340, other: 0 });
+  assert.equal(formatImpactCounts(data.totals).total, "410");
 });
 
 test("published zeros are distinct from missing counts and all categories contribute once", () => {
