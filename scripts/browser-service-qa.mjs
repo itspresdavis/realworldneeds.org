@@ -151,6 +151,8 @@ async function run() {
     await client.connect();
     await Promise.all([client.call("Page.enable"), client.call("Runtime.enable")]);
     // Check the actual static routes before the more expensive atlas fixtures.
+    const { totals } = await (await fetch(`${HOST}/impact-summary.json`)).json();
+    const expectedTotal = Object.values(totals).reduce((sum, count) => sum + count, 0).toLocaleString("en-US");
     for (const width of [1440, 390, 320]) {
       await client.call("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
       for (const [route, heading] of [["our-story", "Why RWN?"], ["donate", "Donations"], ["impact", "RWN IMPACT"]]) {
@@ -173,7 +175,7 @@ async function run() {
             disabledDonation: document.querySelector("main button:disabled")?.textContent.includes("Coming soon"),
             impactReady: Boolean(impact && !impact.querySelector("[data-impact-refresh]").hidden &&
               impact.querySelector("#impact-heading").innerText === "ITEMS DISTRIBUTED BY RWN" &&
-              impact.querySelector("[data-impact-total]").innerText === "Not yet published" &&
+              impact.querySelector("[data-impact-total]").innerText === ${JSON.stringify(expectedTotal)} &&
               impact.querySelector("details[open]") && impact.querySelectorAll("[data-count]").length === 7),
           };
           return probe;
@@ -186,7 +188,7 @@ async function run() {
         if (width !== 320) await capture(client, `editorial-${route}-${width}.png`);
       }
     }
-    console.log("Editorial routes passed: desktop, 390px and 320px; truthful empty impact and disabled giving.");
+    console.log("Editorial routes passed at desktop, 390px and 320px with published item totals and disabled giving.");
     await verifyContactOnly({ client, navigate, evaluate, capture, qaDir: QA_DIR });
     await verifyConnectivityRecovery({ client, navigate, evaluate, capture, qaDir: QA_DIR });
     await verifyCatalogRecovery({ client, navigate, evaluate, capture, qaDir: QA_DIR });

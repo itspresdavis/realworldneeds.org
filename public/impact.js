@@ -2,6 +2,7 @@
 const KEYS = ["shoes", "clothing", "socks", "water", "food", "hygiene", "other"];
 const MAX_BYTES = 8_192;
 const COOLDOWN_MS = 15_000;
+const numberFormat = new Intl.NumberFormat("en-US");
 const whole = (value) => Number.isSafeInteger(value) && value >= 0;
 const exactKeys = (obj, expected) =>
   obj !== null && typeof obj === "object" && !Array.isArray(obj) &&
@@ -19,6 +20,18 @@ export function validImpact(value) {
   if (!Number.isFinite(date.valueOf()) || date.toISOString().replace(".000Z", "Z") !== value.updatedAt.replace(".000Z", "Z")) return false;
   return (value.estimatedValueCents === null || (whole(value.estimatedValueCents) && value.estimatedValueCents < 1e15)) &&
     exactKeys(value.totals, KEYS) && KEYS.every((key) => whole(value.totals[key]));
+}
+
+// The static page and the refresh action use the same verified category counts.
+export function formatImpactCounts(totals) {
+  const counts = {};
+  let total = 0;
+  for (const key of KEYS) {
+    counts[key] = totals ? numberFormat.format(totals[key]) : "Not yet published";
+    if (totals) total += totals[key];
+  }
+  counts.total = totals ? numberFormat.format(total) : "Not yet published";
+  return counts;
 }
 
 export async function loadImpact(request = fetch) {
@@ -62,7 +75,6 @@ export function connectImpact(document, window) {
   const status = panel.querySelector("[data-impact-status]");
   const publishedAt = panel.querySelector("[data-impact-time]");
   const refreshButton = panel.querySelector("[data-impact-refresh]");
-  const numberFormat = new Intl.NumberFormat("en-US");
   const showPublishedTime = () => {
     if (!publishedAt.dateTime) return;
     const label = window.RWNLanguage?.translate("Last published") ?? "Last published";
@@ -72,7 +84,7 @@ export function connectImpact(document, window) {
     publishedAt.textContent = `${label} · ${date} ET`;
   };
   window.addEventListener("rwn:languagechange", showPublishedTime);
-  let fetching = false, lastCheck = null, seen = false;
+  let fetching = false, lastCheck = null, seen = Boolean(publishedAt.dateTime);
   const refresh = async (manual = false) => {
     const now = window.performance.now();
     if (fetching) return;
@@ -86,10 +98,9 @@ export function connectImpact(document, window) {
     try {
       const value = await loadImpact();
       const published = value.status === "published";
-      for (const key of KEYS) panel.querySelector(`[data-count="${key}"]`).textContent = published ? numberFormat.format(value.totals[key]) : "Not yet published";
-      itemTotal.textContent = published
-        ? numberFormat.format(KEYS.reduce((sum, key) => sum + value.totals[key], 0))
-        : "Not yet published";
+      const counts = formatImpactCounts(value.totals);
+      for (const key of KEYS) panel.querySelector(`[data-count="${key}"]`).textContent = counts[key];
+      itemTotal.textContent = counts.total;
       publishedAt.hidden = !published;
       if (published) {
         publishedAt.dateTime = value.updatedAt;

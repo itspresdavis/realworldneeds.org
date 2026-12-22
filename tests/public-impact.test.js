@@ -1,16 +1,28 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { loadImpact, validImpact } from "../public/impact.js";
+import { formatImpactCounts, loadImpact, validImpact } from "../public/impact.js";
 
 const empty = { schemaVersion: 1, status: "unpublished", updatedAt: null, currency: "USD", estimatedValueCents: null, totals: null };
 const exampleCounts = { shoes: 2, clothing: 12, socks: 1, water: 4, food: 7, hygiene: 3, other: 0 };
 const published = { ...empty, status: "published", updatedAt: "2026-11-25T20:00:00Z", totals: exampleCounts };
 
-test("default release contains no fabricated distributions or dollar values", async () => {
+test("the release contains the reconciled item counts without a dollar estimate", async () => {
   const data = JSON.parse(await readFile("dist/impact-summary.json", "utf8"));
-  assert.deepEqual(data, empty);
   assert.equal(validImpact(data), true);
+  assert.deepEqual(data, JSON.parse(await readFile("public/impact-summary.json", "utf8")));
+  assert.equal(data.status, "published");
+  assert.equal(data.estimatedValueCents, null);
+  assert.deepEqual(data.totals, { shoes: 0, clothing: 0, socks: 0, water: 0, food: 40, hygiene: 340, other: 0 });
+  assert.equal(formatImpactCounts(data.totals).total, "380");
+});
+
+test("published zeros are distinct from missing counts and all categories contribute once", () => {
+  assert.equal(validImpact(empty), true);
+  assert.equal(formatImpactCounts(null).total, "Not yet published");
+  assert.equal(formatImpactCounts(null).food, "Not yet published");
+  assert.equal(formatImpactCounts(exampleCounts).other, "0");
+  assert.equal(formatImpactCounts(exampleCounts).total, "29");
 });
 
 test("verified counts can publish without an unsupported estimated value", () => {

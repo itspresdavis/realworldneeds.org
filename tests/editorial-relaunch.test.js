@@ -53,7 +53,7 @@ test("donations page announces coming soon without receiving payments", async ()
   assert.doesNotMatch(html, /<form|stripe\.com|paypal\.com|givebutter\.com/);
 });
 
-test("impact page has explicit units and a truthful no-script empty state", async () => {
+test("impact page includes the published total and all category counts without JavaScript", async () => {
   const html = await read("dist/impact.html");
   const english = html.replace(/<span data-rwn-label><span lang="en">([^<]+)<\/span><span lang="es">[^<]+<\/span><\/span>/g, "$1");
   assert.match(english, /<h1>RWN IMPACT<\/h1>/);
@@ -62,10 +62,17 @@ test("impact page has explicit units and a truthful no-script empty state", asyn
   assert.match(html, /<span lang="es">ARTÍCULOS DISTRIBUIDOS POR RWN<\/span>/);
   assert.doesNotMatch(html, /handed (out|to)|directly to (a person|recipients)|confirmar que se entregaron/i);
   assert.match(html, /type="module" src="\/impact\.js"/);
-  assert.match(english, /data-impact-total>Not yet published/);
+  const data = JSON.parse(await read("dist/impact-summary.json"));
+  const total = Object.values(data.totals).reduce((sum, count) => sum + count, 0);
+  assert.ok(english.includes(`data-impact-total>${total.toLocaleString("en-US")}</p>`));
+  assert.ok(english.includes(`datetime="${data.updatedAt}"`));
+  assert.doesNotMatch(html, /Not yet published|\{\{impact/i);
+  const rows = [...english.matchAll(/<dd data-count="(\w+)">([\d,]+)<\/dd>/g)];
+  assert.equal(rows.length, 7);
+  assert.deepEqual(Object.fromEntries(rows.map(([, key, count]) => [key, Number(count.replaceAll(",", ""))])), data.totals);
   assert.match(html, /<details class="editorial-impact-details" open>/);
-  assert.match(english, /Shoes<small>Pairs<\/small><\/dt><dd data-count="shoes">Not yet published<\/dd>/);
-  assert.match(english, /Clean socks<small>Pairs<\/small><\/dt><dd data-count="socks">Not yet published<\/dd>/);
+  assert.match(english, /Shoes<small>Pairs<\/small><\/dt><dd data-count="shoes">/);
+  assert.match(english, /Clean socks<small>Pairs<\/small><\/dt><dd data-count="socks">/);
   assert.match(english, /Hygiene<small>Individual items or sealed packs<\/small>/);
   assert.match(html, /Individual bottles/);
   assert.match(html, /Individual food units, not meals/);

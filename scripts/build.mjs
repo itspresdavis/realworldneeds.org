@@ -1,4 +1,4 @@
-import { validImpact } from "../public/impact.js";
+import { formatImpactCounts, validImpact } from "../public/impact.js";
 import { serviceActions, serviceAccessSummary, validateServiceAccess } from "../src/utils/service-access.js";
 import { isContactOnly, hasMapCoordinates, contactOnlyNotice } from "../src/utils/resource-location.js";
 import { phoneLinks, phoneMarkup } from "../src/utils/phone.js";
@@ -410,6 +410,17 @@ if (!validImpact(publicImpact)) throw new Error("Rejecting invalid public impact
 await cp("public", "dist", { recursive: true });
 // Publish only the validated, serialized aggregate, not the original source bytes.
 await writeFile("dist/impact-summary.json", `${JSON.stringify(publicImpact)}\n`);
+// Include the same numbers on first paint and when scripts or refresh requests fail.
+const impactCounts = formatImpactCounts(publicImpact.totals);
+const impactTemplate = await readFile("public/impact.html", "utf8");
+const impactHtml = impactTemplate.replace(/\{\{impact\.(\w+)\}\}/g, (_, key) => {
+  if (!Object.hasOwn(impactCounts, key)) throw new Error(`Unknown impact category: ${key}`);
+  return impactCounts[key];
+});
+const publishedTime = publicImpact.updatedAt
+  ? `<time data-impact-time datetime="${publicImpact.updatedAt}">Last published · ${publicImpact.updatedAt.slice(0, 16).replace("T", " ")} UTC</time>`
+  : '<time data-impact-time hidden></time>';
+await writeFile("dist/impact.html", impactHtml.replace("{{IMPACT_TIME}}", publishedTime));
 
 let builtIndex = await readFile("dist/index.html", "utf8");
 builtIndex = versionThreeReferences(versionIndexAssets(builtIndex, release), three);

@@ -55,20 +55,20 @@
       <section class="editorial-impact" id="impact-totals" aria-labelledby="impact-heading" data-impact>
 
         <h2 id="impact-heading">ITEMS DISTRIBUTED BY RWN</h2>
-        <p class="editorial-impact-value" data-impact-total>Not yet published</p>
+        <p class="editorial-impact-value" data-impact-total>{{impact.total}}</p>
         <p data-impact-status role="status"></p>
         <button class="editorial-refresh" type="button" data-impact-refresh hidden>Refresh totals</button>
-        <p class="editorial-stamp"><time data-impact-time aria-label="Last published" hidden></time></p>
+        <p class="editorial-stamp">{{IMPACT_TIME}}</p>
         <details class="editorial-impact-details" open>
           <summary>Totals by category</summary>
           <dl class="editorial-count-grid">
-            <div><dt>Shoes<small>Pairs</small></dt><dd data-count="shoes">Not yet published</dd></div>
-            <div><dt>Clothing<small>Individual articles, excluding shoes and socks</small></dt><dd data-count="clothing">Not yet published</dd></div>
-            <div><dt>Clean socks<small>Pairs</small></dt><dd data-count="socks">Not yet published</dd></div>
-            <div><dt>Drinking water<small>Individual bottles</small></dt><dd data-count="water">Not yet published</dd></div>
-            <div><dt>Food<small>Individual food units, not meals</small></dt><dd data-count="food">Not yet published</dd></div>
-            <div><dt>Hygiene<small>Individual items or sealed packs</small></dt><dd data-count="hygiene">Not yet published</dd></div>
-            <div><dt>Other essentials<small>Individual items</small></dt><dd data-count="other">Not yet published</dd></div>
+            <div><dt>Shoes<small>Pairs</small></dt><dd data-count="shoes">{{impact.shoes}}</dd></div>
+            <div><dt>Clothing<small>Individual articles, excluding shoes and socks</small></dt><dd data-count="clothing">{{impact.clothing}}</dd></div>
+            <div><dt>Clean socks<small>Pairs</small></dt><dd data-count="socks">{{impact.socks}}</dd></div>
+            <div><dt>Drinking water<small>Individual bottles</small></dt><dd data-count="water">{{impact.water}}</dd></div>
+            <div><dt>Food<small>Individual food units, not meals</small></dt><dd data-count="food">{{impact.food}}</dd></div>
+            <div><dt>Hygiene<small>Individual items or sealed packs</small></dt><dd data-count="hygiene">{{impact.hygiene}}</dd></div>
+            <div><dt>Other essentials<small>Individual items</small></dt><dd data-count="other">{{impact.other}}</dd></div>
           </dl>
         </details>
         <p>Each item counts once toward the total.</p>
