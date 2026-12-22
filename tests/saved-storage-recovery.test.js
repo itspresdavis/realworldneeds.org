@@ -34,6 +34,7 @@ function finderFixture({ denied = "", initial } = {}) {
   const document = { activeElement: null, dispatchEvent() {} }, nodes = new Map();
   const node = id => {
     if (!nodes.has(id)) nodes.set(id, { id, attributes: {}, hidden: false, textContent: "", innerHTML: "", events: {},
+      insertAdjacentHTML(position, html) { assert.equal(position, "beforeend"); this.innerHTML += html; },
       classList: { toggle() {} }, setAttribute(name, value) { this.attributes[name] = String(value); },
       focus() { document.activeElement = this; }, addEventListener(name, callback) { this.events[name] = callback; } });
     return nodes.get(id);

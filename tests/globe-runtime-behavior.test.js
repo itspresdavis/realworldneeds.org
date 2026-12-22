@@ -11,7 +11,7 @@ function section(start, end) {
   assert.ok(offset >= 0 && source.indexOf(end, offset) > offset);
   return source.slice(offset, source.indexOf(end, offset));
 }
-const inputSource = section('  const canvas = document.getElementById("globeCanvas");', '  const siteMenu =');
+const inputSource = section('  const canvas = document.getElementById("globeCanvas");', '  window.addEventListener("popstate", (event) => {');
 
 class ElementStub {
   constructor(kind = "") { this.kind = kind; this.listeners = new Map(); this.captured = new Set(); this.classList = { add() {}, remove() {}, toggle() {} }; }
@@ -203,7 +203,7 @@ test("mobile detail texture has one quarter of the decoded pixels and a bounded 
   }
   assert.deepEqual(dimensions, [4096, 2048]);
   assert.ok(bytes.length < 1_000_000, `Mobile texture is ${bytes.length} bytes`);
-  assert.match(source, /image\.src = window\.innerWidth <= 600[\s\S]{0,280}earth-blue-marble-mobile\.jpg/);
+  assert.match(source, /image\.src = largeSurface [^;]+earth-blue-marble-mobile\.jpg/);
 });
 
 
@@ -236,7 +236,7 @@ test("a long frame decays inertia without advancing rotation through the whole s
   f.advance(1000);
   assert.ok(Math.abs(f.state.rotationLon - 1.44) < 1e-9);
   assert.ok(Math.abs(f.state.rotationLat - 0.8) < 1e-9);
-  assert.ok(Math.abs(f.state.velocityLon - 1.98) < 1e-9);
+  assert.ok(f.state.velocityLon >= 0 && f.state.velocityLon < 0.2, "bounded momentum after a long stall");
 });
 
 test("focus completes on the current settled frame instead of needing another slow frame", () => {

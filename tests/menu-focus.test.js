@@ -45,6 +45,17 @@ test("outside click preserves focus deliberately moved to the search input", () 
   assert.equal(f.document.activeElement, f.input);
 });
 
+test("leaving the mobile menu with Tab closes it without taking focus back", () => {
+  const f = fixture();
+  f.document.activeElement = f.link;
+  f.menuEvents.focusout({ target: f.summary, relatedTarget: f.link });
+  assert.equal(f.menu.open, true);
+  f.document.activeElement = f.input;
+  f.menuEvents.focusout({ target: f.link, relatedTarget: f.input });
+  assert.equal(f.menu.open, false);
+  assert.equal(f.document.activeElement, f.input);
+});
+
 test("outside dismissal restores focus if it remained inside the closing menu", () => {
   const f = fixture();
   f.document.activeElement = f.link;

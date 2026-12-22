@@ -15,10 +15,23 @@
     font-family: var(--ui-font);
     color: var(--ui-ink);
     accent-color: var(--ui-green);
+    /* Don't rasterize both gradients across tens of thousands of pixels of results. */
     background: radial-gradient(ellipse 75% 27rem at 94% 0, #d6f5e9, transparent),
-      linear-gradient(#e8f2f7, var(--ui-mist) 32rem);
+      linear-gradient(#e8f2f7, var(--ui-mist)) var(--ui-mist);
+    background-size: 100% 32rem;
+    background-repeat: no-repeat;
   }
 
+  /* The shared header owns anchor clearance. Only the pinned results bar
+     needs an extra offset on links underneath it. */
+  #directory :is(.directory-record, .saved-services, .directory-results-anchor, .directory-global-results__heading) {
+    scroll-margin-top: 0;
+  }
+  @media (min-height: 580px) {
+    #directory .directory-global-results .directory-global-results__heading {
+      top: calc(var(--rwn-header-clearance, 6rem) - 12px);
+    }
+  }
   #directory :is(button, input, select, summary) { font-family: inherit; }
   #directory :is(a, button, select, summary):focus-visible {
     outline: 3px solid var(--ui-green);

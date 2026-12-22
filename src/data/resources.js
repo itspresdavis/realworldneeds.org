@@ -1361,6 +1361,52 @@ const BOSTON_FREE_CORE_IDS = new Set([
   "cardinal-medeiros-day"
 ]);
 
+// Shared rules are immutable during catalog initialization. Build once per release.
+const refinements = {
+  "father-joes-day-center": { secondaryCategories: ["food", "hygiene", "referral"] },
+  "la-regional-food-bank": {
+    kind: "locator",
+    locationPrecision: "coverage",
+    costNote: "Free food-help locator; partner eligibility rules vary"
+  },
+  "global-foodbanking-network": { kind: "locator", locationPrecision: "coverage" },
+  "foodbank-nsw-act": {
+    kind: "locator",
+    locationPrecision: "coverage",
+    costNote: "Free food-help locator; partner eligibility and access rules vary"
+  },
+  "wayside-kings-cross": {
+    secondaryCategories: ["clothing", "shelter", "referral"],
+    costNote: "Free showers, toiletries, emergency clothing, and support"
+  },
+  "wayside-bondi": {
+    secondaryCategories: ["clothing", "referral"],
+    costNote: "Free showers, toiletries, emergency clothing, and support"
+  },
+  "third-space-brisbane": {
+    secondaryCategories: ["clothing", "shelter", "referral"],
+    costNote: "Free showers, clothing support, and service navigation",
+    summary: "A seven-day drop-in center with hot showers, clothing and emergency relief, a safe place to rest, and housing navigation.",
+    services: ["Hot showers and day rest", "Clothing and emergency relief", "Housing and tenancy support"]
+  },
+  "auckland-homeground": {
+    secondaryCategories: ["referral"],
+    costNote: "Free meals and food parcels",
+    summary: "Auckland City Mission's HomeGround provides free community meals, food parcels, and a route to wider social support.",
+    services: ["Free community meals", "Food parcels", "Social-service navigation"]
+  },
+  "willing-hearts": { secondaryCategories: ["referral"] },
+  "evelyne-saller-centre": {
+    secondaryCategories: ["referral"],
+    costNote: "Free showers and laundry",
+    summary: "A City of Vancouver centre for low-income and at-risk adults with free showers, laundry, and practical community support.",
+    services: ["Free showers", "Free laundry", "Practical community support"]
+  },
+  "vancouver-homeless-services": { secondaryCategories: ["shelter", "hygiene"] },
+  "nz-family-services-directory": { secondaryCategories: [] },
+  "tafel-germany-finder": { category: "referral", secondaryCategories: [] }
+};
+
 function auditedResource(resource) {
   let next = { ...resource };
 
@@ -1372,51 +1418,6 @@ function auditedResource(resource) {
     next.costNote = "Free core homelessness services";
     next.secondaryCategories = (next.secondaryCategories || []).filter((type) => type !== "health");
   }
-
-  const refinements = {
-    "father-joes-day-center": { secondaryCategories: ["food", "hygiene", "referral"] },
-    "la-regional-food-bank": {
-      kind: "locator",
-      locationPrecision: "coverage",
-      costNote: "Free food-help locator; partner eligibility rules vary"
-    },
-    "global-foodbanking-network": { kind: "locator", locationPrecision: "coverage" },
-    "foodbank-nsw-act": {
-      kind: "locator",
-      locationPrecision: "coverage",
-      costNote: "Free food-help locator; partner eligibility and access rules vary"
-    },
-    "wayside-kings-cross": {
-      secondaryCategories: ["clothing", "shelter", "referral"],
-      costNote: "Free showers, toiletries, emergency clothing, and support"
-    },
-    "wayside-bondi": {
-      secondaryCategories: ["clothing", "referral"],
-      costNote: "Free showers, toiletries, emergency clothing, and support"
-    },
-    "third-space-brisbane": {
-      secondaryCategories: ["clothing", "shelter", "referral"],
-      costNote: "Free showers, clothing support, and service navigation",
-      summary: "A seven-day drop-in center with hot showers, clothing and emergency relief, a safe place to rest, and housing navigation.",
-      services: ["Hot showers and day rest", "Clothing and emergency relief", "Housing and tenancy support"]
-    },
-    "auckland-homeground": {
-      secondaryCategories: ["referral"],
-      costNote: "Free meals and food parcels",
-      summary: "Auckland City Mission's HomeGround provides free community meals, food parcels, and a route to wider social support.",
-      services: ["Free community meals", "Food parcels", "Social-service navigation"]
-    },
-    "willing-hearts": { secondaryCategories: ["referral"] },
-    "evelyne-saller-centre": {
-      secondaryCategories: ["referral"],
-      costNote: "Free showers and laundry",
-      summary: "A City of Vancouver centre for low-income and at-risk adults with free showers, laundry, and practical community support.",
-      services: ["Free showers", "Free laundry", "Practical community support"]
-    },
-    "vancouver-homeless-services": { secondaryCategories: ["shelter", "hygiene"] },
-    "nz-family-services-directory": { secondaryCategories: [] },
-    "tafel-germany-finder": { category: "referral", secondaryCategories: [] }
-  };
 
   if (refinements[next.id]) next = { ...next, ...refinements[next.id] };
   next.secondaryCategories = [...new Set(next.secondaryCategories || [])].filter((type) => type !== next.category);

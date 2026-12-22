@@ -13,7 +13,7 @@ test("production globe starts calm, zooms deeply, and preserves ordinary page sc
   assert.match(app, /PerspectiveCamera\(42, 1, 0\.02, 100\)/);
   assert.match(app, /globeViewProfile\(state\.zoom \* state\.ambientZoom/);
   assert.match(app, /minimumCameraDistance/);
-  assert.match(app, /new THREE\.SphereGeometry\(1, window\.innerWidth <= 600 \? 160 : 288, window\.innerWidth <= 600 \? 112 : 180\)/);
+  assert.match(app, /createGlobeSurface\(THREE, createGlobeTexture\(\), globeLandMask\)/);
   assert.match(app, /pointPickThresholdWorld/);
   assert.match(app, /classifyGlobeDragIntent/);
 

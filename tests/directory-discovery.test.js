@@ -113,6 +113,47 @@ function searchFixture({ country = "", category = "", query = "", restored = nul
   return { f, effects, frames };
 }
 
+test("View results reuses active searches but never jumps to a superseded query", async () => {
+  const { f } = searchFixture({ query: "food" });
+  const load = f.loadCatalog;
+  let searches = 0, jumps = 0;
+  f.loadCatalog = () => { searches++; return load(); };
+  f.cancelInput = f.stopRestore = () => {};
+  f.retry.hidden = true;
+  f.results.querySelector = () => ({ focus() {}, scrollIntoView() { jumps++; } });
+  const jump = source.slice(source.indexOf("const jumpToResults ="), source.indexOf('listen(show, "click"'));
+  vm.runInContext(jump + "\nglobalThis.jump = jumpToResults;", f);
+
+  const pending = f.apply();
+  await Promise.all([pending, f.jump()]);
+  await f.jump();
+  assert.equal(searches, 1, "pending and settled jumps share the original scan");
+  assert.equal(jumps, 2);
+
+  f.input.value = "health";
+  f.generation++;
+  const stale = f.jump();
+  f.generation++;
+  await stale;
+  assert.equal(jumps, 2, "later typing keeps focus in the search box");
+  await f.jump();
+  assert.equal(searches, 3);
+  assert.equal(jumps, 3);
+});
+
+test("scans stay cancellable even when filters exclude every row", async () => {
+  const { f } = searchFixture({ category: "water" });
+  const rows = Array.from({length: 512}, (_, i) => ({name: String(i), categoryLabels: ["Food"]}));
+  let clock = 0, pauses = 0;
+  f.loadCatalog = async () => ({records: rows});
+  f.performance = { now: () => clock += 10 };
+  f.scheduler = { async yield() { pauses++; f.generation++; } };
+  await f.apply();
+  assert.equal(pauses, 1);
+  assert.equal(f.visibleCount, 0, "a newer query superseded this scan");
+  assert.match(f.count.textContent, /Searching/);
+});
+
 test("country and need filters intersect while including countrywide finders honestly", async () => {
   const { f } = searchFixture({ country: "France", category: "food" });
   await f.apply();

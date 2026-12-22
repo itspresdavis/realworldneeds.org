@@ -36,13 +36,14 @@ test("finder and location failures have deterministic recovery paths", () => {
 });
 
 // Native Escape, replaced links and responsive focus behavior are exercised in menu-focus.test.js.
-test("mobile menu has guarded focus recovery for native controls and desktop reflow", () => {
-  const menu = app.slice(app.indexOf('  const siteMenu ='), app.indexOf('  window.addEventListener("popstate"', app.indexOf('  const siteMenu =')));
-  assert.match(menu, /const closeSiteMenu/);
-  assert.match(menu, /const repairSiteMenuFocus/);
-  assert.match(menu, /if \(restoreFocus\) repairSiteMenuFocus\(\)/);
+test("mobile menu has guarded focus recovery for native controls and desktop reflow", async () => {
+  const menu = await readFile(new URL("../public/page-menu.js", import.meta.url), "utf8");
+  assert.match(menu, /function closeMenu\(\)/);
+  assert.match(menu, /function repairFocus\(\)/);
+  assert.match(menu, /if \(restore\) repairFocus\(\)/);
   assert.match(menu, /event\.defaultPrevented \|\| event\.isComposing/);
-  assert.match(menu, /window\.innerWidth > 900/);
+  assert.match(menu, /!compact\.matches && getComputedStyle\(menu\)\.display === "none"/);
+  assert.doesNotMatch(app, /const siteMenu =/);
 });
 
 test("maintainers can run prompt-required interaction and abuse quality gates", () => {

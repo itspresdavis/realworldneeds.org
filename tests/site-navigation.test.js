@@ -5,13 +5,18 @@ import { siteHeader } from '../scripts/site-shell.mjs';
 import { translateInterfaceText } from '../src/utils/interface-copy.js';
 
 test('every public surface keeps the same navigation destinations and order', () => {
-  const expected = ['/', '/impact', '/our-story', '/get-involved', '/contact'];
+  const expected = ['/', '/directory', '/impact', '/our-story', '/get-involved', '/contact'];
   for (const path of ['/', '/directory', '/directory/page/2', '/service/bowery-mission', '/our-story', '/get-involved', '/contact', '/impact', '/donate']) {
     const header = siteHeader(path);
     const navs = [...header.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)];
     assert.equal(navs.length, 2, path);
     for (const [, nav] of navs) {
       assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(match => match[1]), expected, path);
+      if (path.startsWith('/directory') || path.startsWith('/service/')) {
+        const hint = path === '/directory' ? 'page' : 'location';
+        assert.ok(nav.includes(`href="/directory" aria-current="${hint}"`), path);
+        assert.match(nav, /<span lang="es">Directorio<\/span>/);
+      }
       assert.equal((nav.match(/lang="es"/g) || []).length, expected.length, path);
     }
     assert.equal((header.match(/rwn-language-control/g) || []).length, 1);

@@ -61,3 +61,7 @@ test("point picking keeps touch targets larger while becoming more precise at de
   assert.ok(touchDeep < touchWide);
   assert.ok(touchDeep >= 0.0055);
 });
+
+test("the zoom-out control keeps moving below world view", () => {
+  assert.ok(globeViewProfile(.82).opticalZoom < globeViewProfile(1).opticalZoom);
+});

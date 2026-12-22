@@ -18,7 +18,7 @@ test("public pages share one task-first navigation order and an explicit mobile 
     text("dist/transparency.html"),
     text("dist/editorial-policy.html")
   ]);
-  const expected = ["Home", "Impact", "Why RWN?", "Get Involved", "Contact"];
+  const expected = ["Home", "Directory", "Impact", "Why RWN?", "Get Involved", "Contact"];
   for (const html of pages) {
     assert.deepEqual(primaryLabels(html), expected);
     assert.match(html, /class="rwn-page-menu"/);

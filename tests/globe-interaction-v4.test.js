@@ -10,8 +10,8 @@ test("globe source uses the audited deep-view profile", async () => {
   const app = await text("src/app.js");
   assert.match(app, /return window\.innerWidth <= 600 \? 8\.0 :\s*12\.0/);
   assert.match(app, /globeViewProfile\(state\.zoom \* state\.ambientZoom/);
-  assert.match(app, /new THREE\.SphereGeometry\(1, window\.innerWidth <= 600 \? 160 :\s*288/);
-  assert.match(app, /const dprCap = width < 720/);
+  assert.match(app, /createGlobeSurface\(THREE, createGlobeTexture\(\), globeLandMask\)/);
+  assert.match(app, /const dprCap = width < 480/);
   assert.match(app, /interactionSettled && state\.zoom > 1\.35/);
   assert.match(app, /interactionSettled && state\.zoom > detailTextureZoom/);
 });
@@ -20,7 +20,7 @@ test("build output preserves the source globe profile without post-build patchin
   const app = await text("dist/src/app.js");
   assert.match(app, /return window\.innerWidth <= 600 \? 8\.0 :\s*12\.0/);
   assert.match(app, /globeViewProfile\(state\.zoom \* state\.ambientZoom/);
-  assert.match(app, /new THREE\.SphereGeometry\(1, window\.innerWidth <= 600 \? 160 :\s*288/);
+  assert.match(app, /createGlobeSurface\(THREE, createGlobeTexture\(\), globeLandMask\)/);
 });
 
 test("single-touch map ownership distinguishes scroll, rotation and pinch", async () => {
@@ -50,7 +50,8 @@ test("HD globe loading remains bandwidth aware", async () => {
   const app = await text("src/app.js");
   assert.match(app, /navigator\.connection\?\.saveData/);
   assert.match(app, /connectionType === "slow-2g" \|\| connectionType === "2g"/);
-  assert.match(app, /window\.innerWidth <= 600 \? 4096 :\s*8192/);
+  assert.match(app, /maxTextureSize >= 8192/);
+  assert.match(app, /state.zoom >= 6 && window.innerWidth > 900/);
 });
 
 test("the build no longer rewrites application source after bundling", async () => {

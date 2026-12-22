@@ -13,12 +13,7 @@
     --rwn-max: var(--ui-max);
   }
   .rwn-professional .finder, #root .preboot-finder {
-    --sky: #031828;
-    background:
-      radial-gradient(ellipse at 74% 36%, #006f784f, transparent 43%),
-      radial-gradient(ellipse at 38% 0%, #00799747, transparent 40%),
-      radial-gradient(ellipse at 9% 80%, #015e603d, transparent 35%),
-      linear-gradient(130deg, #041c30, var(--sky) 45%, #021521);
+    background: linear-gradient(130deg, #041c30, #063348 45%, #021521);
     border: 0;
     isolation: isolate;
     position: relative;
@@ -310,6 +305,26 @@
     height: calc(100% - var(--map-y) - var(--map-foot));
     width: 100%;
   }
+  .rwn-professional .globe-stage .globe-pin {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
+    touch-action: pan-y;
+    transition: none;
+    will-change: auto;
+  }
+  .rwn-professional .globe-stage .globe-pin > span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+  }
+  .rwn-professional .globe-stage .globe-pin:focus-visible {
+    outline: 2px solid #bfffea;
+    outline-offset: 1px;
+  }
+  .rwn-professional .globe-stage .globe-pin:is(:hover, :focus-visible) { z-index: 1001 !important; }
+  .rwn-professional .globe-stage .globe-pin-layer { contain: layout style; }
   .rwn-professional .globe-stage .globe-meta { inset: .3rem 0 auto; }
   .rwn-professional .globe-meta > div:first-child { display: flex; align-items: center; gap: .7rem; }
   .rwn-professional .globe-meta .status-dot {
@@ -325,7 +340,7 @@
     background-color: #103949c9;
     border: 1px solid #9dd6db73;
     box-shadow: inset 0 1px 1px #b9e5fb29, 0 8px 20px #00111b33;
-    backdrop-filter: blur(12px);
+    backdrop-filter: none;
     border-radius: .8rem;
     color: white;
   }
@@ -362,6 +377,16 @@
     border-radius: 1rem;
     box-shadow: 0 10px 36px #001b333d;
     color: var(--ui-ink);
+  }
+  .rwn-professional .globe-cluster-tray [data-more-in-group] {
+    width: 100%;
+    min-height: 44px;
+    color: var(--ui-green);
+    background: var(--ui-mist);
+    border: 1px solid var(--ui-line);
+    border-radius: .6rem;
+    font: 650 .93rem var(--ui-font);
+    cursor: pointer;
   }
   .rwn-professional .globe-cluster-tray__list button { padding-block: .9rem; }
   .rwn-professional .globe-cluster-tray__list strong { font-size: .95rem; }

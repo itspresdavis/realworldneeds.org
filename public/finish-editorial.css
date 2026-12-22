@@ -222,7 +222,7 @@
   .editorial-story-nav { padding-bottom: 1.3rem; }
   .editorial-story .editorial-chapter { padding-block: clamp(1.6rem, 3.5vw, 2.8rem); }
   .editorial-story .editorial-chapter:last-child { border-bottom: none; }
-  .editorial-page main:not(.account-layout) [id] { scroll-margin-top: 6rem; }
+  .editorial-page main:not(.account-layout) [id] { scroll-margin-top: 0; }
 
   .editorial-disclosure > summary,
   .editorial-impact-details > summary {

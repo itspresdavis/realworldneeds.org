@@ -49,7 +49,9 @@ function fixture() {
   const count = { textContent: "Showing 2 of 2 listings" };
   const status = { textContent: "Current search: " };
   const badge = { textContent: "2 matches" };
+  const jump = { addEventListener: (_, handler) => { events.jump = handler; }, click() { events.jumped = state.query; } };
   const nodes = {
+    jumpResults: jump,
     resourceSearch: input,
     clearSearch: clear,
     resultCount: count,
@@ -67,6 +69,7 @@ function fixture() {
     hasPendingSearch: () => false,
     refreshSearchPreparation: () => {},
     resourceCard: (resource) => resource.id,
+    async prepareFinderRanking() {},
     searchPreparation: {
       prepared: false,
       ready: new Promise((resolve) => {
@@ -514,4 +517,18 @@ test("cancelling a preparing search through IME clears its preparation feedback"
   assert.equal(f.count.textContent, "Showing 2 of 2 listings");
   assert.equal(f.status.textContent, "Current search: ");
   assert.equal(f.badge.textContent, "2 matches");
+});
+
+test("View results waits for a pending filter and abandons superseded jumps", async () => {
+  for (const cancel of [false, true]) {
+    const f = fixture();
+    f.type("Boston");
+    let prevented = false;
+    const pending = f.events.jump({ button: 0, preventDefault() { prevented = true; } });
+    assert.ok(prevented);
+    if (cancel) f.type("London");
+    f.ready();
+    await pending;
+    assert.equal(f.events.jumped, cancel ? undefined : "Boston");
+  }
 });

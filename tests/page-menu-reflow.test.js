@@ -26,8 +26,9 @@ test('short-height reflow retains generated link targets and every navigation la
   assert.match(css, /\.rwn-page-menu nav a\{display:flex;min-height:50px/);
   const html = await readFile(new URL('../dist/directory/index.html', import.meta.url), 'utf8');
   const menu = html.match(/<details class="rwn-page-menu">([\s\S]*?)<\/details>/)?.[1] || '';
-  assert.deepEqual([...menu.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([,href,label]) => [href,label]), [
-    ['/', 'Find help'], ['/directory', 'Directory'], ['/directory#saved', 'Saved'], ['/about', 'About RWN'],
-    ['/editorial-policy', 'How listings are checked'], ['/sources', 'Sources'], ['/transparency', 'Transparency']
+  const links = [...menu.matchAll(/<a href="([^"]+)"[^>]*>[\s\S]*?<span lang="en">([^<]+)<\/span><span lang="es">([^<]+)<\/span>/g)];
+  assert.deepEqual(links.map(([, ...labels]) => labels), [
+    ['/', 'Home', 'Inicio'], ['/directory', 'Directory', 'Directorio'], ['/impact', 'Impact', 'Nuestro impacto'],
+    ['/our-story', 'Why RWN?', '¿Por qué RWN?'], ['/get-involved', 'Get Involved', 'Participa'], ['/contact', 'Contact', 'Contacto']
   ]);
 });

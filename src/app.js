@@ -5,10 +5,11 @@ import { serviceActions, serviceAccessSummary, serviceAccessNotice } from "./uti
 import { escapeHtml, safeExternalUrl } from "./utils/html.js";
 import { searchGeographyChoices, primeFinderTerms } from "./utils/search.js";
 import { isContactOnly, hasMapCoordinates, contactOnlyLabel, contactOnlyNotice } from "./utils/resource-location.js";
+import { rankFinderRecords } from "./utils/finder-ranking.js";
 import { warmSearchIndex } from "./utils/search-warmup.js";
 import { phoneMarkup } from "./utils/phone.js";
 import { loadGlobeEngine } from "./utils/globe-engine.js";
-let THREE, createGlobePointLayer, replaceGlobePointResources, updateGlobePointLayer;
+let THREE, createGlobeSurface, createGlobePointLayer, replaceGlobePointResources, updateGlobePointLayer;
 import { globeHasMotion, globePointVisible, frameBufferMatches } from "./utils/globe-rendering.js";
 import { clusterProjectedEntries } from "./utils/globe-clustering.js";
 import { categories, resourceTypes, resources, trustPrinciples } from "./data/resources.js";
@@ -27,7 +28,6 @@ import {
   rankResourcesForLocation,
   resourceDistanceKm,
   resourceSearchScore,
-  THREE_SPHERE_TEXTURE_OFFSET,
   toRad
 } from "./utils/geo.js";
 import {
@@ -112,10 +112,10 @@ function globeCoordinateAtClientPoint(clientX, clientY) {
   globeWorld.updateMatrixWorld(true);
   globeCamera.updateMatrixWorld(true);
   globeRaycaster.setFromCamera(globePointerNdc, globeCamera);
-  const hit = globeRaycaster.intersectObject(globeSurface, false)[0];
+  const hit = globeRaycaster.ray.intersectSphere(globeUnitSphere, globeProjectionVector);
   if (!hit) return null;
   globeInverseWorldMatrix.copy(globeWorld.matrixWorld).invert();
-  globeProjectionVector.copy(hit.point).applyMatrix4(globeInverseWorldMatrix).normalize();
+  globeProjectionVector.applyMatrix4(globeInverseWorldMatrix).normalize();
   return {
     lat: Math.asin(THREE.MathUtils.clamp(globeProjectionVector.y, -1, 1)) * 180 / Math.PI,
     lng: Math.atan2(globeProjectionVector.x, globeProjectionVector.z) * 180 / Math.PI
@@ -188,8 +188,8 @@ const state = {
   userCountry: null,
   locationRecovery: "",
   locationRetryAvailable: false,
-  rotationLon: -19,
-  rotationLat: 12,
+  rotationLon: -78,
+  rotationLat: 20,
   targetLon: null,
   targetLat: null,
   zoom: 1,
@@ -238,11 +238,8 @@ let globeCamera = null;
 let globeWorld = null;
 let globeSurface = null;
 const globeLandMask = { value: null };
-let globeBorders = null;
 let globeCountryHighlight = null;
-let globeGraticule = null;
-let globeLight = null;
-let globeFocusLight = null;
+let globeUnitSphere = null;
 let globeBaseCameraDistance = 3.2;
 let earthTextureImage = null;
 let earthTextureRequested = false;
@@ -253,9 +250,6 @@ let earthDetailTextureRequested = false;
 let earthDetailTextureReady = false;
 let pendingDetailGeometry = null;
 let pendingDetailImage = null;
-let connectionGroup = null;
-let connectionSignature = "";
-let connectionParticles = [];
 let liveSourceController = null;
 let locationRequestGeneration = 0;
 let globeCanvasElement = null;
@@ -265,11 +259,13 @@ let globeReadoutElement = null;
 let globeViewportWidth = 1;
 let globeViewportHeight = 1;
 let globeLastPinUpdate = 0;
+let slowMotionFrames = 0;
+let motionResolution = null;
 let lastPinClusters = [];
 let globeLastReadoutUpdate = 0;
 let globeCloseViewActive = false;
 let globeServicePoints = null;
-let globePointSignature = "";
+let globePointResources = null;
 let globeContextLost = false;
 let globeContextRecoveryExtension = null;
 let globeFrameHandle = null;
@@ -308,7 +304,7 @@ const icon = {
 };
 
 const regionViews = {
-  world: { label: "World view", lon: -19, lat: 12, zoom: 1 },
+  world: { label: "World view", lon: -78, lat: 20, zoom: 1 },
   americas: { label: "Americas", lon: -88, lat: 16, zoom: 1.02 },
   europeAfrica: { label: "Europe & Africa", lon: 13, lat: 18, zoom: 1.02 },
   asia: { label: "Asia", lon: 92, lat: 24, zoom: 1.02 },
@@ -342,13 +338,14 @@ function categoryCount(type) {
   return resources.filter((resource) => allTypes(resource).includes(type)).length;
 }
 
+const reviewFormatter = new Intl.DateTimeFormat(undefined, {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC"
+});
 function checkedDate(value) {
-  return new Intl.DateTimeFormat(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC"
-  }).format(new Date(`${value}T00:00:00Z`));
+  return reviewFormatter.format(new Date(`${value}T00:00:00Z`));
 }
 
 function latestReviewDate() {
@@ -650,13 +647,36 @@ function kindLabel(resource) {
   return "Service network";
 }
 
+// Only the latest draft may publish a ranking. Keep one in-memory result set
+// so changing category, access, or saved filters never repeats text scoring.
+async function prepareFinderRanking(query, place, current) {
+  const intent = resolveSearchIntent(query, place, finderIntentControls?.snapshot());
+  if (!intent.query && !intent.area && !intent.place) {
+    state.ranking = null;
+    return;
+  }
+  if (state.ranking?.matches(intent, state.liveResources)) return;
+  const live = state.liveResources;
+  const rows = await rankFinderRecords(live.length ? availableResources() : resources, intent, current);
+  if (!rows || !current()) return;
+  state.ranking = {
+    rows,
+    matches: (next, catalog) => catalog === live && intent.query === next.query &&
+      intent.place === next.place && intent.area?.postal === next.area?.postal &&
+      intent.area?.radius === next.area?.radius
+  };
+}
+
 function updateFilters() {
   wakeGlobe();
   const intent = resolveSearchIntent(state.query, state.place, finderIntentControls?.snapshot());
   const searchQuery = intent.query;
   finderIntentControls?.render();
+  const ranked = state.ranking?.matches(intent, state.liveResources) ? state.ranking.rows : null;
   const base = state.viewMode === "aid"
-    ? availableResources().filter((resource) => resourceMatchesIntent(resource, intent) && matchesResource(resource, searchQuery, state.activeTypes))
+    ? (ranked ?? availableResources()).filter(resource => ranked
+      ? matchesResource(resource, "", state.activeTypes)
+      : resourceMatchesIntent(resource, intent) && matchesResource(resource, searchQuery, state.activeTypes))
     : [];
   let accessFiltered = base.filter((resource) => {
     if (state.accessMode === "direct") return resource.kind === "direct";
@@ -667,7 +687,7 @@ function updateFilters() {
 
   state.filtered = state.userLocation
     ? rankResourcesForLocation(accessFiltered, state.userLocation, state.userCountry, searchQuery)
-    : searchQuery
+    : searchQuery && !ranked
       ? [...accessFiltered].sort((a, b) => resourceSearchScore(b, searchQuery) - resourceSearchScore(a, searchQuery) || a.name.localeCompare(b.name))
       : accessFiltered;
   const geographyHint = document.getElementById("searchGeographyHint");
@@ -1010,9 +1030,21 @@ function renderResults() {
     : "No public requests are listed";
   const empty = emptyResultsCopy({ viewMode: state.viewMode, savedOnly: state.savedOnly, savedCount: state.savedIds.size, savedStorageUnavailable: state.savedStorageUnavailable });
   if (state.savedOnly && state.savedStorageUnavailable) count.textContent = state.filtered.length ? "Showing previously loaded saved listings. Your current saved list is unavailable." : "Your saved list is unavailable.";
-  grid.innerHTML = state.filtered.length
-    ? visibleResources.map(resourceCard).join("")
-    : `<div class="results-empty"><strong>${empty.title}</strong><p>${empty.detail}</p>${empty.action ? `<button class="results-empty__reset" id="clearFinderFilters" type="button">${empty.action}</button>` : ""}</div>`;
+  const previous = state.renderedRows;
+  // Keep already-enhanced links and open access disclosures intact on Show more.
+  // Live service updates replace record objects and must invalidate these rows.
+  if (previous?.length && state.renderedSelection === state.selectedId &&
+      previous.every((resource, index) => visibleResources[index] === resource)) {
+    if (visibleResources.length > previous.length) {
+      grid.insertAdjacentHTML("beforeend", visibleResources.slice(previous.length).map(resourceCard).join(""));
+    }
+  } else {
+    grid.innerHTML = state.filtered.length
+      ? visibleResources.map(resourceCard).join("")
+      : `<div class="results-empty"><strong>${empty.title}</strong><p>${empty.detail}</p>${empty.action ? `<button class="results-empty__reset" id="clearFinderFilters" type="button">${empty.action}</button>` : ""}</div>`;
+  }
+  state.renderedRows = visibleResources;
+  state.renderedSelection = state.selectedId;
   if (matchingResultCount) matchingResultCount.textContent = state.savedOnly && state.savedStorageUnavailable ? "Saved unavailable" : `${state.filtered.length.toLocaleString()} ${state.filtered.length === 1 ? "match" : "matches"}`;
   showMore.hidden = state.visibleResults >= state.filtered.length;
   refreshSearchPreparation();
@@ -1282,7 +1314,7 @@ function latLngVector(lat, lng, radius = 1) {
 function cachedResourceVector(resource) {
   let vector = globeResourceVectorCache.get(resource);
   if (vector) return vector;
-  vector = latLngVector(resource.lat, resource.lng, 1.009);
+  vector = latLngVector(resource.lat, resource.lng, 1.0008);
   globeResourceVectorCache.set(resource, vector);
   return vector;
 }
@@ -1300,68 +1332,40 @@ function projectResourceGlobePoint(resource, width, height) {
   };
 }
 
-function syncGlobePointLayer() {
-  if (!globeWorld || !globeRenderer) return;
-  const mapped = state.filtered.filter(hasMapCoordinates);
-  const nextSignature = mapped.map((resource) => resource.id).join("|");
-  if (!globeServicePoints) {
-    globeServicePoints = createGlobePointLayer(mapped, categories, {
-      pixelRatio: globeRenderer.getPixelRatio?.() || 1
-    });
-    globePointSignature = nextSignature;
-    globeWorld.add(globeServicePoints);
-    globeStageElement?.classList.add("has-gpu-points");
+// Filters may change many times between visible frames. Keep the newest
+// immutable result set and upload it only when the map is actually drawn.
+function syncGlobePointLayer(drawing = false) {
+  if (!drawing) {
+    wakeGlobe();
     return;
   }
-  if (nextSignature === globePointSignature) return;
-  replaceGlobePointResources(globeServicePoints, mapped, categories);
-  globePointSignature = nextSignature;
+  if (globePointResources === state.filtered) return;
+  if (!globeServicePoints) {
+    globeServicePoints = createGlobePointLayer(state.filtered, categories, {
+      pixelRatio: globeRenderer.getPixelRatio()
+    });
+    globeWorld.add(globeServicePoints);
+    globeStageElement?.classList.add("has-gpu-points");
+  } else {
+    replaceGlobePointResources(globeServicePoints, state.filtered, categories);
+  }
+  globePointResources = state.filtered;
+  pinSignature = "";
 }
 
 function createGlobeTexture() {
-  const canvas = document.createElement("canvas");
-  const activeEarthImage = earthDetailTextureImage?.complete && earthDetailTextureImage.naturalWidth > 0
-    ? earthDetailTextureImage
-    : earthTextureImage;
-  const hasEarthImagery = activeEarthImage?.complete && activeEarthImage.naturalWidth > 0;
-  const maximumTextureSize = globeRenderer?.capabilities.maxTextureSize || 4096;
-  const preferredWidth = earthDetailTextureReady ? (window.innerWidth <= 600 ? 4096 : 8192) : 4096;
-  canvas.width = hasEarthImagery
-    ? Math.min(preferredWidth, maximumTextureSize, activeEarthImage.naturalWidth)
-    : 2048;
-  canvas.height = Math.round(canvas.width / 2);
-  if (hasEarthImagery && activeEarthImage.naturalWidth === canvas.width) {
-    const texture = new THREE.Texture(activeEarthImage);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.offset.x = THREE_SPHERE_TEXTURE_OFFSET;
-    texture.anisotropy = Math.min(8, globeRenderer?.capabilities.getMaxAnisotropy() || 1);
-    texture.needsUpdate = true;
-    return texture;
-  }
-  const ctx = canvas.getContext("2d");
-
-  if (hasEarthImagery) {
-    ctx.drawImage(activeEarthImage, 0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "rgba(1, 8, 14, 0.035)";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  } else {
-    const ocean = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    ocean.addColorStop(0, "#061827");
-    ocean.addColorStop(0.5, "#082538");
-    ocean.addColorStop(1, "#041623");
-    ctx.fillStyle = ocean;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  const image = earthDetailTextureImage || earthTextureImage;
+  // Avoid allocating a temporary 2K bitmap while the real surface downloads.
+  const texture = image ? new THREE.Texture(image)
+    : new THREE.DataTexture(new Uint8Array([7, 43, 69, 255]), 1, 1);
   texture.wrapS = THREE.RepeatWrapping;
-  texture.offset.x = THREE_SPHERE_TEXTURE_OFFSET;
-  texture.anisotropy = globeRenderer?.capabilities.getMaxAnisotropy() || 1;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  texture.generateMipmaps = true;
+  // The close-up texture is magnified. Avoid a second mip chain and an
+  // expensive mipmap generation stall when promoting it from the base map.
+  if (earthDetailTextureImage) {
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
+  }
+  texture.needsUpdate = true;
   return texture;
 }
 
@@ -1372,11 +1376,6 @@ function loadEarthImagery() {
   image.decoding = "async";
   image.onload = () => {
     earthTextureImage = image;
-    if (globeSurface) {
-      globeSurface.material.emissive.setHex(0xffffff);
-      globeSurface.material.emissiveIntensity = 0.42;
-      globeSurface.material.roughness = 0.94;
-    }
     refreshGlobeSurface();
   };
   image.onerror = () => {
@@ -1403,132 +1402,62 @@ function loadDetailEarthImagery() {
   image.onerror = () => {
     if (status && state.detailGeometryReady) status.textContent = "detailed boundaries";
   };
-  // A 4K file avoids decoding a 128 MiB 8K bitmap only to downsample it on
-  // mobile. Desktop retains the original 8K close-view surface.
-  image.src = window.innerWidth <= 600 || window.matchMedia("(pointer: coarse)").matches
-    || (globeRenderer?.capabilities.maxTextureSize || 0) < 8192
-    ? "/media/earth-blue-marble-mobile.jpg"
-    : "/media/earth-blue-marble-detail.jpg";
+  // Limit the 128 MiB decode to deep zoom on fast, high-density displays.
+  const largeSurface = state.zoom >= 6 && window.innerWidth > 900
+    && globeViewportWidth * window.devicePixelRatio >= 1200
+    && globeRenderer.capabilities.maxTextureSize >= 8192
+    && !window.matchMedia("(pointer: coarse)").matches;
+  image.src = largeSurface ? "/media/earth-blue-marble-detail.jpg" : "/media/earth-blue-marble-mobile.jpg";
 }
 
-function createStarField() {
-  const positions = [];
-  let seed = 3187;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-
-  for (let index = 0; index < 180; index += 1) {
-    const radius = 10 + random() * 18;
-    const longitude = random() * Math.PI * 2;
-    const latitude = Math.acos(2 * random() - 1);
-    positions.push(
-      radius * Math.sin(latitude) * Math.cos(longitude),
-      radius * Math.cos(latitude),
-      radius * Math.sin(latitude) * Math.sin(longitude)
-    );
-  }
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  return new THREE.Points(geometry, new THREE.PointsMaterial({
-    color: 0xd7eeee,
-    size: 0.014,
-    sizeAttenuation: true,
-    transparent: true,
-    opacity: 0.2,
-    depthWrite: false
-  }));
-}
-
-function createGraticule() {
-  const positions = [];
-  const addLine = (points) => {
-    for (let index = 1; index < points.length; index += 1) {
-      positions.push(...points[index - 1].toArray(), ...points[index].toArray());
-    }
-  };
-  for (let latitude = -75; latitude <= 75; latitude += 15) {
-    const points = [];
-    for (let longitude = -180; longitude <= 180; longitude += 3) points.push(latLngVector(latitude, longitude, 1.003));
-    addLine(points);
-  }
-  for (let longitude = -180; longitude < 180; longitude += 30) {
-    const points = [];
-    for (let latitude = -87; latitude <= 87; latitude += 3) points.push(latLngVector(latitude, longitude, 1.003));
-    addLine(points);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: 0xa8c9c5, transparent: true, opacity: 0.045 }));
-}
-
+// Rasterize each boundary once when geography loads. The shader samples both
+// land (red) and borders (green) without resubmitting thousands of line segments.
 function updateGlobeLandMask() {
   const features = state.detailGeometryReady ? state.detailCountryFeatures : state.countryFeatures;
+  if (!features.length) return;
   const canvas = document.createElement("canvas");
-  const width = state.detailGeometryReady && window.innerWidth > 600 ? 4096 : 2048;
-  canvas.width = width; canvas.height = width / 2;
-  const ctx = canvas.getContext("2d");
-  // Before boundaries arrive, preserve the original imagery rather than guess.
-  ctx.fillStyle = features.length ? "#000" : "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#fff";
+  const width = Math.min(globeRenderer.capabilities.maxTextureSize,
+    state.detailGeometryReady && window.innerWidth > 600 ? 4096 : 2048);
+  canvas.width = width;
+  canvas.height = width / 2;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  ctx.fillStyle = "#f00";
+  ctx.strokeStyle = "#0f0";
+  ctx.lineWidth = state.detailGeometryReady ? .85 : 1.1;
   for (const feature of features) {
     const polygons = feature.geometry?.type === "Polygon" ? [feature.geometry.coordinates]
       : feature.geometry?.type === "MultiPolygon" ? feature.geometry.coordinates : [];
     for (const polygon of polygons) {
-      for (const shift of [-width, 0, width]) {
-        ctx.beginPath();
-        for (const ring of polygon) {
-          let previousX = null;
-          ring.forEach(([lng, lat], index) => {
-            let x = (lng + 180) / 360 * width;
-            if (previousX !== null) {
-              while (x - previousX > width / 2) x -= width;
-              while (x - previousX < -width / 2) x += width;
-            }
-            previousX = x;
-            const y = (90 - lat) / 180 * canvas.height;
-            if (index === 0) ctx.moveTo(x + shift, y); else ctx.lineTo(x + shift, y);
-          });
-          ctx.closePath();
+      const path = new Path2D();
+      let min = 0, max = width;
+      for (const ring of polygon) {
+        let previousX = null;
+        for (const [lng, lat] of ring) {
+          let x = (lng + 180) / 360 * width;
+          const y = (90 - lat) / 180 * canvas.height;
+          if (previousX === null) path.moveTo(x, y);
+          else {
+            x -= Math.round((x - previousX) / width) * width;
+            path.lineTo(x, y);
+          }
+          min = Math.min(min, x);
+          max = Math.max(max, x);
+          previousX = x;
         }
-        ctx.fill("evenodd");
+        path.closePath();
+      }
+      // Only polygons crossing the date line need an extra wrapped copy.
+      for (let offset = max > width ? -width : 0; offset <= (min < 0 ? width : 0); offset += width) {
+        ctx.setTransform(1, 0, 0, 1, offset, 0);
+        ctx.fill(path, "evenodd");
+        ctx.stroke(path);
       }
     }
   }
-  const previous = globeLandMask.value;
+  globeLandMask.value?.dispose();
   globeLandMask.value = new THREE.CanvasTexture(canvas);
   globeLandMask.value.wrapS = THREE.RepeatWrapping;
-  previous?.dispose();
-}
-
-function rebuildCountryBorders() {
-  const rings = state.detailGeometryReady ? state.detailLandRings : state.landRings;
-  if (!globeWorld || !rings.length) return;
-  if (globeBorders) {
-    globeBorders.geometry.dispose();
-    globeBorders.material.dispose();
-    globeWorld.remove(globeBorders);
-  }
-  const positions = [];
-  for (const ring of rings) {
-    for (let index = 1; index < ring.length; index += 1) {
-      const start = latLngVector(ring[index - 1][1], ring[index - 1][0], 1.006);
-      const end = latLngVector(ring[index][1], ring[index][0], 1.006);
-      positions.push(...start.toArray(), ...end.toArray());
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  globeBorders = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
-    color: 0xd8e7e1,
-    transparent: true,
-    opacity: state.detailGeometryReady ? 0.3 : 0.22,
-    depthWrite: false
-  }));
-  globeWorld.add(globeBorders);
+  globeSurface.material.uniforms.hasGeography.value = true;
 }
 
 function featureNameForCountry(name) {
@@ -1577,19 +1506,11 @@ function setCountryHighlight(name) {
   globeWorld.add(globeCountryHighlight);
 }
 
-function updateGlobeTexture() {
-  if (!globeSurface) return;
-  const previousTexture = globeSurface.material.map;
-  const texture = createGlobeTexture();
-  globeSurface.material.map = texture;
-  globeSurface.material.emissiveMap = texture;
-  globeSurface.material.needsUpdate = true;
-  previousTexture?.dispose();
-}
-
 function refreshGlobeSurface() {
   if (!globeSurface) return;
-  updateGlobeTexture();
+  const earth = globeSurface.material.uniforms.earth;
+  earth.value.dispose();
+  earth.value = createGlobeTexture();
   wakeGlobe();
 }
 
@@ -1631,7 +1552,7 @@ function initThreeGlobe() {
     globeResizeObserver.observe(canvas);
   }
   try {
-    globeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    globeRenderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance" });
   } catch (error) {
     console.error("WebGL globe could not be initialized.", error);
     globeRenderer = null;
@@ -1639,10 +1560,7 @@ function initThreeGlobe() {
     return false;
   }
   globeContextRecoveryExtension = globeRenderer.getContext().getExtension("WEBGL_lose_context");
-  globeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   globeRenderer.outputColorSpace = THREE.SRGBColorSpace;
-  globeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-  globeRenderer.toneMappingExposure = 1.02;
   globeRenderer.setClearColor(0x02131f, 0);
 
   globeScene = new THREE.Scene();
@@ -1652,147 +1570,11 @@ function initThreeGlobe() {
   globeWorld = new THREE.Group();
   globeWorld.rotation.order = "XYZ";
   globeScene.add(globeWorld);
-  globeScene.add(createStarField());
-
-  const surfaceTexture = createGlobeTexture();
-  globeSurface = new THREE.Mesh(
-    new THREE.SphereGeometry(1, window.innerWidth <= 600 ? 160 : 288, window.innerWidth <= 600 ? 112 : 180),
-    new THREE.MeshStandardMaterial({
-      map: surfaceTexture,
-      emissiveMap: surfaceTexture,
-      color: 0xffffff,
-      emissive: 0xffffff,
-      emissiveIntensity: 0.42,
-      metalness: 0,
-      roughness: 0.94
-    })
-  );
-  // Coastline geometry identifies water; image darkness is not a land mask.
-  globeSurface.material.onBeforeCompile = (shader) => {
-    shader.uniforms.uLandMask = globeLandMask;
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLandMask;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-      #include <map_fragment>
-      float land = texture2D(uLandMask, vMapUv).r;
-      float ocean = 1.0 - smoothstep(0.1, 0.9, land);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.005, 0.078, 0.176), ocean * 0.72);
-    `);
-    // Fade into a shallow scattering layer at the sunlit limb. Use view-space
-    // normals so the light stays aligned at every rotation and zoom level.
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
-      #include <emissivemap_fragment>
-      float grazing = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
-      totalEmissiveRadiance += vec3(0.05, 0.52, 0.81) * pow(grazing, 4.0);
-    `);
-  };
-  updateGlobeLandMask();
+  globeUnitSphere = new THREE.Sphere(new THREE.Vector3(), 1);
+  globeSurface = createGlobeSurface(THREE, createGlobeTexture(), globeLandMask);
   globeWorld.add(globeSurface);
-  syncGlobePointLayer();
-  globeGraticule = createGraticule();
-  globeWorld.add(globeGraticule);
-
-  const globeAtmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(1.1, 72, 48),
-    new THREE.ShaderMaterial({
-      // On this back-facing shell, the opaque earth masks the inner pixels.
-      // Distance from the camera ray to the globe center gives the height
-      // above the unit sphere, regardless of the camera's field of view.
-      vertexShader: `
-        varying vec3 eyePosition;
-        varying vec3 center;
-        void main() {
-          center = modelViewMatrix[3].xyz;
-          eyePosition = (modelViewMatrix * vec4(position, 1.0)).xyz;
-          gl_Position = projectionMatrix * vec4(eyePosition, 1.0);
-        }`,
-      fragmentShader: `
-        varying vec3 eyePosition;
-        varying vec3 center;
-        void main() {
-          float altitude = max(0.0, length(cross(normalize(eyePosition), center)) - 1.0);
-          float light = 0.78 + 0.22 * normalize(eyePosition - center).y;
-          float edge = exp(-altitude * 130.0);
-          float haze = exp(-altitude * 40.0);
-          vec3 radiance = vec3(0.07, 0.84, 1.0) + vec3(0.65, 0.78, 1.0) * edge;
-          gl_FragColor = vec4(radiance, light * haze * (1.0 - smoothstep(0.075, 0.1, altitude)));
-        }`,
-      side: THREE.BackSide,
-      blending: THREE.AdditiveBlending,
-      transparent: true,
-      depthWrite: false
-    })
-  );
-  globeWorld.add(globeAtmosphere);
-
-  globeScene.add(new THREE.AmbientLight(0xb9c6ca, 0.88));
-  globeScene.add(new THREE.HemisphereLight(0xbad5d8, 0x0a1b23, 0.82));
-  const fill = new THREE.DirectionalLight(0x7ba6b6, 0.48);
-  fill.position.set(-3, 1, 4);
-  globeScene.add(fill);
-  globeLight = new THREE.DirectionalLight(0xf2f8ef, 1.7);
-  globeScene.add(globeLight);
-  globeScene.add(globeLight.target);
-  globeFocusLight = new THREE.DirectionalLight(0xe5fff7, 0);
-  globeScene.add(globeFocusLight);
-  globeScene.add(globeFocusLight.target);
-
-  connectionGroup = new THREE.Group();
-  globeWorld.add(connectionGroup);
+  updateGlobeLandMask();
   return true;
-}
-
-function slerpVector(start, end, progress) {
-  const dot = THREE.MathUtils.clamp(start.dot(end), -1, 1);
-  const omega = Math.acos(dot);
-  if (omega < 0.0001) return start.clone();
-  const sinOmega = Math.sin(omega);
-  return start.clone().multiplyScalar(Math.sin((1 - progress) * omega) / sinOmega)
-    .add(end.clone().multiplyScalar(Math.sin(progress * omega) / sinOmega));
-}
-
-function clearConnections() {
-  if (!connectionGroup) return;
-  for (const child of [...connectionGroup.children]) {
-    child.geometry?.dispose();
-    child.material?.dispose();
-    connectionGroup.remove(child);
-  }
-  connectionParticles = [];
-}
-
-function rebuildConnections() {
-  if (!connectionGroup) return;
-  const selected = selectedResource();
-  const signature = selected ? `${selected.id}:${state.filtered.map((resource) => resource.id).join(",")}` : "none";
-  if (signature === connectionSignature) return;
-  connectionSignature = signature;
-  clearConnections();
-  if (!hasMapCoordinates(selected) || !state.focusPoint || state.viewMode !== "aid") return;
-
-  const start = latLngVector(selected.lat, selected.lng);
-  connectionDestinations(selected).forEach((resource, index) => {
-    const end = latLngVector(resource.lat, resource.lng);
-    const points = [];
-    for (let step = 0; step <= 48; step += 1) {
-      const progress = step / 48;
-      const lift = 1.016 + Math.sin(progress * Math.PI) * 0.075;
-      points.push(slerpVector(start, end, progress).normalize().multiplyScalar(lift));
-    }
-    const curve = new THREE.CatmullRomCurve3(points);
-    const line = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(curve.getPoints(64)),
-      new THREE.LineBasicMaterial({ color: categories[resource.category].color, transparent: true, opacity: 0.32, depthWrite: false })
-    );
-    connectionGroup.add(line);
-    if (!reduceMotion) {
-      const particle = new THREE.Mesh(
-        new THREE.SphereGeometry(0.007, 10, 8),
-        new THREE.MeshBasicMaterial({ color: categories[resource.category].color })
-      );
-      connectionGroup.add(particle);
-      connectionParticles.push({ particle, curve, offset: index / Math.max(1, connectionDestinations(selected).length) });
-    }
-  });
 }
 
 // The interactive globe requires WebGL. When it is unavailable the map is
@@ -1826,9 +1608,13 @@ function resetGlobeContextResources() {
     for (const material of [object.material].flat().filter(Boolean)) {
       materials.add(material);
       for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+      for (const uniform of Object.values(material.uniforms || {})) {
+        if (uniform.value?.isTexture) textures.add(uniform.value);
+      }
     }
   });
   if (globeLandMask.value) textures.add(globeLandMask.value);
+
   for (const geometry of geometries) geometry.dispose();
   for (const material of materials) material.dispose();
   for (const texture of textures) texture.dispose();
@@ -1839,16 +1625,10 @@ function resetGlobeContextResources() {
   globeCamera = null;
   globeWorld = null;
   globeSurface = null;
-  globeBorders = null;
   globeCountryHighlight = null;
-  globeGraticule = null;
-  globeLight = null;
-  globeFocusLight = null;
-  connectionGroup = null;
-  connectionParticles = [];
-  connectionSignature = "";
+  globeUnitSphere = null;
   globeServicePoints = null;
-  globePointSignature = "";
+  globePointResources = null;
   pinSignature = "";
   lastPinClusters = [];
 }
@@ -1871,7 +1651,6 @@ function recoverGlobeContext() {
     }
     loadEarthImagery();
     loadLandGeometry();
-    rebuildCountryBorders();
     syncGlobePointLayer();
     wakeGlobe();
     notify("Interactive map restored");
@@ -1884,12 +1663,28 @@ function recoverGlobeContext() {
 function renderThreeGlobe(width, height, now) {
   if (!globeRenderer) return false;
   const canvas = globeRenderer.domElement;
-  const dprCap = width < 720 ? (state.zoom > 2.5 ? 1.6 : 1.4) : (state.zoom > 2.5 ? 2 : 1.75);
-  const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+  const dprCap = width < 480 ? 2 : 1.6;
+  const nativeRatio = Math.min(window.devicePixelRatio || 1, dprCap);
+  // Do not resize the drawing buffer for every zoom step. Only switch to a
+  // lighter buffer for sustained slow motion, and restore detail at rest.
+  const moving = globeHasMotion(state);
+  if (!moving) {
+    motionResolution = null;
+    slowMotionFrames = 0;
+  } else if (!motionResolution) {
+    slowMotionFrames = state.frameInterval > 29 ? slowMotionFrames + 1 : 0;
+    if (slowMotionFrames >= 3) {
+      state.mapUnderLoad = true;
+      motionResolution = Math.min(nativeRatio, Math.max(.64, nativeRatio * .64));
+    } else if (state.frameInterval > 0 && state.frameInterval < 22) {
+      state.mapUnderLoad = false;
+    }
+  }
+  const dpr = motionResolution || nativeRatio;
+  syncGlobePointLayer(true);
   updateGlobePointLayer(globeServicePoints, { zoom: state.zoom, pixelRatio: dpr, opacity: 0.96 });
   if (!frameBufferMatches(canvas, width, height, dpr)) {
-    globeRenderer.setPixelRatio(dpr);
-    globeRenderer.setSize(width, height, false);
+    globeRenderer.setDrawingBufferSize(width, height, dpr);
     globeCamera.aspect = width / height;
     globeBaseCameraDistance = cameraDistanceForSphere(42, globeCamera.aspect, 1.055, 1.07);
     globeCamera.updateProjectionMatrix();
@@ -1897,7 +1692,6 @@ function renderThreeGlobe(width, height, now) {
 
   globeWorld.rotation.y = -toRad(state.rotationLon);
   globeWorld.rotation.x = toRad(state.rotationLat);
-  globeWorld.scale.setScalar(1);
   globeWorld.updateMatrixWorld(true);
   const viewProfile = globeViewProfile(state.zoom * state.ambientZoom, { mobile: window.innerWidth <= 600 });
   if (Math.abs(globeCamera.fov - viewProfile.fov) > 0.02) {
@@ -1907,64 +1701,25 @@ function renderThreeGlobe(width, height, now) {
   globeCamera.position.z = Math.max(viewProfile.minimumCameraDistance, globeBaseCameraDistance / viewProfile.opticalZoom);
   globeCamera.updateMatrixWorld(true);
 
-  if (globeBorders) {
-    const detailBoost = state.detailGeometryReady ? 0.12 : 0;
-    globeBorders.material.opacity = Math.min(0.52, 0.18 + detailBoost + Math.max(0, state.zoom - 1) * 0.12);
-  }
-  if (globeGraticule) {
-    globeGraticule.material.opacity = Math.min(0.12, 0.065 + Math.max(0, state.zoom - 1) * 0.025);
-  }
-
-  // An atlas must remain readable everywhere, independent of the time of day.
-  globeLight.position.set(-3, 3, 5);
-  globeLight.target.position.set(0, 0, 0);
-  globeLight.target.updateMatrixWorld();
-
-  if (state.focusPoint && globeFocusLight) {
-    const focusPosition = latLngVector(state.focusPoint.lat, state.focusPoint.lng, 4).applyEuler(globeWorld.rotation);
-    globeFocusLight.position.copy(focusPosition);
-    globeFocusLight.intensity = 0.3;
-    globeFocusLight.target.position.set(0, 0, 0);
-    globeFocusLight.target.updateMatrixWorld();
-  } else if (globeFocusLight) {
-    globeFocusLight.intensity = 0;
-  }
-
+  globeSurface.material.uniforms.zoom.value = state.zoom;
+  renderPins(width, height, now);
   globeRenderer.render(globeScene, globeCamera);
   return true;
 }
 
-function projectGlobePoint(lat, lng, width, height) {
-  if (!globeWorld || !globeCamera) return OFFSCREEN_POINT;
-  const worldPoint = latLngVector(lat, lng, 1.009).applyMatrix4(globeWorld.matrixWorld);
-  const scale = globeWorld.scale.x || 1;
-  const depth = worldPoint.z / scale;
-  worldPoint.project(globeCamera);
-  return {
-    x: (worldPoint.x * 0.5 + 0.5) * width,
-    y: (-worldPoint.y * 0.5 + 0.5) * height,
-    z: depth
-  };
-}
-
-function connectionDestinations(selected) {
-  return state.filtered
-    .filter((resource) => hasMapCoordinates(resource) && resource.id !== selected.id && resource.category === selected.category)
-    .sort((a, b) => distanceKm(selected.lat, selected.lng, a.lat, a.lng) - distanceKm(selected.lat, selected.lng, b.lat, b.lng))
-    .slice(0, 3);
-}
-
 function clusterVisibleResources(width, height) {
   const selected = selectedResource();
-  const minimumThreshold = state.zoom > 8 ? 6 : state.zoom > 5 ? 8 : 12;
-  const threshold = Math.max(minimumThreshold, (width < 600 ? 48 : 38) - Math.max(0, state.zoom - 0.86) * (state.zoom > 5 ? 5 : 7));
+  const minimumThreshold = width < 480 ? 31 : 28;
+  const threshold = Math.max(minimumThreshold, (width < 480 ? 36 : 33) - Math.max(0, state.zoom - 0.86) * (state.zoom > 5 ? 5 : 7));
   const entries = [];
   let selectedEntry = null;
 
-  for (const resource of state.filtered) {
+  const mapped = globeServicePoints.userData.resources;
+  for (let index = 0; index < mapped.length; index++) {
+    const resource = mapped[index];
     const point = projectResourceGlobePoint(resource, width, height);
     if (!globePointVisible(point.z, globeCamera.position.z) || point.x <= 12 || point.x >= width - 12 || point.y <= 12 || point.y >= height - 12) continue;
-    const entry = { resource, point };
+    const entry = { resource, point, index };
     if (resource.id === selected?.id) selectedEntry = entry;
     else entries.push(entry);
   }
@@ -1981,10 +1736,10 @@ function renderPins(width, height, now = performance.now()) {
   // moves. Only the label chrome fades (in CSS), so nothing pops in and out.
   // Clustering is the expensive half, so it is recomputed less often during
   // motion while positions still update every frame.
-  const minInterval = moving ? (gpuPointsActive ? 120 : 60) : 70;
+  const minInterval = ambientMotion ? 600 : 240;
   // Keep the same hit targets mounted until release. Replacing innerHTML
   // during a touch that started on a marker detaches its event target.
-  const positionsOnly = state.dragging || state.pinching || state.touching
+  const positionsOnly = state.touching || state.dragging || state.pinching
     || (pinSignature && globeHasMotion(state) && now - globeLastPinUpdate < minInterval);
   if (positionsOnly) {
     repositionPins(width, height);
@@ -1994,7 +1749,8 @@ function renderPins(width, height, now = performance.now()) {
   const layer = globePinLayerElement || document.getElementById("pinLayer");
   const selected = selectedResource();
   const clusters = clusterVisibleResources(width, height);
-  const clusterKeys = clusters.map((cluster) => cluster.members.map((resource) => resource.id).join(","));
+  globeServicePoints?.userData?.showGroups(clusters);
+  const clusterKeys = clusters.map(cluster => cluster.members[0].id + ":" + cluster.members.length);
   const signature = `${state.viewMode}:${clusterKeys.join("|")}:${state.selectedId}`;
   if (pinSignature !== signature) {
     layer.innerHTML = clusters.map((cluster) => {
@@ -2003,10 +1759,10 @@ function renderPins(width, height, now = performance.now()) {
       const oneCategory = cluster.members.every((item) => item.category === resource.category);
       const color = oneCategory ? categories[resource.category].color : "#f5c45b";
       const glow = oneCategory ? categories[resource.category].glow : "rgba(245, 196, 91, 0.4)";
-      const key = cluster.members.map((item) => item.id).join(",");
+      const key = resource.id;
       const kinds = [...new Set(cluster.members.map(kindLabel))].join(" and ");
       if (clustered) {
-        return `<button class="globe-pin globe-cluster" type="button" data-globe-key="${escapeHtml(key)}" data-cluster-ids="${escapeHtml(key)}" style="--pin:${color};--pin-glow:${glow}" aria-label="Explore ${cluster.members.length} grouped listings"><span><b>${cluster.members.length}</b></span><strong>${cluster.members.length} listings in this area<small>${kinds}</small></strong></button>`;
+        return `<button class="globe-pin globe-cluster" type="button" data-globe-key="${escapeHtml(key)}" style="--pin:${color};--pin-glow:${glow}" aria-label="Explore ${cluster.members.length} grouped listings"><span><b>${cluster.members.length}</b></span><strong>${cluster.members.length} listings in this area<small>${kinds}</small></strong></button>`;
       }
       const discoveryClass = resource.kind === "direct" ? "is-direct" : "is-discovery";
       return `<button class="globe-pin ${discoveryClass} ${resource.id === selected?.id ? "is-selected" : ""}" type="button" data-globe-key="${escapeHtml(key)}" data-pin-id="${escapeHtml(resource.id)}" style="--pin:${color};--pin-glow:${glow}" aria-label="Select ${escapeHtml(resource.name)}, ${kindLabel(resource)}" aria-current="${resource.id === selected?.id ? "true" : "false"}"><span></span><strong>${escapeHtml(resource.name)}<small>${escapeHtml(formatResourcePlace(resource))} · ${isExactServiceSite(resource) ? "Listed service location" : kindLabel(resource)}</small></strong></button>`;
@@ -2021,32 +1777,25 @@ function renderPins(width, height, now = performance.now()) {
 
 function placePins(clusters, selectedId) {
   for (const cluster of clusters) {
-    const key = cluster.members.map((resource) => resource.id).join(",");
+    const key = cluster.members[0].id;
     const button = pinElements.get(key);
     if (!button) continue;
-    button.style.transform = `translate3d(${cluster.x}px, ${cluster.y}px, 0) scale(${0.74 + Math.max(0, cluster.z) * 0.28})`;
-    button.style.opacity = String(0.5 + cluster.z * 0.5);
     const visible = globePointVisible(cluster.z, globeCamera.position.z);
     button.style.visibility = visible ? "visible" : "hidden";
-    button.style.pointerEvents = visible ? "auto" : "none";
-    button.style.zIndex = String(cluster.members.some((resource) => resource.id === selectedId) ? 1000 : Math.round(cluster.z * 100));
+    if (!visible) continue;
+    button.style.transform = `translate3d(${cluster.x}px, ${cluster.y}px, 0) translate(-50%, -50%)`;
+    button.style.zIndex = key === selectedId ? "1000" : String(Math.round(cluster.z * 100));
   }
 }
 
-// Re-projects the existing labels without re-running clustering, so labels
-// track the surface smoothly between the heavier clustering passes.
+// Project only the anchor of each visible group between full grouping passes.
 function repositionPins(width, height) {
   if (!lastPinClusters.length || !pinElements.size) return;
   for (const cluster of lastPinClusters) {
-    let x = 0, y = 0, count = 0, depth = -1;
-    for (const resource of cluster.members) {
-      const point = projectResourceGlobePoint(resource, width, height);
-      if (!globePointVisible(point.z, globeCamera.position.z)) continue;
-      x += point.x; y += point.y; count += 1; depth = Math.max(depth, point.z);
-    }
-    cluster.x = count ? x / count : -1e6;
-    cluster.y = count ? y / count : -1e6;
-    cluster.z = depth;
+    const point = projectResourceGlobePoint(cluster.members[0], width, height);
+    cluster.x = point.x;
+    cluster.y = point.y;
+    cluster.z = point.z;
   }
   placePins(lastPinClusters, state.selectedId);
 }
@@ -2065,13 +1814,14 @@ function updateGlobeReadout(now = performance.now()) {
   const detailLabel = earthDetailTextureReady
     ? "detailed + HD NASA"
     : state.detailGeometryReady ? "high-detail boundaries" : "standard boundaries";
+  const mappedCount = globeServicePoints?.userData?.resources?.length ?? state.filtered.filter(hasMapCoordinates).length;
   const content = state.focusedRegion
-    ? `<strong>${escapeHtml(state.focusedRegion)}</strong><span>${state.filtered.filter(hasMapCoordinates).length} visible · ${zoomLabel} · ${detailLabel}</span>`
+    ? `<strong>${escapeHtml(state.focusedRegion)}</strong><span>${mappedCount} visible · ${zoomLabel} · ${detailLabel}</span>`
     : hasMapCoordinates(resource) && state.focusPoint
     ? `<strong>${escapeHtml(resource.country === "Global" ? resource.region : resource.country)}</strong><span>${formatCoordinate(resource.lat, "N", "S")}, ${formatCoordinate(resource.lng, "E", "W")} · ${zoomLabel}</span>`
     : state.focusedCountry && state.focusPoint
       ? `<strong>${escapeHtml(state.focusedCountry)}</strong><span>${formatCoordinate(state.focusPoint.lat, "N", "S")}, ${formatCoordinate(state.focusPoint.lng, "E", "W")} · ${zoomLabel}</span>`
-    : `<strong>World view</strong><span>${state.filtered.filter(hasMapCoordinates).length} visible · ${zoomLabel} · ${detailLabel}</span>`;
+    : `<strong>World view</strong><span>${mappedCount} visible · ${zoomLabel} · ${detailLabel}</span>`;
   if (readout.innerHTML !== content) readout.innerHTML = content;
 }
 
@@ -2086,6 +1836,7 @@ function advanceGlobe(now) {
   // renderer replay seconds of camera motion long after the fingers released.
   const dt = Math.min(0.04, elapsed);
   lastFrame = now;
+  state.frameInterval = elapsed * 1000;
   let isIdle = false;
   if (state.targetLon !== null) {
     const lonGap = shortestLongitude(state.rotationLon, state.targetLon);
@@ -2102,7 +1853,7 @@ function advanceGlobe(now) {
   } else if (!state.dragging && !state.pinching) {
     state.rotationLon = normalizeLongitude(state.rotationLon + state.velocityLon * dt);
     state.rotationLat = clampGlobeLatitude(state.rotationLat + state.velocityLat * dt);
-    const friction = Math.pow(0.055, elapsed);
+    const friction = Math.exp(-5.6 * elapsed);
     state.velocityLon *= friction;
     state.velocityLat *= friction;
     isIdle = state.autoRotate && now > state.interactionUntil && Math.abs(state.velocityLon) < 0.12;
@@ -2152,7 +1903,6 @@ function applyPendingGlobeDetail() {
     state.detailLandRings = pendingDetailGeometry.flatMap((feature) => extractRings(feature.geometry));
     pendingDetailGeometry = null;
     state.detailGeometryReady = true;
-    rebuildCountryBorders();
     updateGlobeLandMask();
     if (state.focusedCountry) setCountryHighlight(state.focusedCountry);
   }
@@ -2174,7 +1924,6 @@ function animateGlobe(now) {
     lastFrame = now;
     return;
   }
-  const canvas = globeCanvasElement || document.getElementById("globeCanvas");
   const width = globeViewportWidth;
   const height = globeViewportHeight;
   advanceGlobe(now);
@@ -2185,10 +1934,12 @@ function animateGlobe(now) {
     && Math.abs(state.velocityLat) < 0.22
     && Math.abs(state.targetZoom - state.zoom) < 0.025
     && state.targetLon === null;
-  if (interactionSettled) applyPendingGlobeDetail();
-  if (interactionSettled && state.zoom > 1.35) loadDetailGeometry();
+  // Skip the extra texture and boundary uploads on a GPU already missing
+  // its frame budget. The original map stays fully interactive at every zoom.
+  if (interactionSettled && !state.mapUnderLoad) applyPendingGlobeDetail();
+  if (interactionSettled && state.zoom > 1.35 && !state.mapUnderLoad) loadDetailGeometry();
   const detailTextureZoom = window.innerWidth <= 600 ? 2.7 : 2.15;
-  if (interactionSettled && state.zoom > detailTextureZoom) loadDetailEarthImagery();
+  if (interactionSettled && state.zoom > detailTextureZoom && !state.mapUnderLoad) loadDetailEarthImagery();
 
   const closeView = state.zoom > 1.9;
   if (closeView !== globeCloseViewActive) {
@@ -2200,8 +1951,10 @@ function animateGlobe(now) {
     reportGlobeUnavailable();
     return;
   }
-  renderPins(width, height, now);
   updateGlobeReadout(now);
+  // Pointer events invalidate the next frame. Holding a stationary pointer
+  // must not keep the GPU running, or compete with a vertical page scroll.
+  if (state.dragging || (state.pinching && Math.abs(state.targetZoom - state.zoom) < .0001)) return;
   if (globeHasMotion(state)) wakeGlobe(false);
   else {
     state.velocityLon = 0; state.velocityLat = 0; state.zoom = state.targetZoom;
@@ -2211,6 +1964,8 @@ function animateGlobe(now) {
 
 function focusRegion(key, selectMatching = false) {
   wakeGlobe();
+  state.clusterIds = [];
+  renderClusterTray();
   const view = regionViews[key] || regionViews.world;
   state.targetLon = view.lon;
   state.targetLat = view.lat;
@@ -2232,32 +1987,51 @@ function focusRegion(key, selectMatching = false) {
   }
 }
 
-function renderClusterTray() {
+function renderClusterTray(currentMembers) {
   const tray = document.getElementById("globeClusterTray");
   if (!tray) return;
-  const members = state.clusterIds
-    .map((id) => state.filtered.find((resource) => resource.id === id))
-    .filter(Boolean);
+  if (!state.clusterIds.length && tray.hidden) return;
+  const members = currentMembers || (state.clusterIds.length ? clusterMembers(state.clusterIds) : []);
   tray.hidden = !members.length;
   if (!members.length) {
     tray.innerHTML = "";
     return;
   }
   const visible = members.slice(0, 12);
-  tray.innerHTML = `
-    <div class="globe-cluster-tray__heading"><div><strong>${members.length} listings here</strong><span>Choose a service or resource finder</span></div><button type="button" data-close-cluster aria-label="Close grouped listings">${icon.close}</button></div>
-    <div class="globe-cluster-tray__list">${visible.map((resource) => `
+  const rows = items => items.map(resource => `
       <button type="button" data-cluster-resource="${escapeHtml(resource.id)}" style="--cluster-accent:${categories[resource.category].color}">
         <i></i><span><strong>${escapeHtml(resource.name)}</strong><small>${escapeHtml(formatResourcePlace(resource))} · ${isExactServiceSite(resource) ? "Exact site" : "Official locator"}</small></span>${icon.arrow}
       </button>
-    `).join("")}</div>
-    ${members.length > visible.length ? `<p>${members.length - visible.length} more become visible as you zoom closer.</p>` : ""}
+    `).join("");
+  tray.innerHTML = `
+    <div class="globe-cluster-tray__heading"><div><strong>${members.length} listings here</strong><span>Choose a service or resource finder</span></div><button type="button" data-close-cluster aria-label="Close grouped listings">${icon.close}</button></div>
+    <div class="globe-cluster-tray__list">${rows(visible)}</div>
+    ${members.length > visible.length ? `<p>${members.length - visible.length} more become visible as you zoom closer.</p>
+    <button type="button" data-more-in-group>Show more resources</button>` : ""}
   `;
+  tray.scrollTop = 0;
+  const more = tray.querySelector?.("[data-more-in-group]");
+  if (!more) return;
+  const list = tray.querySelector(".globe-cluster-tray__list");
+  let count = visible.length;
+  more.addEventListener("click", () => {
+    const next = members.slice(count, count + 24);
+    list.insertAdjacentHTML("beforeend", rows(next));
+    list.children[count].focus();
+    count += next.length;
+    more.previousElementSibling.hidden = true;
+    more.hidden = count === members.length;
+  });
+}
+
+function clusterMembers(ids) {
+  const byId = new Map(state.filtered.map(resource => [resource.id, resource]));
+  return ids.map(id => byId.get(id)).filter(hasMapCoordinates);
 }
 
 function focusCluster(ids) {
   wakeGlobe();
-  const members = ids.map((id) => state.filtered.find((resource) => resource.id === id)).filter(hasMapCoordinates);
+  const members = clusterMembers(ids);
   if (!members.length) return;
   state.clusterIds = members.map((resource) => resource.id);
   const centroid = members.reduce(
@@ -2269,7 +2043,7 @@ function focusCluster(ids) {
   state.targetLon = Math.atan2(centroid.x, centroid.z) * 180 / Math.PI;
   const latitude = Math.asin(THREE.MathUtils.clamp(centroid.y, -1, 1)) * 180 / Math.PI;
   state.targetLat = Math.max(-65, Math.min(65, latitude));
-  state.targetZoom = Math.min(maxGlobeZoom(), window.innerWidth <= 600 ? 2.8 : 3.4);
+  state.targetZoom = Math.min(maxGlobeZoom(), Math.max(state.targetZoom * 1.75, window.innerWidth <= 600 ? 2.8 : 3.4));
   state.velocityLon = 0;
   state.velocityLat = 0;
   state.focusPoint = { lat: latitude, lng: state.targetLon };
@@ -2277,7 +2051,8 @@ function focusCluster(ids) {
   setCountryHighlight(null);
   document.getElementById("regionFocus").value = "focus";
   state.interactionUntil = performance.now() + 6000;
-  renderClusterTray();
+  renderClusterTray(members);
+  document.querySelector("#globeClusterTray [data-close-cluster]")?.focus({ preventScroll: true });
   notify(`Showing ${members.length} listings in this area`);
 }
 
@@ -2320,7 +2095,7 @@ function countryAtCoordinate(lat, lng) {
 }
 
 function selectCountryFromPointer(event) {
-  if (!globeRenderer || !globeCamera || !globeWorld || !globeSurface || !state.countryFeatures.length) return;
+  if (!globeRenderer || !globeCamera || !globeWorld || !globeSurface) return;
   const rect = globeRenderer.domElement.getBoundingClientRect();
   globePointerNdc.set(
     ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -2336,7 +2111,11 @@ function selectCountryFromPointer(event) {
     viewportHeight: rect.height
   });
   globeRaycaster.setFromCamera(globePointerNdc, globeCamera);
-  const surfaceHit = globeRaycaster.intersectObject(globeSurface, false)[0];
+  const pointOnSphere = globeRaycaster.ray.intersectSphere(globeUnitSphere, globeProjectionVector);
+  const surfaceHit = pointOnSphere && {
+    distance: globeRaycaster.ray.origin.distanceTo(pointOnSphere),
+    point: pointOnSphere.clone()
+  };
   const hits = globeServicePoints ? globeRaycaster.intersectObject(globeServicePoints, false) : [];
   // Choose the nearest visible screen point, not whichever candidate happens
   // to sit closest to the camera along a broad picking ray.
@@ -2351,8 +2130,7 @@ function selectCountryFromPointer(event) {
   if (pointHit && (!surfaceHit || pointHit.distance <= surfaceHit.distance + 0.018)) {
     const resource = globeServicePoints.userData.resources?.[pointHit.index];
     if (resource) {
-      const cluster = clusterVisibleResources(globeViewportWidth, globeViewportHeight)
-        .find((candidate) => candidate.members.some((member) => member.id === resource.id));
+      const cluster = lastPinClusters.find(candidate => candidate.index === pointHit.index);
       if (cluster?.members.length > 1) focusCluster(cluster.members.map((member) => member.id));
       else setSelected(resource.id, true, "panel");
       return;
@@ -2442,7 +2220,6 @@ function loadLandGeometry() {
       state.landRings = rings;
       landGeometryReady = true;
       if (globeRenderer) {
-        rebuildCountryBorders();
         updateGlobeLandMask();
         wakeGlobe();
       }
@@ -2470,13 +2247,16 @@ function bindEvents() {
   const searchInput = document.getElementById("resourceSearch");
   let pendingSearchValue = state.query;
   let composingSearch = false;
-  hasPendingSearch = () => composingSearch || pendingSearchValue !== state.query;
+  let placeComposing = false;
+  const placeInput = document.getElementById("resourcePlace");
+  const draftPlace = () => placeInput ? sanitizeFinderQuery(placeInput.value) : state.place;
+  hasPendingSearch = () => composingSearch || placeComposing || pendingSearchValue !== state.query || draftPlace() !== state.place;
   let searchRevision = 0;
   let searchFilterTimer = null;
   let searchHistoryTimer = null;
   let preparationNoticeTimer = null;
   const showSearchPreparation = (revision) => {
-    if (searchPreparation.prepared || !pendingSearchValue || pendingSearchValue === state.query) return;
+    if (searchPreparation.prepared || !hasPendingSearch() || composingSearch || placeComposing || (!pendingSearchValue && !draftPlace())) return;
     const count = document.getElementById("resultCount");
     const status = document.getElementById("searchStatus");
     const badge = document.getElementById("matchingResultCount");
@@ -2493,6 +2273,7 @@ function bindEvents() {
   refreshSearchPreparation = () => showSearchPreparation(searchRevision);
   cancelPendingSearch = () => {
     composingSearch = false;
+    placeComposing = false;
     searchRevision += 1;
     if (searchFilterTimer !== null) window.clearTimeout(searchFilterTimer);
     if (searchHistoryTimer !== null) window.clearTimeout(searchHistoryTimer);
@@ -2509,43 +2290,36 @@ function bindEvents() {
     if (searchHistoryTimer !== null) window.clearTimeout(searchHistoryTimer);
     searchHistoryTimer = window.setTimeout(commitSearchHistory, 640);
   };
-  const commitPendingSearch = async () => {
-    if (composingSearch) return;
-    if (searchFilterTimer !== null) {
-      window.clearTimeout(searchFilterTimer);
-      searchFilterTimer = null;
-    }
-    searchPreparation.prioritize();
-    const revision = searchRevision;
-    showSearchPreparation(revision);
-    await searchPreparation.ready;
-    if (revision !== searchRevision) return;
-    if (preparationNoticeTimer !== null) window.clearTimeout(preparationNoticeTimer);
-    preparationNoticeTimer = null;
-    if (pendingSearchValue !== state.query) {
-      state.query = pendingSearchValue;
+  const runSearch = async (commit, force = false) => {
+    if (composingSearch || placeComposing) return;
+    if (searchFilterTimer !== null) window.clearTimeout(searchFilterTimer);
+    searchFilterTimer = null;
+    const revision = ++searchRevision;
+    const current = () => revision === searchRevision;
+    const query = pendingSearchValue;
+    const place = draftPlace();
+    if (force || query !== state.query || place !== state.place) {
+      searchPreparation.prioritize();
+      showSearchPreparation(revision);
+      await searchPreparation.ready;
+      if (!current()) return;
+      await prepareFinderRanking(query, place, current);
+      if (!current()) return;
+      if (preparationNoticeTimer !== null) window.clearTimeout(preparationNoticeTimer);
+      preparationNoticeTimer = null;
+      state.query = query;
+      state.place = place;
       updateFilters();
     }
-    if (searchHistoryTimer !== null) window.clearTimeout(searchHistoryTimer);
-    searchHistoryTimer = null;
-    writeFinderHistory("push");
+    if (commit) {
+      if (searchHistoryTimer !== null) window.clearTimeout(searchHistoryTimer);
+      commitSearchHistory();
+    } else scheduleSearchHistory();
   };
-  const flushSearchFilter = async () => {
-    searchFilterTimer = null;
-    searchPreparation.prioritize();
-    const revision = searchRevision;
-    showSearchPreparation(revision);
-    await searchPreparation.ready;
-    if (revision !== searchRevision) return;
-    if (preparationNoticeTimer !== null) window.clearTimeout(preparationNoticeTimer);
-    preparationNoticeTimer = null;
-    if (pendingSearchValue === state.query) return;
-    state.query = pendingSearchValue;
-    updateFilters();
-    scheduleSearchHistory();
-  };
+  const commitPendingSearch = () => runSearch(true);
+  const flushSearchFilter = () => runSearch(false);
   const scheduleSearchFilter = (value) => {
-    if (value === state.query && preparationNoticeTimer !== null) {
+    if (value === state.query && draftPlace() === state.place && preparationNoticeTimer !== null) {
       cancelPendingSearch();
       pendingSearchValue = value;
       updateFilters();
@@ -2568,7 +2342,6 @@ function bindEvents() {
     document.getElementById("clearSearch").hidden = !searchInput.value;
     scheduleSearchFilter(sanitizeFinderQuery(searchInput.value));
   };
-  const placeInput = document.getElementById("resourcePlace");
   // Expensive graphics frames can otherwise block the next keystroke.
   // Repaint the new selection once typing settles, or on explicit map use.
   let quietTimer;
@@ -2588,45 +2361,37 @@ function bindEvents() {
   const mapStage = document.querySelector(".globe-stage");
   mapStage?.addEventListener("pointerdown", resumeAfterInput, { passive: true });
   mapStage?.addEventListener("focusin", resumeAfterInput);
-  let placeComposing = false, placeTimer;
-  const applyIntent = async () => {
-    clearTimeout(placeTimer);
-    if (placeComposing || composingSearch) return;
-    // A newly entered place supersedes even an unfinished device request.
-    // Cancel before awaiting preparation so late permission/provider callbacks
-    // cannot replace the visitor's more recent manual choice.
-    const manualPlace = sanitizeFinderQuery(placeInput.value);
-    if ((manualPlace || finderIntentControls?.plan().area) &&
-        (state.userLocation || document.getElementById("locateMe")?.classList.contains("is-loading"))) clearUserLocation();
-    const revision = ++searchRevision;
-    searchPreparation.prioritize();
-    await searchPreparation.ready;
-    if (revision !== searchRevision) return;
-    state.query = pendingSearchValue = sanitizeFinderQuery(searchInput.value);
-    state.place = manualPlace;
-    updateFilters();
-    writeFinderHistory("push");
-  };
   if (placeInput) {
-  finderIntentControls = mountSearchIntentControls({container: searchInput.closest(".finder-search"), queryInput: searchInput, placeInput, onChange: applyIntent});
-  finderIntentControls.restore(initialFinderHistory?.postalArea);
-  finderIntentControls.render();
-  if (initialFinderHistory?.postalArea) updateFilters();
-  placeInput.addEventListener("compositionstart", () => { placeComposing = true; searchRevision += 1; });
-  placeInput.addEventListener("compositionend", () => { placeComposing = false; applyIntent(); });
-  placeInput.addEventListener("input", event => {
-    if (event.isComposing) return;
-    clearTimeout(placeTimer);
-    // A permission response must never override a manual location.
-    if (state.userLocation || document.getElementById("locateMe")?.classList.contains("is-loading")) {
-      applyIntent();
-      return;
-    }
-    searchRevision++;
-    searchPreparation.prioritize();
-    placeTimer = setTimeout(applyIntent, 55);
-  });
-  placeInput.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing) applyIntent(); });
+    const applyIntent = () => {
+      pendingSearchValue = sanitizeFinderQuery(searchInput.value);
+      return runSearch(true, true);
+    };
+    finderIntentControls = mountSearchIntentControls({
+      container: searchInput.closest(".finder-search"), queryInput: searchInput, placeInput,
+      onChange: applyIntent
+    });
+    finderIntentControls.restore(initialFinderHistory?.postalArea);
+    finderIntentControls.render();
+    if (initialFinderHistory?.postalArea) updateFilters();
+    const queuePlaceInput = () => {
+      // Cancel a pending permission response before it can replace manual input.
+      if (draftPlace() && (state.userLocation || document.getElementById("locateMe")?.classList.contains("is-loading"))) {
+        clearUserLocation();
+      }
+      scheduleSearchFilter(sanitizeFinderQuery(searchInput.value));
+    };
+    placeInput.addEventListener("compositionstart", () => { placeComposing = true; searchRevision++; });
+    placeInput.addEventListener("compositionend", () => {
+      placeComposing = false;
+      queuePlaceInput();
+    });
+    placeInput.addEventListener("input", event => {
+      if (!event.isComposing && !placeComposing) queuePlaceInput();
+    });
+    placeInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.isComposing) commitPendingSearch();
+    });
+    placeInput.addEventListener("blur", commitPendingSearch);
   }
   searchInput.addEventListener("compositionstart", () => {
     const wasPreparing = preparationNoticeTimer !== null;
@@ -2660,6 +2425,18 @@ function bindEvents() {
   });
   searchInput.addEventListener("focus", () => searchPreparation.prioritize());
   searchInput.addEventListener("blur", commitPendingSearch);
+  // A native fragment change dispatches popstate. Finish this draft first so
+  // activating View results during a search cannot restore the previous query.
+  const jump = document.getElementById("jumpResults");
+  jump?.addEventListener("click", async event => {
+    if (!hasPendingSearch() || composingSearch || placeComposing || event.defaultPrevented ||
+        event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    const pending = commitPendingSearch();
+    const revision = searchRevision;
+    await pending;
+    if (revision === searchRevision && !hasPendingSearch()) jump.click();
+  });
   document.getElementById("clearSearch").addEventListener("click", () => {
     cancelPendingSearch();
     state.query = "";
@@ -2720,23 +2497,35 @@ function bindEvents() {
   });
 
   document.getElementById("pinLayer").addEventListener("click", (event) => {
-    const cluster = event.target.closest("[data-cluster-ids]");
+    const cluster = event.target.closest(".globe-cluster");
     if (cluster) {
-      focusCluster(cluster.dataset.clusterIds.split(","));
+      const group = lastPinClusters.find(item => item.members[0].id === cluster.dataset.globeKey);
+      if (group) focusCluster(group.members.map(resource => resource.id));
       return;
     }
     const button = event.target.closest("[data-pin-id]");
     if (button) setSelected(button.dataset.pinId);
   });
 
-  document.getElementById("globeClusterTray").addEventListener("click", (event) => {
-    if (event.target.closest("[data-close-cluster]")) {
-      state.clusterIds = [];
-      renderClusterTray();
-      return;
+  const clusterTray = document.getElementById("globeClusterTray");
+  const closeGroup = () => {
+    state.clusterIds = [];
+    renderClusterTray();
+    document.getElementById("globeCanvas").focus({ preventScroll: true });
+  };
+  clusterTray.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.isComposing) {
+      event.preventDefault();
+      closeGroup();
     }
+  });
+  clusterTray.addEventListener("click", (event) => {
+    if (event.target.closest("[data-close-cluster]")) return closeGroup();
     const button = event.target.closest("[data-cluster-resource]");
-    if (button) setSelected(button.dataset.clusterResource);
+    if (button) {
+      setSelected(button.dataset.clusterResource);
+      document.getElementById("resourcePanelHeading")?.focus({ preventScroll: true });
+    }
   });
 
   document.getElementById("showMoreResults").addEventListener("click", () => {
@@ -2864,8 +2653,9 @@ function bindEvents() {
   // Pointer Events. Running both streams caused competing pinch baselines and
   // release state. Pointer Events here own only mouse and pen input.
   globeStage.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "touch" || event.button !== 0 || event.target !== canvas || activeGlobePointers.size) return;
-    activeGlobePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (event.pointerType === "touch" || event.button !== 0 || activeGlobePointers.size) return;
+    if (event.target !== canvas && !event.target.closest(".globe-pin")) return;
+    activeGlobePointers.set(event.pointerId, event.target.closest(".globe-pin"));
     try { globeStage.setPointerCapture(event.pointerId); } catch {}
     state.dragging = true;
     state.pinching = false;
@@ -2879,7 +2669,8 @@ function bindEvents() {
 
   globeStage.addEventListener("pointermove", (event) => {
     if (!activeGlobePointers.has(event.pointerId) || !state.dragging) return;
-    if (Math.hypot(event.clientX - state.pointerStartX, event.clientY - state.pointerStartY) > 6) state.pointerMoved = true;
+    if (!state.pointerMoved && Math.hypot(event.clientX - state.pointerStartX, event.clientY - state.pointerStartY) <= 5) return;
+    state.pointerMoved = true;
     const interactionScale = 1 / Math.pow(Math.max(1, state.zoom), 0.72);
     const lonDelta = -(event.clientX - state.pointerX) * 0.30 * interactionScale;
     const latDelta = (event.clientY - state.pointerY) * 0.22 * interactionScale;
@@ -2887,8 +2678,8 @@ function bindEvents() {
     state.rotationLat = clampGlobeLatitude(state.rotationLat + latDelta);
     const pointerNow = event.timeStamp || performance.now();
     const pointerDt = Math.max(8, Math.min(40, pointerNow - (state.pointerTime || pointerNow - 16))) / 1000;
-    state.velocityLon = reduceMotion ? 0 : state.velocityLon * 0.58 + lonDelta / pointerDt * 0.42;
-    state.velocityLat = reduceMotion ? 0 : state.velocityLat * 0.58 + latDelta / pointerDt * 0.42;
+    state.velocityLon = reduceMotion ? 0 : Math.max(-95, Math.min(95, state.velocityLon * 0.58 + lonDelta / pointerDt * 0.42));
+    state.velocityLat = reduceMotion ? 0 : Math.max(-65, Math.min(65, state.velocityLat * 0.58 + latDelta / pointerDt * 0.42));
     state.pointerTime = pointerNow;
     state.pointerX = event.clientX;
     state.pointerY = event.clientY;
@@ -2898,6 +2689,7 @@ function bindEvents() {
   const finishGlobePointer = (event, cancelled = false) => {
     if (!activeGlobePointers.has(event.pointerId)) return;
     const shouldSelect = !cancelled && !state.pointerMoved;
+    const marker = activeGlobePointers.get(event.pointerId);
     activeGlobePointers.delete(event.pointerId);
     try { globeStage.releasePointerCapture(event.pointerId); } catch {}
     state.dragging = false;
@@ -2906,7 +2698,10 @@ function bindEvents() {
       state.velocityLon = 0;
       state.velocityLat = 0;
     }
-    if (shouldSelect) selectCountryFromPointer(event);
+    // Stage capture routes the native click away from its original button.
+    // Keep the full marker hit area while allowing a drag to start there.
+    if (shouldSelect && marker) marker.click();
+    else if (shouldSelect) selectCountryFromPointer(event);
     wakeGlobe();
   };
   globeStage.addEventListener("pointerup", (event) => finishGlobePointer(event));
@@ -2977,8 +2772,6 @@ function bindEvents() {
       state.pinching = false;
       markGlobeEngaged();
       prepareGlobeInteraction();
-      touchState.lastX = touch.clientX;
-      touchState.lastY = touch.clientY;
     }
     if (touchState.intent !== "rotate") return;
     const interactionScale = 1 / Math.pow(Math.max(1, state.zoom), 0.72);
@@ -3067,16 +2860,20 @@ function bindEvents() {
     // Horizontal gestures carry their magnitude in deltaX; a rightward swipe
     // (positive deltaX) zooms in, matching how map surfaces behave elsewhere.
     const zoomDelta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : -event.deltaX;
-    const factor = wheelZoomFactor(zoomDelta, { precise: event.ctrlKey || event.metaKey });
+    const pixels = zoomDelta * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+    const factor = wheelZoomFactor(pixels, { precise: event.ctrlKey || event.metaKey });
     zoomTowardPointer(factor, event.clientX, event.clientY);
     state.interactionUntil = performance.now() + 5000;
   }, { passive: false });
-  canvas.addEventListener("dblclick", (event) => {
+  globeStage.addEventListener("dblclick", (event) => {
+    if (event.target !== canvas && event.target !== globeStage) return;
     markGlobeEngaged();
     zoomTowardPointer(1.6, event.clientX, event.clientY);
     state.interactionUntil = performance.now() + 5000;
   });
   canvas.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "_", "Home", " "].includes(event.key)) return;
     markGlobeEngaged();
     const baseStep = event.shiftKey ? 12 : 5;
     const step = baseStep / Math.pow(Math.max(1, state.zoom), 0.7);
@@ -3093,6 +2890,7 @@ function bindEvents() {
     }
     else if (event.key === " ") {
       state.autoRotate = !state.autoRotate;
+      state.interactionUntil = 0;
       const motionButton = document.getElementById("toggleMotion");
       motionButton.innerHTML = state.autoRotate ? icon.pause : icon.play;
       motionButton.title = state.autoRotate ? "Pause globe rotation" : "Resume globe rotation";
@@ -3185,11 +2983,14 @@ export async function startGlobe() {
       document.documentElement.dataset.globeStartup = "unavailable";
       return;
     }
+    // Overlap the image transfer with the finder. A browser without WebGL
+    // never makes this request.
+    loadEarthImagery();
     // Let the already visible finder accept a first query before WebGL setup.
     await Promise.race([searchPreparation.ready, new Promise(resolve => setTimeout(resolve, 600))]);
     while (state.typing) await new Promise(resolve => setTimeout(resolve, 80));
     THREE = engine.THREE;
-    ({ createGlobePointLayer, replaceGlobePointResources, updateGlobePointLayer } = engine.points);
+    ({ createGlobeSurface, createGlobePointLayer, replaceGlobePointResources, updateGlobePointLayer } = engine.points);
     globeRaycaster = new THREE.Raycaster();
     globePointerNdc = new THREE.Vector2();
     globeProjectionVector = new THREE.Vector3();
@@ -3198,7 +2999,6 @@ export async function startGlobe() {
       document.documentElement.dataset.globeStartup = "unavailable";
       return;
     }
-    loadEarthImagery();
     loadLandGeometry();
     if (requestedResource && requestedResource === initialResource) {
       const resource = resources.find((item) => item.id === requestedResource);

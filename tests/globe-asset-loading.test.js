@@ -36,7 +36,6 @@ function fixture({ renderer = null } = {}) {
     },
     Image: class { constructor() { images.push(this); } },
     extractRings: geometry => geometry.coordinates,
-    rebuildCountryBorders: () => effects.push("borders"),
     updateGlobeLandMask: () => effects.push("mask"),
     wakeGlobe: () => effects.push("frame"),
     refreshGlobeSurface: () => effects.push("surface"),
@@ -81,12 +80,12 @@ test("country lookup shares one download, retains parsed data, and skips GPU wor
   assert.deepEqual(f.effects, []);
 });
 
-test("a working renderer receives country borders and its land mask", async () => {
+test("a working renderer receives a single shared border and land texture", async () => {
   const f = fixture({ renderer: {} });
   const result = f.context.loadLandGeometry();
   f.requests[0].resolve({ ok: true, json: async () => ({ features: [feature] }) });
   assert.equal(await result, true);
-  assert.deepEqual(f.effects, ["borders", "mask", "frame"]);
+  assert.deepEqual(f.effects, ["mask", "frame"]);
 });
 
 for (const phase of ["headers", "body"]) {

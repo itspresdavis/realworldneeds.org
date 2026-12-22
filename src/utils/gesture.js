@@ -29,7 +29,7 @@ export function pinchZoom(startZoom, startDistance, currentDistance, minimum, ma
 }
 
 export function globeViewProfile(zoom, { mobile = false } = {}) {
-  const semanticZoom = Math.max(1, Number(zoom) || 1);
+  const semanticZoom = Math.max(.82, Number(zoom) || 1);
   const baseRange = Math.min(semanticZoom, 4);
   const deepRange = Math.max(1, semanticZoom / 4);
   const opticalZoom = Math.pow(baseRange, 0.48) * Math.pow(deepRange, mobile ? 0.16 : 0.20);

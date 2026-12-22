@@ -49,3 +49,15 @@ test("large projected catalogs cluster deterministically without dropping resour
   assert.deepEqual(secondIds, firstIds);
   assert.equal(first.length, second.length);
 });
+
+test("group markers use an actual catalog position as their stable draw and pick anchor", () => {
+  const records = [entry("a", 101, 90), entry("b", 109, 102), entry("c", 280, 230)];
+  records.forEach((item, index) => { item.index = index; });
+  const groups = clusterProjectedEntries(records, 32);
+  assert.equal(groups.length, 2);
+  for (const group of groups) {
+    const anchor = records[group.index];
+    assert.equal(anchor.resource, group.members[0]);
+    assert.deepEqual({ x: group.x, y: group.y, z: group.z }, anchor.point);
+  }
+});

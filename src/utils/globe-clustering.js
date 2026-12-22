@@ -4,7 +4,9 @@ export function clusterProjectedEntries(entries, threshold, selectedId = null) {
   const buckets = new Map();
   const clusters = [];
 
-  const cellKey = (x, y) => `${x}:${y}`;
+  // Projected coordinates are bounded by the viewport. Numeric keys avoid
+  // allocating nine temporary strings per point on every regroup.
+  const cellKey = (x, y) => y * 65536 + x;
   const addToBucket = (cluster, cellX, cellY) => {
     const key = cellKey(cellX, cellY);
     const bucket = buckets.get(key);
@@ -23,8 +25,7 @@ export function clusterProjectedEntries(entries, threshold, selectedId = null) {
         x: point.x,
         y: point.y,
         z: point.z,
-        sumX: point.x,
-        sumY: point.y,
+        index: entry.index,
         selected: true
       });
       continue;
@@ -33,7 +34,7 @@ export function clusterProjectedEntries(entries, threshold, selectedId = null) {
     const cellX = Math.floor(point.x / cellSize);
     const cellY = Math.floor(point.y / cellSize);
     let target = null;
-    let targetDistance = distanceThreshold;
+    let targetDistance = distanceThreshold * distanceThreshold;
 
     for (let xOffset = -1; xOffset <= 1; xOffset += 1) {
       for (let yOffset = -1; yOffset <= 1; yOffset += 1) {
@@ -41,7 +42,7 @@ export function clusterProjectedEntries(entries, threshold, selectedId = null) {
         if (!bucket) continue;
         for (const cluster of bucket) {
           if (cluster.selected) continue;
-          const distance = Math.hypot(cluster.x - point.x, cluster.y - point.y);
+          const distance = (cluster.x - point.x) ** 2 + (cluster.y - point.y) ** 2;
           if (distance < targetDistance) {
             target = cluster;
             targetDistance = distance;
@@ -52,11 +53,8 @@ export function clusterProjectedEntries(entries, threshold, selectedId = null) {
 
     if (target) {
       target.members.push(resource);
-      target.sumX += point.x;
-      target.sumY += point.y;
-      target.x = target.sumX / target.members.length;
-      target.y = target.sumY / target.members.length;
-      target.z = Math.max(target.z, point.z);
+      // Keep the first real coordinate as the anchor, so the hit target,
+      // bucket and rendered marker stay aligned as more members arrive.
       continue;
     }
 
@@ -65,8 +63,7 @@ export function clusterProjectedEntries(entries, threshold, selectedId = null) {
       x: point.x,
       y: point.y,
       z: point.z,
-      sumX: point.x,
-      sumY: point.y,
+      index: entry.index,
       selected: false
     };
     clusters.push(cluster);

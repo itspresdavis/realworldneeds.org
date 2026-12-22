@@ -330,7 +330,7 @@
   #service .directory-record > ul { padding-left: 1.125rem; }
   #service .directory-record > ul li::marker { color: var(--ui-green); }
   #service .service-tools-jump { color: var(--ui-green); margin: 0; }
-  #service :is(#before-you-go-title, #service-details-heading, .service-next-steps a) { scroll-margin-top: 6.25rem; }
+  #service :is(.directory-record, .service-utility-actions), #content .source-ledger-card { scroll-margin-top: 0; }
 
   :is(#service, #content:has(:where(#structured-sources))) .policy-note {
     background: #e6f6f0;
@@ -453,6 +453,12 @@
     min-width: 0;
   }
 
+  /* The first twelve detailed feed descriptions vary widely in length.
+     Only defer the much longer grid of similarly sized provider entries. */
+  #content [aria-labelledby="record-sources"] .source-ledger-card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 24rem;
+  }
   #content .source-ledger-card > :is(header, dl, p, .directory-links) { margin: 0; }
   #content .source-ledger-card > .directory-links { margin-top: auto; }
   #content .source-ledger-card > p,
@@ -471,7 +477,7 @@
     @media (min-height: 48rem) {
       #service .service-next-steps:not(:has(.service-contact-buttons > :nth-child(4))) {
         position: sticky;
-        top: 6rem;
+        top: var(--rwn-header-clearance, 6rem);
       }
     }
     #content [aria-labelledby="record-sources"] .directory-records { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -483,6 +489,7 @@
   }
 
   @media (max-width: 38rem) {
+    #content [aria-labelledby="record-sources"] .source-ledger-card { contain-intrinsic-block-size: auto 29rem; }
     :is(#service, #content:has(:where(#structured-sources))) .directory-shell dl > div { grid-template-columns: minmax(0, 1fr); }
     :is(#service, #content:has(:where(#structured-sources))) .legal-meta { font-size: .785rem; }
     :is(#service, #content:has(:where(#structured-sources))) .legal-hero::after { opacity: .4; }

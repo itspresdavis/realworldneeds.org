@@ -5,7 +5,7 @@ export function startGlobeWhenNeeded(start, { document: doc = document, window: 
   const canvas = doc.getElementById('globeCanvas');
   const stage = canvas?.closest('.globe-stage');
   let context;
-  try { context = canvas?.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  try { context = canvas?.getContext('webgl2', { antialias: false, alpha: true, powerPreference: 'high-performance' }); }
   catch { /* startGlobe owns the useful unavailable-map presentation. */ }
   if (!context || !stage) return start();
 

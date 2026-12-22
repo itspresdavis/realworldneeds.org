@@ -94,9 +94,15 @@ export function clearLanguagePreference() {
 export function readLanguagePreference() {
   try { const value = globalThis.localStorage?.getItem(LANGUAGE_KEY); return supportedLocales.includes(value) ? value : 'en'; } catch { return 'en'; }
 }
+// Share ICU formatters across every date in a result set, one per locale.
+const dateFormats = new Map();
 export function formatDate(value, locale = getLocale()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return String(value || '');
   const date = new Date(`${value}T00:00:00Z`);
   if (!Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== value) return value;
-  return new Intl.DateTimeFormat(locale === 'es' ? 'es-419' : 'en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
+  const language = locale === 'es' ? 'es-419' : 'en-US';
+  if (!dateFormats.has(language)) {
+    dateFormats.set(language, new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }));
+  }
+  return dateFormats.get(language).format(date);
 }

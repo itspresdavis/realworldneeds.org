@@ -217,6 +217,32 @@ test('keyboard can reach search and dismiss mobile navigation', async ({page}) =
   await expect(page.locator('.rwn-page-menu > summary')).toBeFocused();
 });
 
+test('Directory remains reachable after zoom, language help and Back navigation', async ({page}) => {
+  await page.setViewportSize({width:768,height:500});
+  await page.goto('/our-story');
+  await page.locator('[data-language-control] select').selectOption('es');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const info = page.locator('.rwn-language-info');
+  const menu = page.locator('.rwn-page-menu');
+  const summary = menu.locator('summary');
+  await info.locator('summary').click();
+  const help = await info.locator('p').boundingBox();
+  expect(help.x).toBeGreaterThanOrEqual(0);
+  expect(help.x + help.width).toBeLessThanOrEqual(768);
+  expect(help.y + help.height).toBeLessThanOrEqual(500);
+  await page.keyboard.press('Escape');
+  await expect(info).not.toHaveAttribute('open','');
+  await expect(info.locator('summary')).toBeFocused();
+  await info.locator('summary').click();
+  await summary.click();
+  await expect(info).not.toHaveAttribute('open','');
+  await menu.getByRole('link',{name:'Directorio'}).click();
+  await expect(page).toHaveURL(/\/directory$/);
+  await page.goBack();
+  await expect(menu).not.toHaveAttribute('open','');
+  await expect(page.locator('[data-language-control] select')).toHaveValue('es');
+});
+
 test('short viewport navigation keeps every keyboard link fully reachable', async ({page},info) => {
   await noGraphics(page);
   const evidence=[];
@@ -230,7 +256,7 @@ test('short viewport navigation keeps every keyboard link fully reachable', asyn
     await summary.focus();
     await page.keyboard.press('Enter');
     await expect(menu).toHaveAttribute('open','');
-    await expect(links).toHaveText(["Home", "Impact", "Why RWN?", "Get Involved", "Contact"], {useInnerText:true});
+    await expect(links).toHaveText(["Home", "Directory", "Impact", "Why RWN?", "Get Involved", "Contact"], {useInnerText:true});
     await frame();
     const bounds=await menu.locator('nav').evaluate(nav=>{
       const box=nav.getBoundingClientRect();
@@ -345,4 +371,32 @@ test('normal motion can be explicitly started, paused, and resized', async ({pag
   await expect(page.locator('.resource-card').first()).toContainText('Boston');
   await expect(page.locator('#globeFallback')).toBeHidden();
   await info.attach('normal-motion-landscape',{body:await page.screenshot(),contentType:'image/png'});
+});
+
+test('globe groups stay compact and let people reach additional services and return to the map', async ({page}) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1280, height: 940 });
+  await page.goto('/');
+  await homeReady(page);
+  await expect(page.locator('html')).toHaveAttribute('data-globe-startup', /ready|unavailable/);
+  test.skip(await page.locator('html').getAttribute('data-globe-startup') !== 'ready', 'WebGL unavailable');
+  const markers = page.locator('#pinLayer .globe-pin');
+  const group = markers.filter({ hasText: /\d{3,} listings/ }).first();
+  await expect(group).toBeVisible();
+  // Data stays in the in-memory catalog instead of being duplicated in each
+  // button's attributes every time the camera moves.
+  expect(await markers.count()).toBeLessThan(160);
+  await expect(page.locator('#pinLayer [data-cluster-ids]')).toHaveCount(0);
+  const tray = page.locator('#globeClusterTray');
+  await group.click();
+  await expect(tray.locator('[data-close-cluster]')).toBeFocused();
+  await expect(tray.locator('[data-cluster-resource]')).toHaveCount(12);
+  await tray.locator('[data-more-in-group]').click();
+  await expect(tray.locator('[data-cluster-resource]')).toHaveCount(36);
+  await expect(tray.locator('[data-cluster-resource]').nth(12)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(tray).toBeHidden();
+  await expect(page.locator('#globeCanvas')).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(page.locator('#regionFocus')).toHaveValue('world');
 });

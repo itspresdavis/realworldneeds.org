@@ -7,7 +7,7 @@ export async function loadGlobeEngine(canvas, load = () => Promise.all([
 ])) {
   let context;
   try {
-    context = canvas?.getContext("webgl2", { antialias: true, alpha: true, powerPreference: "high-performance" });
+    context = canvas?.getContext("webgl2", { antialias: false, alpha: true, powerPreference: "high-performance" });
   } catch {
     return null;
   }

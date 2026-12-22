@@ -1,3 +1,4 @@
+export { createGlobeSurface } from "./globe-surface.js";
 import { hasMapCoordinates } from "./utils/resource-location.js";
 import * as THREE from "/vendor/three.module.js";
 
@@ -48,10 +49,12 @@ const VERTEX_SHADER = `
     vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * viewPosition;
 
-    float perspective = clamp(2.90 / max(1.06, -viewPosition.z), 0.80, 1.42);
-    float closeLift = mix(0.96, 1.34, smoothstep(1.35, 7.5, uZoom));
-    float densityLift = 1.0 + min(0.28, log2(max(1.0, pointDensity)) * 0.06);
-    gl_PointSize = uPointSize * pointScale * perspective * closeLift * densityLift * uPixelRatio;
+    float group = smoothstep(0., 4., pointDensity - 1.);
+    float scale = mix(.91, 1.08, smoothstep(1., 5., uZoom));
+    gl_PointSize = uPixelRatio * uPointSize * pointScale * scale * (1. + group * .22);
+    // Do not leak points on the far side into the atmosphere when rotating.
+    vec3 normal = normalize(viewPosition.xyz - modelViewMatrix[3].xyz);
+    if (dot(normal, -viewPosition.xyz) < .01) gl_Position = vec4(2., 2., 2., 1.);
   }
 `;
 
@@ -61,44 +64,33 @@ const FRAGMENT_SHADER = `
   varying float vPointKind;
   varying float vPointDensity;
   uniform float uOpacity;
-  uniform float uZoom;
 
   void main() {
-    vec2 centered = gl_PointCoord - vec2(0.5);
-    float radius = length(centered);
-    if (radius > 0.5) discard;
-
-    float aa = 1.0 - smoothstep(0.455, 0.50, radius);
-    float outer = 1.0 - smoothstep(0.405, 0.48, radius);
-    float keyline = smoothstep(0.30, 0.345, radius) * (1.0 - smoothstep(0.405, 0.455, radius));
-    float innerDisc = 1.0 - smoothstep(0.20, 0.34, radius);
-    float innerRing = smoothstep(0.115, 0.185, radius) * (1.0 - smoothstep(0.285, 0.355, radius));
-    float centerDot = 1.0 - smoothstep(0.0, 0.105, radius);
-
-    float isDirect = 1.0 - step(0.5, vPointKind);
-    float isLocator = step(0.5, vPointKind) * (1.0 - step(1.5, vPointKind));
-    float isNetwork = step(1.5, vPointKind);
-
-    float semanticShape = isDirect * innerDisc
-      + isLocator * max(innerRing, centerDot * 0.42)
-      + isNetwork * max(innerRing * 0.78, centerDot * 0.82);
-
-    float worldCalm = mix(0.82, 1.0, smoothstep(1.2, 4.4, uZoom));
-    float densityConfidence = 0.90 + min(0.10, log2(max(1.0, vPointDensity)) * 0.028);
-    float alpha = max(semanticShape, keyline * 0.85) * aa * vPointOpacity * uOpacity * worldCalm * densityConfidence;
-    if (alpha < 0.02) discard;
-
-    vec3 darkEdge = vec3(0.006, 0.038, 0.055);
-    vec3 lightKeyline = vec3(0.97, 0.99, 0.985);
-    vec3 color = vPointColor;
-    color = mix(color, lightKeyline, keyline * 0.70);
-    color = mix(color, darkEdge, (1.0 - outer) * 0.90);
-
-    gl_FragColor = vec4(color, alpha);
+    float r = 2. * length(gl_PointCoord - .5);
+    float aa = max(.015, .62 * fwidth(r));
+    if (r >= 1.) discard;
+    float inner = 1. - smoothstep(.33 - aa, .33 + aa, r);
+    float outline = 1. - smoothstep(.46 - aa, .46 + aa, r);
+    float shadow = 1. - smoothstep(.61 - aa, .61 + aa, r);
+    vec3 ink = vec3(.01, .115, .15);
+    vec3 fill = vPointColor;
+    bool isDirect = vPointKind < .5;
+    bool isLocator = !isDirect && vPointKind < 1.5;
+    bool isNetwork = vPointKind > 1.5;
+    if (isLocator || isNetwork) {
+      fill = mix(ink, vPointColor, smoothstep(.26 - aa, .26 + aa, r));
+      if (isNetwork) fill = mix(fill, vPointColor, 1. - smoothstep(.04, .17, r));
+    }
+    vec3 stroke = isDirect ? vec3(.93, 1., .98) : vPointColor;
+    vec3 color = mix(ink, mix(stroke, fill, inner), outline);
+    float glow = .38 * (1. - smoothstep(.52, 1., r));
+    color = mix(vPointColor, color, shadow);
+    float alpha = mix(glow, .87, shadow) + .13 * outline;
+    gl_FragColor = vec4(color, alpha * vPointOpacity * uOpacity);
   }
 `;
 
-function resourceVector(resource, radius = 1.009) {
+function resourceVector(resource, radius = 1.0008) {
   const latitude = THREE.MathUtils.degToRad(Number(resource.lat));
   const longitude = THREE.MathUtils.degToRad(Number(resource.lng));
   const cosLat = Math.cos(latitude);
@@ -136,11 +128,11 @@ function buildGeometry(entries) {
   const opacities = new Float32Array(entries.length);
   const kinds = new Float32Array(entries.length);
   const densities = new Float32Array(entries.length);
-  const color = new THREE.Color();
+  const palette = Object.fromEntries(Object.entries(RWN_POINT_COLORS).map(([kind, hex]) => [kind, new THREE.Color(hex).convertLinearToSRGB()]));
 
   entries.forEach(({ resource, density }, index) => {
     positions.set(resourceVector(resource), index * 3);
-    color.set(RWN_POINT_COLORS[resource.kind] || RWN_POINT_COLORS.network);
+    const color = palette[resource.kind] || palette.network;
     colors[index * 3] = color.r;
     colors[index * 3 + 1] = color.g;
     colors[index * 3 + 2] = color.b;
@@ -157,19 +149,26 @@ function buildGeometry(entries) {
   geometry.setAttribute("pointOpacity", new THREE.BufferAttribute(opacities, 1));
   geometry.setAttribute("pointKind", new THREE.BufferAttribute(kinds, 1));
   geometry.setAttribute("pointDensity", new THREE.BufferAttribute(densities, 1));
-  if (entries.length) geometry.computeBoundingSphere();
-  else geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0);
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.01);
+  const indices = entries.length > 65535 ? new Uint32Array(entries.length) : new Uint16Array(entries.length);
+  geometry.setIndex(new THREE.BufferAttribute(indices, 1).setUsage(THREE.DynamicDrawUsage));
+  geometry.setDrawRange(0, 0);
   return geometry;
 }
 
-function rebuildForZoom(points, zoom) {
-  if (!points) return;
-  const entries = locationEntries(points.userData.allResources || []);
-  const previousGeometry = points.geometry;
-  points.geometry = buildGeometry(entries);
-  points.userData.resources = entries.map(({ resource }) => resource);
-
-  previousGeometry?.dispose();
+// One marker per selectable group. Each index references an original listing
+// coordinate. Both the GPU and Three's raycaster respect this same draw range.
+function showGroups(geometry, groups) {
+  const index = geometry.index;
+  const densities = geometry.attributes.pointDensity;
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i];
+    index.array[i] = group.index;
+    densities.array[group.index] = group.members.length;
+  }
+  index.needsUpdate = true;
+  densities.needsUpdate = true;
+  geometry.setDrawRange(0, groups.length);
 }
 
 export function createGlobePointLayer(resources, _categories, { pixelRatio = 1 } = {}) {
@@ -178,13 +177,15 @@ export function createGlobePointLayer(resources, _categories, { pixelRatio = 1 }
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
     uniforms: {
-      uPointSize: { value: window.innerWidth <= 600 ? 7 : 6.4 },
-      uPixelRatio: { value: Math.min(2, Math.max(1, pixelRatio)) },
+      uPointSize: { value: window.innerWidth <= 600 ? 16 : 19 },
+      uPixelRatio: { value: Math.min(2, Math.max(.5, pixelRatio)) },
       uZoom: { value: 1 },
       uOpacity: { value: 0.98 }
     },
     transparent: true,
-    depthTest: true,
+    // The vertex shader culls the back hemisphere. Depth testing a flat
+    // sprite against a curved ocean otherwise slices each dot in half.
+    depthTest: false,
     depthWrite: false,
     blending: THREE.NormalBlending
   });
@@ -193,22 +194,28 @@ export function createGlobePointLayer(resources, _categories, { pixelRatio = 1 }
   const points = new THREE.Points(buildGeometry(entries), material);
   points.frustumCulled = false;
   points.renderOrder = 3;
-  points.userData.allResources = [...resources];
+  points.userData.allResources = resources;
   points.userData.resources = entries.map(({ resource }) => resource);
+  points.userData.showGroups = groups => showGroups(points.geometry, groups);
 
   return points;
 }
 
 export function replaceGlobePointResources(points, resources, _categories) {
   if (!points) return;
-  points.userData.allResources = [...resources];
-  rebuildForZoom(points, points.material?.uniforms?.uZoom?.value || 1);
+  const previous = points.geometry;
+  const entries = locationEntries(resources);
+  points.geometry = buildGeometry(entries);
+  points.userData.allResources = resources;
+  points.userData.resources = entries.map(({ resource }) => resource);
+  previous.dispose();
 }
 
 export function updateGlobePointLayer(points, { zoom = 1, pixelRatio = 1, opacity = 0.98 } = {}) {
   if (!points?.material?.uniforms) return;
 
+  points.material.uniforms.uPointSize.value = window.innerWidth <= 600 ? 16 : 19;
   points.material.uniforms.uZoom.value = zoom;
-  points.material.uniforms.uPixelRatio.value = Math.min(2, Math.max(1, pixelRatio));
+  points.material.uniforms.uPixelRatio.value = Math.min(2, Math.max(.5, pixelRatio));
   points.material.uniforms.uOpacity.value = opacity;
 }

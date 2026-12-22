@@ -42,16 +42,14 @@ let labels=[...new Set((need?[...need.options].map(option=>option.value):pageRec
 let activeCategory="",generation=0,activeMatches=[],visibleCount=0,scopedCount=0;
 let restored,saved=readState(),restorePending=false,browse=false,activePage=true;
 const remember=(scroll=window.scrollY)=>writeDirectoryState(history,pagePath,{...(restorePending?restored:{shown:visibleCount,scroll,focus:document.activeElement?.closest?.('a[href^="/service/"]')?.getAttribute("href")||""}),query:input?.value||"",category:activeCategory,country:country?.value||"",access:access?.value||""});
-// Passive intent data can arrive after the first restored frame. Retain that
-// view for its re-render until a newer visitor action relinquishes ownership.
+// Passive intent refreshes keep the restored view until a visitor acts.
 const stopRestore=()=>{restorePending=false;restored=null;};
 for(const type of ["pointerdown","keydown","wheel","touchstart"])listen(window,type,stopRestore,{passive:true});
 listen(window,"pagehide",()=>{remember();activePage=false;generation++;cancelInput();loadCatalog.retry();});
 listen(document,"click",event=>{if(event.target.closest?.('a[href$="#saved"]')&&location.hash!=="#saved")saved=remember();},true);
 if(country)country.disabled=false;
 if(need)need.disabled=false;
-// Templates keep authored markup in generated HTML. The compact fallbacks
-// preserve search for an older document which requests this entry during update.
+// Keep older cached documents usable during upgrades.
 const clone=key=>control(key)?.content.firstElementChild.cloneNode(true);
 const notice=clone("notice")||make("p");
 notice.id="offlineDirectoryNotice";notice.hidden=true;notice.setAttribute("role","status");notice.tabIndex=-1;
@@ -67,7 +65,6 @@ const renderNext=(batch=BATCH)=>{const rows=activeMatches.slice(visibleCount,vis
 listen(more,"click",()=>{renderNext()?.querySelector("a")?.focus();remember();});
 const showConnectivityState=()=>{if(!notice.dataset.networkState)notice.hidden=navigator.onLine;};
 const scopedRecords=payload=>currentScope==="/directory"?payload.records:(payload.scopes[currentScope]||[]).map(index=>payload.records[index]).filter(value=>value);
-// One set of labels and one selected category drive both responsive controls.
 const renderChips = () => {
   const expected = ["", ...labels];
   for (const node of [chips, need]) {
@@ -88,15 +85,19 @@ const renderChips = () => {
     else for (const button of node.children) button.setAttribute("aria-pressed", String(normalize(value(button)) === activeCategory));
   }
 };
-const syncCategoryLabels=payload=>{const full=[...new Set(scopedRecords(payload).flatMap(record=>record.categoryLabels||[]).filter(value=>value))].sort(collator.compare);if(JSON.stringify(full)===JSON.stringify(labels))return;labels=full;renderChips();};
+const syncCategoryLabels = names => {
+  const full = [...names].filter(Boolean).sort(collator.compare);
+  if (JSON.stringify(full) === JSON.stringify(labels)) return;
+  labels = full;
+  renderChips();
+};
 const loadCatalog=createCatalogLoader(searchIndexUrl,true);
 const clearGlobalResults=()=>{activeMatches=[];visibleCount=0;more.hidden=true;results.hidden=true;resultList.replaceChildren();shell?.classList.remove("has-global-search");announce(root.dataset.total ? `${format(Number(root.dataset.total))} listings in this directory` : `${format(pageRecords.length)} listings on this page`);};
 const resultRow=record=>createResultRow(record,notice);
 const restoreView=()=>{if(!restorePending||shell?.classList.contains("has-saved-view"))return;restoreDirectoryView(results.hidden?shell:resultList,restored,browse?input:null);restorePending=false;};
 const queueView=v=>requestAnimationFrame(()=>v===generation&&restoreView());
-// Preserve the pressed link when a worker re-fetches identical bytes.
-// A changed visible row or an online/offline transition needs a new render.
-let lastOnline, lastPayload, scopedRows, byName, categoryNames;
+let lastOnline, lastPayload, scopedRows, byName, categoryNames, latest, previousQuery;
+const yieldToBrowser = () => globalThis.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0));
 const prepareScope = payload => {
   if (payload === lastPayload) return;
   lastPayload = payload;
@@ -106,13 +107,22 @@ const prepareScope = payload => {
   for (const row of scopedRows) for (const label of row.categoryLabels) {
     if (!categoryNames.has(label)) categoryNames.set(label, normalize(label));
   }
-  syncCategoryLabels(payload);
+  syncCategoryLabels(categoryNames.keys());
 };
 
-const apply = async force => {
+// View results joins the pending search or reuses its finished rows.
+const apply = force => {
   if (!activePage || composing && !force) return;
+  const ready = search();
+  latest = { ready, generation };
+  return ready;
+};
+const search = async () => {
   const intent = root.rwnIntent?.render();
-  const tokens = queryTokens(intent?.query ?? [input?.value, place?.value].join(" ").trim());
+  const query = intent?.query ?? [input?.value, place?.value].join(" ").trim();
+  // Preserve token identity for the matcher's per-record score cache.
+  if (previousQuery?.query !== query) previousQuery = { query, tokens: queryTokens(query) };
+  const { tokens } = previousQuery;
   const filter = access?.value, area = country?.value;
   const filtering = Boolean(tokens.length || intent?.area || activeCategory || area || filter);
   const version = ++generation;
@@ -134,30 +144,29 @@ const apply = async force => {
     prepareScope(payload);
     const matches = [];
     const geographic = Boolean(intent?.place || intent?.area);
-    // Reuse alphabetical order across country, need and access changes.
-    if (!tokens.length && !byName) byName = [...scopedRows].sort((a,b) => collator.compare(a.name,b.name));
+    byName ||= [...scopedRows].sort((a,b) => collator.compare(a.name,b.name));
     scopedCount = 0;
-    let slice = performance.now();
-    for (const record of (tokens.length ? scopedRows : byName)) {
+    let slice = performance.now(), scanned = 0;
+    for (const record of byName) {
+      // Count scanned rows, including those skipped by filters.
+      if ((++scanned & 127) === 0 && performance.now() - slice > 7) {
+        await yieldToBrowser();
+        if (version !== generation) return;
+        slice = performance.now();
+      }
       if (area && record.country !== area) continue;
       scopedCount++;
       if (filter === "direct" && (record.kind !== "direct" || record.sourceStatus) ||
           filter === "locator" && record.kind === "direct" ||
           filter === "free" && !(record.free || record.costLabel === "Free") ||
           activeCategory && !record.categoryLabels.some(label => categoryNames.get(label) === activeCategory)) continue;
-      // On slower phones, give typing and painting a turn during long scans.
-      if ((scopedCount & 255) === 0 && performance.now() - slice > 9) {
-        if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
-        else await new Promise(resolve => setTimeout(resolve, 0));
-        if (version !== generation) return;
-        slice = performance.now();
-      }
       if (geographic && !root.rwnIntent.matches(record, prepareRecord(record))) continue;
       const score = tokens.length ? scoreRecord(record, tokens) : 0;
       if (score >= 0) matches.push({record, score});
     }
-    const rank = (a,b) => Number(Boolean(a.record.sourceStatus)) - Number(Boolean(b.record.sourceStatus));
-    matches.sort(tokens.length ? (a,b) => rank(a,b) || b.score - a.score || collator.compare(a.record.name,b.record.name) : rank);
+    // Stable sort keeps alphabetical ties without re-collating every keystroke.
+    matches.sort((a,b) => Boolean(a.record.sourceStatus) - Boolean(b.record.sourceStatus) || b.score - a.score);
+    // A worker refreshing identical bytes must not replace a pressed link.
     const same = visibleCount && !restorePending && lastOnline === navigator.onLine &&
       matches.length === activeMatches.length && matches.every(({record}, i) =>
         i >= visibleCount || record === activeMatches[i] ||
@@ -170,7 +179,16 @@ const apply = async force => {
     if (!same) { visibleCount = 0; resultList.replaceChildren(); }
     renderNext(same ? 0 : BATCH);
     if (restorePending && restored) {
-      while (visibleCount < Math.min(restored.shown, activeMatches.length)) renderNext();
+      const total = Math.min(restored.shown, activeMatches.length);
+      while (restorePending && visibleCount < total) {
+        if (performance.now() - slice > 7) {
+          await yieldToBrowser();
+          if (version !== generation || !restorePending) break;
+          slice = performance.now();
+        }
+        renderNext();
+      }
+      if (version !== generation) return;
       queueView(version);
     }
     if (!matches.length) {
@@ -212,7 +230,8 @@ listen(navigator.serviceWorker,"controllerchange",()=>{loadCatalog.reset();place
 const jumpToResults = async () => {
   cancelInput();
   stopRestore();
-  const ready = apply(true), current = generation;
+  const ready = latest?.generation === generation && retry?.hidden !== false ? latest.ready : apply(true);
+  const current = generation;
   await ready;
   if(current!==generation || retry && !retry.hidden) return;
   const target = results.hidden ? document.getElementById("directory-results") : results.querySelector(".directory-global-results__heading");
