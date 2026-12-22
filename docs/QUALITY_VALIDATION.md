@@ -72,7 +72,7 @@ For explicitly selected user-local Linux libraries, `--browser-library-path /abs
 
 ## Moving an exact source candidate to a testing host
 
-Use a validation-only Git bundle/temporary clone after the candidate commit exists. Preserve the bundle SHA-256 on both hosts. Set the temporary clone's origin to the verified repository `https://github.com/iamhuvr/RWN-WEB.git`, check out the exact commit detached, and verify its commit and tree hashes. The clone is a disposable test input, not a second canonical editing repository. The validator independently exports and hashes that exact Git tree before installation. Do not combine stage results from different platforms, commits, or runs.
+Use a validation-only Git bundle/temporary clone after the candidate commit exists. Preserve the bundle SHA-256 on both hosts. Set the temporary clone's origin to the verified repository `https://github.com/itspresdavis/realworldneeds.org.git`, check out the exact commit detached, and verify its commit and tree hashes. The clone is a disposable test input, not a second canonical editing repository. The validator independently exports and hashes that exact Git tree before installation. Do not combine stage results from different platforms, commits, or runs.
 
 Keep the complete receipt, logs, source archive hash, validator source hash and browser evidence. The release tool checks the commit, tree, archive, validator bytes, platform consistency and a maximum receipt age of 24 hours. An older four-stage receipt is invalid for the current validator.
 

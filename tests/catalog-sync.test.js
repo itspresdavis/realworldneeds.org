@@ -41,6 +41,7 @@ test("catalog fingerprint ignores record and object-key order, preserving nested
 test("short capped pages are fully consumed and stable snapshot is read twice", async () => {
   const offsets = [];
   const records = await read(async (url, options) => {
+    assert.equal(url.searchParams.get("limit"), "1000");
     assert.equal(options.headers.Prefer, "count=exact");
     assert.equal(options.cache, "no-store");
     const offset = Number(url.searchParams.get("offset"));

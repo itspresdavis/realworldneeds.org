@@ -4,12 +4,9 @@ import {
   serializeCookieHeader,
 } from "@supabase/ssr";
 
-// This project uses a server-only auth client. Tokens never enter browser JS.
-export const projectUrl =
-  process.env.SUPABASE_URL || "https://cytfrxldixdapjaxcqzf.supabase.co";
-export const publishableKey =
-  process.env.SUPABASE_PUBLISHABLE_KEY ||
-  "sb_publishable_QcjZr9DWdhMW42P8HK33mQ_cvu1S0ut";
+import { supabaseConfig } from "./supabase-config.js";
+
+export const { projectUrl, publishableKey } = supabaseConfig();
 const canonicalOrigin = "https://www.realworldneeds.org";
 export function requestOrigin(req) {
   // Only the loopback development server may use an insecure origin. Forwarded

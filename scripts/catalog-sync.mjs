@@ -1,3 +1,4 @@
+import { supabaseConfig } from "../server/supabase-config.js";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resources, curatedResources } from "../src/data/resources.js";
 import {
@@ -30,11 +31,7 @@ if (action === "seed") {
     `Prepared ${resources.length} source-backed locations. SHA-256 ${fingerprint(resources)}`,
   );
 } else if (action === "verify" || action === "export") {
-  const url =
-    process.env.SUPABASE_URL || "https://cytfrxldixdapjaxcqzf.supabase.co";
-  const key =
-    process.env.SUPABASE_PUBLISHABLE_KEY ||
-    "sb_publishable_QcjZr9DWdhMW42P8HK33mQ_cvu1S0ut";
+  const { projectUrl: url, publishableKey: key } = supabaseConfig();
   const records = await fetchPublishedCatalog({ url, key });
   if (action === "export") {
     if (!records.length)
@@ -62,8 +59,8 @@ if (action === "seed") {
     );
     process.exit(0);
   }
-  const local = fingerprint(resources.map(canonical));
-  const remote = fingerprint(records.map(canonical));
+  const local = fingerprint(resources);
+  const remote = fingerprint(records);
   if (local !== remote) {
     const { releaseOnly, databaseOnly, changed } = summarizeCatalogDrift(resources, records);
     const describe = ({ count, sample }) => count + (sample.length

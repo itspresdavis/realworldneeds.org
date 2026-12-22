@@ -19,6 +19,7 @@
     "qa:globe-scroll": "node scripts/qa-globe-scroll.mjs",
     "qa:interaction": "node scripts/browser-institutional.mjs",
     "qa:abuse": "node scripts/browser-chaos.mjs",
+    "verify:production": "node scripts/verify-production.mjs",
     "catalog:seed": "node scripts/catalog-sync.mjs seed",
     "catalog:verify": "node scripts/catalog-sync.mjs verify",
     "catalog:export": "node scripts/catalog-sync.mjs export",

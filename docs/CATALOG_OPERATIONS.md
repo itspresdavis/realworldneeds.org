@@ -34,7 +34,7 @@ node scripts/catalog-health.mjs --check-links --limit 20 --output "$report_dir/c
 
 ## Scheduling is disabled pending ownership
 
-The workflow declares a weekly Monday 13:17 UTC trigger, but its job stays skipped unless **all** repository variables below are configured on `iamhuvr/RWN-WEB`. A skipped job is not monitoring. No values have been appointed by this change.
+The workflow declares a weekly Monday 13:17 UTC trigger, but its job stays skipped unless **all** repository variables below are configured on `itspresdavis/realworldneeds.org`. A skipped job is not monitoring. No values have been appointed by this change.
 
 | Repository variable | Required owner decision |
 | --- | --- |

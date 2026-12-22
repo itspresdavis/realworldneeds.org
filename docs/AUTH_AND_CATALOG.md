@@ -18,7 +18,7 @@ Public apex pages continue to work with canonical-www tags. Saved service IDs an
 
 `SITE_URL` must be an HTTPS origin without credentials, a path, query, or fragment. A trailing slash is normalized. The historical apex value is normalized to www so email links and session cookies use the same host. The loopback development origin `http://127.0.0.1:<port>` works only outside Vercel.
 
-Use these settings when an authorized administrator reviews the active Supabase project:
+Use the RWN-specific public URL and publishable key in [the production checklist](PRODUCTION.md#configuration). Verify the following settings for Auth.
 
 - Vercel production `SITE_URL`: `https://www.realworldneeds.org`
 - Supabase Auth Site URL: `https://www.realworldneeds.org`
@@ -55,7 +55,7 @@ The API allows only an explicit set of editorial fields. Its update predicate in
 
 ## Reproducible database operations
 
-Apply the committed migrations in order. `npm run catalog:seed` prepares 100-row SQL batches under ignored `supabase/import/`. The bootstrap importer uses `ON CONFLICT DO NOTHING`; rerunning it never overwrites editorial changes.
+On a new isolated database, apply the committed migrations in order. For the existing hosted project, follow the [production checklist](PRODUCTION.md#database-maintenance). `npm run catalog:seed` prepares 100-row SQL batches under ignored `supabase/import/`. The bootstrap importer uses `ON CONFLICT DO NOTHING`; rerunning it never overwrites editorial changes.
 
 `npm run catalog:verify` compares a canonical SHA-256 digest of every published database record with the exact site snapshot, including all nested fields. Reads require exact server counts and complete ranges, continue across server-capped short pages, reject duplicate or malformed records, and require two consecutive complete reads with identical records and revisions. This detects changes during the read; it is not a database transaction or a lock on future edits. On mismatch it exits nonzero and reports counts and bounded public-ID samples for release-only, database-only and changed shared records, without printing record bodies or changing the database or release source. Use this read-only preflight before a release; investigate any mismatch instead of auto-exporting or treating a count match as content parity.
 

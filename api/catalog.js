@@ -11,6 +11,7 @@ import {
   validateEdit,
   validateLocationEdit,
 } from "../server/catalog-validation.js";
+import { rwnProjectRef } from "../server/supabase-config.js";
 import { validateServiceAccess } from "../src/utils/service-access.js";
 
 export default async function handler(req, res) {
@@ -121,7 +122,7 @@ export default async function handler(req, res) {
         isEditor,
         history: history.data,
         databaseUrl:
-          "https://supabase.com/dashboard/project/cytfrxldixdapjaxcqzf/editor/25704",
+          `https://supabase.com/dashboard/project/${rwnProjectRef}/editor/25704`,
       });
     }
     if (req.method === "POST") {

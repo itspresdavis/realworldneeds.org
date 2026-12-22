@@ -17,8 +17,10 @@ const build = (cwd, command = ["npm", "run", "build"]) => new Promise((done, fai
 });
 
 // Exercise the complete production build, not a reconstructed hash expression.
+// Two sequential full builds now generate more than 14,000 HTML pages in total.
+// Keep the full catalog and both cold builds within the existing CI job limit.
 // The removed row is invented; no hidden source payload or old private row is used.
-test("data-only removal rotates finder, directory-index and offline URLs across complete builds", { timeout: 120_000 }, async () => {
+test("data-only removal rotates finder, directory-index and offline URLs across complete builds", { timeout: 360_000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), "rwn-cache-release-"));
   try {
     for (const path of ["src", "public", "scripts", "index.html", "package.json"]) {

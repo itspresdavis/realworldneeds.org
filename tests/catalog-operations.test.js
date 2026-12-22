@@ -33,7 +33,7 @@ test('scheduled reporting requires complete owner approval and the canonical rep
   const expression = workflow.match(/    if: >-\n([\s\S]+?)\n    runs-on:/)?.[1];
   assert.ok(expression);
   const approved = { RWN_CATALOG_MONITOR_ENABLED: 'true', RWN_CATALOG_MONITOR_OWNER: 'fixture-owner', RWN_CATALOG_MONITOR_ESCALATION_OWNER: 'fixture-escalation', RWN_CATALOG_MONITOR_APPROVAL_REF: 'reviewed-decision-fixture' };
-  const permitted = (event, vars, repository = 'itspresdavis/RWN-WEB') => vm.runInNewContext(`Boolean(${expression})`, { github: { event_name: event, repository }, vars });
+  const permitted = (event, vars, repository = 'itspresdavis/realworldneeds.org') => vm.runInNewContext(`Boolean(${expression})`, { github: { event_name: event, repository }, vars });
   const empty = Object.fromEntries(Object.keys(approved).map(key => [key, '']));
   assert.equal(permitted('workflow_dispatch', empty), true);
   assert.equal(permitted('schedule', empty), false);

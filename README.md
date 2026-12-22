@@ -7,6 +7,10 @@ The product is deliberately split into two interfaces over the same reviewed cat
 - an optional interactive globe for geographic exploration; and
 - ordinary HTML directory and service pages for fast, accessible, crawlable access without relying on the globe.
 
+## Production
+
+[GitHub main](https://github.com/itspresdavis/realworldneeds.org/tree/main) is the release source for [Vercel rwn-web](https://vercel.com/anlos/rwn-web). The [RWN Supabase project](https://supabase.com/dashboard/project/cytfrxldixdapjaxcqzf) holds editorial data and Auth. See [the production checklist](docs/PRODUCTION.md) for configuration, publication and rollback. Run `npm run verify:production` from a clean checkout after publishing to compare the live version, both domains, public listings and impact totals.
+
 ## Architecture
 
 The public directory is built as static output and deployed from `dist/` on Vercel. Supabase stores the editorial catalog, contributor identities, private review notes, and immutable change history. Server functions provide HTTP-only authentication and a protected editor workspace. The public directory remains available without an account. The optional /account page stores only consented broad resource topics and a coarse place when explicitly enabled after Auth acceptance. Browsing and local suggestions remain available without an account. There is no personal case-intake form, payment collection, advertising SDK, or third-party analytics SDK.

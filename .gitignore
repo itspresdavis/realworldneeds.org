@@ -17,5 +17,3 @@ test-results/
 
 # Cross-browser evidence
 qa-cross-browser/
-test-results/
-playwright-report/

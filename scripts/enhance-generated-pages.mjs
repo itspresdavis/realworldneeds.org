@@ -1,5 +1,5 @@
 import { serviceContactMarkup } from "./service-contact.mjs";
-import { relatedResources } from "./related-resources.mjs";
+import { createRelatedLookup } from "./related-resources.mjs";
 import { resourceScope } from "../src/utils/resource-scope.js";
 import { serviceBeforeYouGoMarkup } from "./service-before-you-go.mjs";
 import { isContactOnly } from "../src/utils/resource-location.js";
@@ -11,6 +11,7 @@ import { categories, resources } from "../src/data/resources.js";
 import { formatResourcePlace, isExactServiceSite } from "../src/utils/geo.js";
 import { sourceClosureNotice } from "../src/utils/source-status.js";
 
+const relatedResources = createRelatedLookup(resources);
 const SITE_ORIGIN = "https://www.realworldneeds.org";
 const STATIC_WITHOUT_DATA_LASTMOD = ["/privacy", "/terms", "/accessibility", "/editorial-policy"];
 
@@ -53,7 +54,7 @@ async function directoryAssetRelease() {
 }
 
 function relatedMarkup(resource) {
-  const related = relatedResources(resource, resources);
+  const related = relatedResources(resource);
   const country = String(resource.country || "").trim();
   const isCountry = Boolean(country && country !== "Global");
   const heading = related.length
@@ -195,13 +196,6 @@ function enhanceServicePage(html, resource, release) {
   return html;
 }
 
-function replaceUrlLastmod(sitemap, path, date) {
-  const escapedUrl = `${SITE_ORIGIN}${path}`.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp(`<url><loc>${escapedUrl}<\\/loc>(?:<lastmod>[^<]+<\\/lastmod>)?<\\/url>`);
-  const replacement = `<url><loc>${SITE_ORIGIN}${path}</loc>${date ? `<lastmod>${date}</lastmod>` : ""}</url>`;
-  return sitemap.replace(pattern, replacement);
-}
-
 const releaseInfo = JSON.parse(await readFile("dist/data/release.json", "utf8"));
 // Keep the shipped entry self-contained: an older offline worker can refresh
 // directory.js before it successfully installs a new complete offline release.
@@ -301,34 +295,42 @@ for (const resource of resources) {
   await writeFile(path, enhanceServicePage(html, resource, directoryRelease));
 }
 
-let sitemap = await readFile("dist/sitemap.xml", "utf8");
+// Collect dates by URL, then scan the sitemap once for the entire catalog.
+const lastmod = new Map();
+const setDate = (path, date) => lastmod.set(SITE_ORIGIN + path, date);
 const newest = latestDate(resources);
-sitemap = replaceUrlLastmod(sitemap, "/", newest);
-sitemap = replaceUrlLastmod(sitemap, "/directory", newest);
-sitemap = replaceUrlLastmod(sitemap, "/our-story", newest);
+setDate("/", newest);
+setDate("/directory", newest);
+setDate("/our-story", newest);
 
-for (const path of STATIC_WITHOUT_DATA_LASTMOD) sitemap = replaceUrlLastmod(sitemap, path, null);
-for (const resource of resources) sitemap = replaceUrlLastmod(sitemap, `/service/${resource.id}`, resource.lastChecked);
+for (const path of STATIC_WITHOUT_DATA_LASTMOD) setDate(path, null);
+for (const resource of resources) setDate(`/service/${resource.id}`, resource.lastChecked);
 
 for (const [type] of Object.entries(categories)) {
   const items = resources.filter((resource) => allTypes(resource).includes(type));
-  sitemap = replaceUrlLastmod(sitemap, `/directory/help/${slugify(type)}`, latestDate(items));
+  setDate(`/directory/help/${slugify(type)}`, latestDate(items));
 }
 
 const countries = [...new Set(resources.map((resource) => resource.country))];
 for (const country of countries) {
   const items = resources.filter((resource) => resource.country === country);
-  sitemap = replaceUrlLastmod(sitemap, `/directory/${slugify(country)}`, latestDate(items));
+  setDate(`/directory/${slugify(country)}`, latestDate(items));
 }
 
 const regions = [...new Set(resources.map((resource) => resource.region).filter(Boolean))];
 for (const region of regions) {
   const items = resources.filter((resource) => resource.region === region);
-  sitemap = replaceUrlLastmod(sitemap, `/directory/region/${slugify(region)}`, latestDate(items));
+  setDate(`/directory/region/${slugify(region)}`, latestDate(items));
 }
 
 for (const entry of localIndex.cities || []) {
-  sitemap = replaceUrlLastmod(sitemap, entry.path, entry.lastmod || null);
-  for (const category of entry.categories || []) sitemap = replaceUrlLastmod(sitemap, category.path, category.lastmod || null);
+  setDate(entry.path, entry.lastmod || null);
+  for (const category of entry.categories || []) setDate(category.path, category.lastmod || null);
 }
-await writeFile("dist/sitemap.xml", sitemap);
+const sitemap = await readFile("dist/sitemap.xml", "utf8");
+const updated = sitemap.replace(/<url><loc>([^<]+)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g, (entry, url) => {
+  if (!lastmod.has(url)) return entry;
+  const date = lastmod.get(url);
+  return `<url><loc>${url}</loc>${date ? `<lastmod>${date}</lastmod>` : ""}</url>`;
+});
+await writeFile("dist/sitemap.xml", updated);

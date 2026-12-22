@@ -137,7 +137,9 @@ export async function fetchPublishedCatalog({
   url,
   key,
   fetchImpl = fetch,
-  pageSize = 500,
+  // Supabase caps responses at 1,000 rows by default. Smaller server caps
+  // still work because the next offset uses the verified response length.
+  pageSize = 1000,
   maxRecords = 100000,
 }) {
   const options = { url, key, fetchImpl, pageSize, maxRecords };

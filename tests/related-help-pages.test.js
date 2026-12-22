@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resources } from "../src/data/resources.js";
 import { sourceClosureNotice } from "../src/utils/source-status.js";
-import { relatedResources } from "../scripts/related-resources.mjs";
+import { createRelatedLookup } from "../scripts/related-resources.mjs";
 import { formatResourcePlace, isExactServiceSite } from "../src/utils/geo.js";
 import { resourceScope } from "../src/utils/resource-scope.js";
 
+const relatedResources = createRelatedLookup(resources);
 const byId = new Map(resources.map((resource) => [resource.id, resource]));
 const types = (resource) => [resource.category, ...(resource.secondaryCategories || [])];
 const escaped = (text) => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
@@ -32,7 +33,7 @@ test("every generated service page keeps related-card geography and scope truthf
   for (const resource of resources) {
     const { section, ids } = await readRelated(resource);
     assert.ok(section, `${resource.id}: related help or browse fallback exists`);
-    assert.deepEqual(ids, relatedResources(resource, resources).map(({ candidate }) => candidate.id), resource.id);
+    assert.deepEqual(ids, relatedResources(resource).map(({ candidate }) => candidate.id), resource.id);
     assert.doesNotMatch(section, /\bkm away\b|\bDirections\b|maps\.google|maps\.apple/, resource.id);
     assert.equal(section.includes('class="related-services__grid"'), ids.length > 0, `${resource.id}: no empty grid`);
     assert.match(section, /eligibility/, resource.id);
