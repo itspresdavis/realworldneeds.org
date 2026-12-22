@@ -2,7 +2,7 @@ import { createCatalogLoader } from "./catalog-request.js";
 import { normalizeSearch as normalize, querySearchTokens as queryTokens, createIndexedSearchMatcher } from "../src/utils/search.js";
 import { createResultRow } from "./directory-results.js";
 import { readDirectoryState, writeDirectoryState, restoreDirectoryView } from "./directory-state.js";
-const {score:scoreRecord}=createIndexedSearchMatcher();
+const {score:scoreRecord,prepare:prepareRecord}=createIndexedSearchMatcher();
 let geography;
 const root=document.querySelector("[data-directory-search]");
 if(root){
@@ -21,6 +21,9 @@ const showRetry=(visible,busy=false)=>{
   if(!visible&&focused)input?.focus();
 };
 const country=control("country");
+const access=control("access"), show=control("show");
+if(access) access.disabled=false;
+if(show) show.hidden=false;
 const need=control("need");
 const count=control("count");
 const announce=text=>{if(count)count.textContent=text;};
@@ -37,8 +40,8 @@ const releaseVersion=new URL(import.meta.url).searchParams.get("v");
 const searchIndexUrl=`/data/search-index.json${releaseVersion?`?v=${encodeURIComponent(releaseVersion)}`:""}`;
 let labels=[...new Set((need?[...need.options].map(option=>option.value):pageRecords.flatMap(record=>[...record.querySelectorAll(".directory-aid li")].map(item=>item.textContent.trim()))).filter(value=>value))].sort(collator.compare);
 let activeCategory="",generation=0,activeMatches=[],visibleCount=0,scopedCount=0;
-let rendered="",restored,saved=readState(),restorePending=false,browse=false,activePage=true;
-const remember=(scroll=window.scrollY)=>writeDirectoryState(history,pagePath,{...(restorePending?restored:{shown:visibleCount,scroll,focus:document.activeElement?.closest?.('a[href^="/service/"]')?.getAttribute("href")||""}),query:input?.value||"",category:activeCategory,country:country?.value||""});
+let restored,saved=readState(),restorePending=false,browse=false,activePage=true;
+const remember=(scroll=window.scrollY)=>writeDirectoryState(history,pagePath,{...(restorePending?restored:{shown:visibleCount,scroll,focus:document.activeElement?.closest?.('a[href^="/service/"]')?.getAttribute("href")||""}),query:input?.value||"",category:activeCategory,country:country?.value||"",access:access?.value||""});
 // Passive intent data can arrive after the first restored frame. Retain that
 // view for its re-render until a newer visitor action relinquishes ownership.
 const stopRestore=()=>{restorePending=false;restored=null;};
@@ -76,7 +79,8 @@ const renderChips = () => {
         const item = make(select ? "option" : "button");
         item.textContent = value || "All help";
         if (select) item.value = value;
-        else { item.type = "button"; item.dataset.directoryCategory = value; }
+        else { item.type = "button"; item.dataset.directoryCategory = value;
+          item.dataset.icon = ({Food:"food", Water:"water", Clothing:"clothing", Health:"health", Hygiene:"hygiene", Navigation:"referral", Shelter:"shelter"})[value] || "all"; }
         return item;
       }));
     }
@@ -86,27 +90,178 @@ const renderChips = () => {
 };
 const syncCategoryLabels=payload=>{const full=[...new Set(scopedRecords(payload).flatMap(record=>record.categoryLabels||[]).filter(value=>value))].sort(collator.compare);if(JSON.stringify(full)===JSON.stringify(labels))return;labels=full;renderChips();};
 const loadCatalog=createCatalogLoader(searchIndexUrl,true);
-const clearGlobalResults=()=>{activeMatches=[];visibleCount=0;more.hidden=true;results.hidden=true;resultList.replaceChildren();shell?.classList.remove("has-global-search");announce(`${format(pageRecords.length)} listings on this page`);};
+const clearGlobalResults=()=>{activeMatches=[];visibleCount=0;more.hidden=true;results.hidden=true;resultList.replaceChildren();shell?.classList.remove("has-global-search");announce(root.dataset.total ? `${format(Number(root.dataset.total))} listings in this directory` : `${format(pageRecords.length)} listings on this page`);};
 const resultRow=record=>createResultRow(record,notice);
 const restoreView=()=>{if(!restorePending||shell?.classList.contains("has-saved-view"))return;restoreDirectoryView(results.hidden?shell:resultList,restored,browse?input:null);restorePending=false;};
 const queueView=v=>requestAnimationFrame(()=>v===generation&&restoreView());
-// A background worker can claim this page between pointerdown and click.
-// Retain settled row nodes only for the same complete ordered records and online
-// rendering mode; fresh changed/withdrawn data, errors and history still rebuild.
-const apply=async(force)=>{if(!activePage||composing&&!force)return;const intent=root.rwnIntent?.render(),tokens=queryTokens(intent?.query??[input?.value,place?.value].join(" ").trim());const filtering=!!(tokens.length||intent?.area||activeCategory||country?.value),version=++generation;if(clear)clear.hidden=!input?.value&&!place?.value&&!activeCategory&&!country?.value;root.classList.toggle("has-filter",filtering);if(!filtering){showRetry(false);clearGlobalResults();queueView(version);remember();return;}showRetry(document.activeElement===retry,true);announce("Searching this directory…");try{const payload=await loadCatalog();if(version!==generation)return;showRetry(false);syncCategoryLabels(payload);const scoped=scopedRecords(payload).filter(record=>!country?.value||record.country===country.value);const matches=scoped.filter(record=>(!root.rwnIntent||root.rwnIntent.matches(record))&&(!activeCategory||record.categoryLabels.some(label=>normalize(label)===activeCategory))).map(record=>[record,scoreRecord(record,tokens)]).filter(([,score])=>score>=0).sort(([a,x],[b,y])=>y-x||collator.compare(a.name,b.name));const signature=JSON.stringify([navigator.onLine,matches]),same=visibleCount&&!restorePending&&signature===rendered;rendered=signature;activeMatches=matches.map(([record])=>record);scopedCount=scoped.length;if(tokens.length||geography)(geography ||= import("./directory-geography.js?v="+(releaseVersion||""))).then(module=>{if(version===generation)module.renderGeographyHint(results,activeMatches,tokens,normalize);}).catch(()=>{});if(!same){visibleCount=0;resultList.replaceChildren();}renderNext(same?0:BATCH);if(restorePending&&restored){while(visibleCount<Math.min(restored.shown,activeMatches.length))renderNext();queueView(version);}if(!matches.length){const empty=control("empty")?.content.firstElementChild.cloneNode(true)||make("div");empty.className="directory-global-empty";if(!empty.childElementCount)empty.textContent="No matches. Clear filters.";const fewer=empty.querySelector("[data-fewer-words]");if(fewer){fewer.hidden=!tokens.length;fewer.onclick=()=>{input.value="";apply();input.focus();};}listen(empty.querySelector("[data-clear-all]"),"click",reset);resultList.append(empty);}results.hidden=false;shell?.classList.add("has-global-search");announce(matches.length?`${format(matches.length)} matching ${matches.length===1?"listing":"listings"}${navigator.onLine?"":" · offline copy"}`:"No matching listings");if(!restorePending)remember();}catch{if(version!==generation)return;clearGlobalResults();restoreView();showRetry(true);announce("Search unavailable. Browse below or retry.");}};
-const reset=()=>{cancelInput();if(input)input.value="";if(place)place.value="";root.rwnIntent?.restore(null);activeCategory="";if(country)country.value="";stopRestore();renderChips();apply(true);input?.focus();remember();};
+// Only compare record references within the same immutable catalog response.
+// A fresh response or an online/offline transition always repaints the rows.
+let lastOnline, lastPayload, scopedRows, byName, categoryNames;
+const prepareScope = payload => {
+  if (payload === lastPayload) return;
+  lastPayload = payload;
+  scopedRows = scopedRecords(payload);
+  byName = null;
+  categoryNames = new Map();
+  for (const row of scopedRows) for (const label of row.categoryLabels) {
+    if (!categoryNames.has(label)) categoryNames.set(label, normalize(label));
+  }
+  syncCategoryLabels(payload);
+};
+
+const apply = async force => {
+  if (!activePage || composing && !force) return;
+  const intent = root.rwnIntent?.render();
+  const tokens = queryTokens(intent?.query ?? [input?.value, place?.value].join(" ").trim());
+  const filter = access?.value, area = country?.value;
+  const filtering = Boolean(tokens.length || intent?.area || activeCategory || area || filter);
+  const version = ++generation;
+  if (clear) clear.hidden = !input?.value && !place?.value && !activeCategory && !area && !filter;
+  root.classList.toggle("has-filter", filtering);
+  if (!filtering) {
+    showRetry(false);
+    clearGlobalResults();
+    queueView(version);
+    remember();
+    return;
+  }
+  showRetry(document.activeElement === retry, true);
+  announce("Searching this directory…");
+  try {
+    const payload = await loadCatalog();
+    if (version !== generation) return;
+    showRetry(false);
+    prepareScope(payload);
+    const matches = [];
+    const geographic = Boolean(intent?.place || intent?.area);
+    // Reuse alphabetical order across country, need and access changes.
+    if (!tokens.length && !byName) byName = [...scopedRows].sort((a,b) => collator.compare(a.name,b.name));
+    scopedCount = 0;
+    let slice = performance.now();
+    for (const record of (tokens.length ? scopedRows : byName)) {
+      if (area && record.country !== area) continue;
+      scopedCount++;
+      if (filter === "direct" && record.kind !== "direct" ||
+          filter === "locator" && record.kind === "direct" ||
+          filter === "free" && !(record.free || record.costLabel === "Free") ||
+          activeCategory && !record.categoryLabels.some(label => categoryNames.get(label) === activeCategory)) continue;
+      // On slower phones, give typing and painting a turn during long scans.
+      if ((scopedCount & 255) === 0 && performance.now() - slice > 9) {
+        if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+        else await new Promise(resolve => setTimeout(resolve, 0));
+        if (version !== generation) return;
+        slice = performance.now();
+      }
+      if (geographic && !root.rwnIntent.matches(record, prepareRecord(record))) continue;
+      const score = tokens.length ? scoreRecord(record, tokens) : 0;
+      if (score >= 0) matches.push({record, score});
+    }
+    const rank = (a,b) => Number(Boolean(a.record.sourceStatus)) - Number(Boolean(b.record.sourceStatus));
+    matches.sort(tokens.length ? (a,b) => rank(a,b) || b.score - a.score || collator.compare(a.record.name,b.record.name) : rank);
+    const same = visibleCount && !restorePending && lastOnline === navigator.onLine &&
+      matches.length === activeMatches.length && matches.every((match,i) => match.record === activeMatches[i]);
+    lastOnline = navigator.onLine;
+    activeMatches = matches.map(match => match.record);
+    if (tokens.length || geography) (geography ||= import("./directory-geography.js?v="+(releaseVersion||""))).then(module => {
+      if (version === generation) module.renderGeographyHint(results,activeMatches,tokens,normalize);
+    }).catch(()=>{});
+    if (!same) { visibleCount = 0; resultList.replaceChildren(); }
+    renderNext(same ? 0 : BATCH);
+    if (restorePending && restored) {
+      while (visibleCount < Math.min(restored.shown, activeMatches.length)) renderNext();
+      queueView(version);
+    }
+    if (!matches.length) {
+      const empty = control("empty")?.content.firstElementChild.cloneNode(true) || make("div");
+      empty.className = "directory-global-empty";
+      if (!empty.childElementCount) empty.textContent = "No matches. Clear filters.";
+      const fewer = empty.querySelector("[data-fewer-words]");
+      if (fewer) {
+        fewer.hidden = !input?.value;
+        fewer.onclick = () => { input.value = ""; apply(); input.focus(); };
+      }
+      listen(empty.querySelector("[data-clear-all]"), "click", reset);
+      resultList.append(empty);
+    }
+    results.hidden = false;
+    shell?.classList.add("has-global-search");
+    announce(matches.length ? `${format(matches.length)} matching ${matches.length===1 ? "listing" : "listings"}${navigator.onLine ? "" : " · offline copy"}` : "No matching listings");
+    if (!restorePending) remember();
+  } catch {
+    if (version !== generation) return;
+    clearGlobalResults();
+    restoreView();
+    showRetry(true);
+    announce("Search unavailable. Browse below or retry.");
+  }
+};
+const reset=()=>{cancelInput();if(input)input.value="";if(place)place.value="";root.rwnIntent?.restore(null);activeCategory="";if(country)country.value="";if(access)access.value="";stopRestore();renderChips();apply(true);input?.focus();remember();};
 let inputTimer;
+listen(access,"change",()=>{cancelInput();stopRestore();apply();});
 listen(country,"change",()=>{cancelInput();stopRestore();apply();});
 listen(need,"change",()=>{cancelInput();stopRestore();activeCategory=normalize(need.value);renderChips();apply();});
 const inSaved=()=>location.hash==="#saved"||shell?.classList.contains("has-saved-view");
-const restore=event=>{if(inSaved()){stopRestore();return;}const entry=startup.edited?saved=remember(startup.scroll):readState();startup.edited=false;browse=event?.detail==="browse";restored=entry||(browse?saved:null);if(!restored){stopRestore();return;}event?.preventDefault?.();cancelInput();restorePending=true;input.value=restored.query;activeCategory=restored.category;if(country){country.value=restored.country;if(country.value){const filter=country.closest("details");if(filter)filter.open=true;}}renderChips();if(!entry)writeDirectoryState(history,pagePath,restored);apply();};
+const restore=event=>{if(inSaved()){stopRestore();return;}const entry=startup.edited?saved=remember(startup.scroll):readState();startup.edited=false;browse=event?.detail==="browse";restored=entry||(browse?saved:null);if(!restored){stopRestore();return;}event?.preventDefault?.();cancelInput();restorePending=true;input.value=restored.query;activeCategory=restored.category;if(access)access.value=restored.access||"";if(country){country.value=restored.country;if(country.value){const filter=country.closest("details");if(filter)filter.open=true;}}renderChips();if(!entry)writeDirectoryState(history,pagePath,restored);apply();};
 listen(window,"popstate",restore);
 listen(window,"pageshow",event=>{activePage=true;if(event.persisted)restore();});
 listen(window,"rwn-directory-restore",restore);
 listen(root,"rwn-directory-intent",()=>{if(inSaved())return;cancelInput();restorePending=Boolean(restored);apply();});
-listen(navigator.serviceWorker,"controllerchange",()=>{loadCatalog.reset();generation++;cancelInput();apply();});
+listen(navigator.serviceWorker,"controllerchange",()=>{loadCatalog.reset();places?.list.remove();places=null;generation++;cancelInput();apply();});
+const jumpToResults = async () => {
+  cancelInput();
+  stopRestore();
+  const ready = apply(true), current = generation;
+  await ready;
+  if(current!==generation || retry && !retry.hidden) return;
+  const target = results.hidden ? document.getElementById("directory-results") : results.querySelector(".directory-global-results__heading");
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:"start"});
+  remember();
+};
+listen(show, "click", jumpToResults);
+for (const tool of ["directory-edit","directory-return"]) listen(resultPart(tool), "click", () => {
+  input.focus({preventScroll:true});
+  root.scrollIntoView({block:"start"});
+});
+for(const field of [input,place]) {
+  listen(field,"keydown",e=>{
+    if(e.isComposing || composing) return;
+    if(e.key==="Enter") {e.preventDefault();jumpToResults();}
+    if(e.key==="Escape" && field===place){e.preventDefault();reset();}
+  });
+}
 const queueInput=event=>{if(event?.target===place)place.rwnEdited=1;stopRestore();generation++;cancelInput();if(!composing&&!event?.isComposing)inputTimer=setTimeout(apply,80);};
-listen(input,"focus",()=>{const version=generation;loadCatalog().then(payload=>{if(version===generation)syncCategoryLabels(payload);}).catch(()=>{});},{once:true});for(const field of [input,place]){listen(field,"input",queueInput);for(const type of ["compositionstart","compositionend"])listen(field,type,event=>{composing=type==="compositionstart";queueInput(event);});}listen(input,"keydown",event=>{if(event.key==="Escape"&&!composing&&!event.isComposing){event.preventDefault();reset();}});listen(clear,"click",reset);listen(retry,"click",()=>{if(retry.getAttribute("aria-disabled")!=="true")apply();});listen(chips,"click",event=>{const button=event.target.closest("[data-directory-category]");if(!button)return;cancelInput();activeCategory=normalize(button.dataset.directoryCategory);renderChips();apply();});listen(document,"keydown",event=>{if(!event.altKey||(event.key!=="/"&&event.code!=="Slash")||event.metaKey||event.ctrlKey||event.defaultPrevented||event.isComposing)return;if(event.target?.matches?.("input,textarea")||event.target?.isContentEditable)return;event.preventDefault();input?.focus();});const connectivityChanged=()=>{showConnectivityState();loadCatalog.retry();if(!results.hidden||input?.value||place?.value||activeCategory||country?.value)apply();};for(const type of ["online","offline","rwn-connection-restored"])listen(window,type,connectivityChanged);showConnectivityState();renderChips();clearGlobalResults();
+// Warm the local index on focus, never transmit typed text.
+let places;
+const suggestPlaces = () => {
+  if (!places || !place || document.activeElement !== place) return;
+  const prefix=normalize(place.value);
+  places.list.replaceChildren();
+  if(prefix.length < 2 || /^\d/.test(prefix)) return;
+  for (const [name, value] of places.options) {
+    if(!name.startsWith(prefix) || name===prefix)continue;
+    const option=make("option");
+    option.value=value;
+    places.list.append(option);
+    if(places.list.children.length===6) break;
+  }
+};
+listen(place, "input", suggestPlaces);
+for (const field of [input,place]) listen(field,"focus",()=>{
+  loadCatalog().then(payload=>{
+    if (!activePage) return;
+    prepareScope(payload);
+    if (field!==place || places) return;
+    const list=make("datalist");
+    list.id="directory-towns";
+    const values = new Set(scopedRows.filter(r=>r.kind==="direct").map(r=>r.place));
+    places={list,options:[...values].sort(collator.compare).map(value=>[normalize(value),value])};
+    place.setAttribute("list",list.id);
+    root.append(list);
+    suggestPlaces();
+  }).catch(()=>{});
+},{once:true});
+for(const field of [input,place]){listen(field,"input",queueInput);for(const type of ["compositionstart","compositionend"])listen(field,type,event=>{composing=type==="compositionstart";queueInput(event);});}listen(input,"keydown",event=>{if(event.key==="Escape"&&!composing&&!event.isComposing){event.preventDefault();reset();}});listen(clear,"click",reset);listen(retry,"click",()=>{if(retry.getAttribute("aria-disabled")!=="true")apply();});listen(chips,"click",event=>{const button=event.target.closest("[data-directory-category]");if(!button)return;cancelInput();activeCategory=normalize(button.dataset.directoryCategory);renderChips();apply();});listen(document,"keydown",event=>{if(!event.altKey||(event.key!=="/"&&event.code!=="Slash")||event.metaKey||event.ctrlKey||event.defaultPrevented||event.isComposing)return;if(event.target?.matches?.("input,textarea")||event.target?.isContentEditable)return;event.preventDefault();input?.focus();});const connectivityChanged=()=>{showConnectivityState();loadCatalog.retry();if(!results.hidden||input?.value||place?.value||activeCategory||country?.value||access?.value)apply();};for(const type of ["online","offline","rwn-connection-restored"])listen(window,type,connectivityChanged);showConnectivityState();renderChips();clearGlobalResults();
 if(startup.browse&&location.hash==="#directory-results"){if(!readState())startup.edited=true;restore({detail:"browse"});}else if(startup.edited||!readState()&&(startup.scroll!==undefined||input?.value||country?.value)){if(location.hash==="#saved")saved=remember(startup.scroll);else{startup.edited=false;apply();}}else restore();
 }
 if("serviceWorker" in navigator&&window.isSecureContext){const register=()=>navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(()=>{});if(document.readyState==="complete")register();else window.addEventListener("load",register,{once:true});}

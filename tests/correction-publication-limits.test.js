@@ -8,10 +8,10 @@ const record = { id: 'limit-fixture', summary: 'Reviewed fixture' };
 const report = { status: 'applied', resourceId: record.id, appliedRecord: record };
 const snapshot = JSON.stringify({ resources: [record], resourceCount: 1 });
 
-for (const declaredLength of [undefined, '1024', '16000000']) {
-  test(`catalog at existing 16 MB build budget verifies (Content-Length: ${declaredLength})`, async () => {
+for (const declaredLength of [undefined, '1024', String(MAX_PUBLISHED_CATALOG_BYTES)]) {
+  test(`catalog at existing published build budget verifies (Content-Length: ${declaredLength})`, async () => {
     // JSON whitespace changes byte size without inventing records or service facts.
-    const bytes = Buffer.alloc(16_000_000, ' ');
+    const bytes = Buffer.alloc(MAX_PUBLISHED_CATALOG_BYTES, ' ');
     bytes.write(snapshot);
     assert.equal(MAX_PUBLISHED_CATALOG_BYTES, bytes.length);
     const manifest = {
@@ -35,12 +35,12 @@ for (const mode of ['declared', 'streamed', 'understated header']) {
     const body = new ReadableStream({
       pull(controller) {
         pulls += 1;
-        controller.enqueue(new Uint8Array(pulls === 1 ? 16_000_000 : 1));
+        controller.enqueue(new Uint8Array(pulls === 1 ? MAX_PUBLISHED_CATALOG_BYTES : 1));
       },
       cancel() { cancelled = true; },
     }, { highWaterMark: 0 });
     const headers = { 'content-type': 'application/json' };
-    if (mode === 'declared') headers['content-length'] = '16000001';
+    if (mode === 'declared') headers['content-length'] = String(MAX_PUBLISHED_CATALOG_BYTES + 1);
     if (mode === 'understated header') headers['content-length'] = '1';
     const fetchImpl = async () => {
       requests += 1;

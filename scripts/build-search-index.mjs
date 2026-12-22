@@ -72,6 +72,8 @@ const records = resources.map((resource, index) => {
     id: resource.id,
     name: resource.name,
     place,
+    ...(resource.administrativeArea ? { administrativeArea: resource.administrativeArea } : {}),
+    ...(resource.datasetId?.startsWith("paris-") ? { postal: resource.address.match(/\b75\d{3}\b/)?.[0] } : {}),
     country: resource.country,
     categories: types,
     categoryLabels: labels,
@@ -83,6 +85,7 @@ const records = resources.map((resource, index) => {
     lng: !Object.hasOwn(resource, "serviceAccess") && !isContactOnly(resource) && Number.isFinite(resource.lng) ? resource.lng : null,
     checked: resource.lastChecked,
     costLabel: freeAccessLabel(resource),
+    ...(resource.costModel === "free" ? { free: true } : {}),
     ...(resource.costModel !== "free" ? { costNote: resource.costNote } : {}),
     ...(resource.serviceAccess ? { serviceActions: serviceActions(resource).map(({ label, href, kind }) => ({ label, href, kind })), serviceAccessSummary: serviceAccessSummary(resource) } : {}),
     ...(isContactOnly(resource) ? {
@@ -106,6 +109,11 @@ await writeFile("dist/data/search-index.json", `${JSON.stringify({
   records,
   scopes
 })}\n`);
+
+// Exactly the same order and terms as the directory, without duplicating
+// names, coordinates or service actions in the map's optional accelerator.
+const { release } = JSON.parse(await readFile("dist/data/release.json", "utf8"));
+await writeFile("dist/data/finder-terms.json", JSON.stringify({ release, terms: records.map(row => row.search) }) + "\n");
 
 // Postal reference is optional and fetched only after postal input, never as a
 // provider lookup. The offline versioner addresses these exact bytes separately.

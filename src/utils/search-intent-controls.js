@@ -19,7 +19,7 @@ const messages = {
       "Postal lookup is unavailable. Retry or enter a city, region and country.",
     retry: "Retry postal lookup",
     unsupported:
-      "This postal area is not supported. Enter a city, region and country.",
+      "Searching listed addresses. For more options, try a city or region.",
     disclaimer:
       "Approximate postal area, not a service address. Coverage and eligibility still apply.",
   },
@@ -38,7 +38,7 @@ const messages = {
       "La búsqueda postal no está disponible. Reintenta o escribe ciudad, región y país.",
     retry: "Reintentar búsqueda postal",
     unsupported:
-      "Esta zona postal no está disponible. Escribe ciudad, región y país.",
+      "Buscando en las direcciones publicadas. Prueba también una ciudad o región.",
     disclaimer:
       "Zona postal aproximada, no dirección de un servicio. Se aplican la cobertura y los requisitos de acceso.",
   },
@@ -232,7 +232,7 @@ export async function enhanceDirectoryIntent() {
     render,
     // apply() renders once before its synchronous match pass. A later input
     // gets a new plan and the core's generation guard discards stale loads.
-    matches: (record) => resourceMatchesIntent(record, currentPlan),
+    matches: (record, prepared) => resourceMatchesIntent(record, currentPlan, prepared),
   };
   restore(true);
   render();

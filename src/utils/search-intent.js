@@ -123,7 +123,7 @@ export function resolveSearchIntent(query, place = "", selection = null) {
   const supported =
     postal &&
     postalAreas[postal] &&
-    !/\b(?:mexico|mexican|espana|spain|uk|united kingdom|canada)\b/.test(
+    !/\b(?:mexico|mexican|cdmx|france|paris|espana|spain|uk|united kingdom|canada)\b/.test(
       normalizeSearch(combined),
     );
   const area =
@@ -180,9 +180,9 @@ export function replaceFoodIntent(query, intent) {
     : `${intent} ${text}`.trim();
 }
 
-export function resourceMatchesIntent(resource, intent) {
+export function resourceMatchesIntent(resource, intent, prepared) {
   return (
     resourceMatchesArea(resource, intent.area) &&
-    (intent.area || resourceMatchesManualPlace(resource, intent.place))
+    (intent.area || resourceMatchesManualPlace(resource, intent.place, prepared))
   );
 }

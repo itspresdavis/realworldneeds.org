@@ -86,7 +86,7 @@ test('published geography regressions and realistic queries agree across homepag
     assert.deepEqual(ranked(indexed, query).map(r => r.id), ranked(resources, query).map(r => r.id), query);
   }
   assert.deepEqual(ranked(resources, 'Boston MA').map(r => r.id).sort(), ranked(resources, 'Boston Massachusetts').map(r => r.id).sort());
-  assert.ok(ranked(resources, 'Boston MA').slice(0, 17).every(r => r.city === 'Boston' && r.country === 'United States'));
+  assert.ok(ranked(resources, 'Boston MA').slice(0, 17).every(r => r.city.toLowerCase() === 'boston' && r.country === 'United States'));
   assert.equal(ranked(resources, 'Boston UK')[0].city, 'Boston');
   const taunton = ranked(resources, 'Taunton MA');
   assert.ok(taunton.some(record => record.id === 'ma-wic-tauntonattleboro-wic-program-main-clinic'));

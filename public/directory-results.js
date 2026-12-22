@@ -13,15 +13,23 @@ export const createResultRow = (record, connectivityNotice) => {
   const contactOnly = record.locationPrecision === "contact-only";
   const wrap = element("div");
   wrap.className = rowClass + "-wrap";
+  wrap.dataset.need = record.categories?.[0] || "";
+  wrap.dataset.access = record.kind;
   const link = element("a");
   link.className = rowClass;
   link.href = `/service/${encode(record.id)}`;
   const main = element("span");
-  main.append(element("strong", resourceName), element("span", record.place));
+  const place = record.administrativeArea ? record.place.replace(/, ([^,]+)$/, ", " + record.administrativeArea + ", $1")
+    : record.postal ? record.postal + " " + record.place : record.place;
+  main.append(element("strong", resourceName), element("span", place));
   const kind = routes ? "Service access routes" : !contactOnly && resourceKind === "direct"
     ? "Service location" : `${contactOnly ? "Phone or online help" : resourceKind === "locator" ? "Help finder or referral" : "Service network"} · check coverage`;
   link.append(main, element("small", `${record.categoryLabels.join(" · ")} · ${kind}`));
-  if (record.costLabel) link.append(element("small", [record.costLabel, record.costNote].filter(Boolean).join(" — ")));
+  if (record.costLabel) {
+    const cost = element("small", [record.costLabel, record.costNote].filter(Boolean).join(" — "));
+    cost.className = "listing-cost";
+    link.append(cost);
+  }
   link.append(element("small", `Source checked ${record.checked}${navigator.onLine ? "" : " · reconnect for full details"}`));
 
   const actions = element("nav");

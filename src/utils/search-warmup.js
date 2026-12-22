@@ -14,6 +14,9 @@ export function warmSearchIndex(
   prepare = prepareResourceSearch,
   scheduleActive = null,
 ) {
+  // Avoid hundreds of tiny posted tasks on a large precompiled catalog.
+  // The elapsed-time budget still takes precedence over the record cap.
+  const batchLimit = Math.max(24, Math.min(128, Math.ceil(resources.length / 90)));
   let offset = 0,
     generation = 0,
     active = false,
@@ -43,7 +46,7 @@ export function warmSearchIndex(
       if (ticket !== generation) return;
       const started = now();
       let count = 0;
-      while (offset < resources.length && count < 24) {
+      while (offset < resources.length && count < batchLimit) {
         prepare(resources[offset++]);
         count += 1;
         if (now() - started >= 4) break;

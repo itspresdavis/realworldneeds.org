@@ -62,7 +62,8 @@ function structuredCard(source) {
       ${source.excludedForPublicationAtAudit ? fieldRow("Excluded by RWN checks", Number(source.excludedForPublicationAtAudit).toLocaleString()) : ""}
       ${auditCount && source.mode !== "live-nearby-query" ? fieldRow("Registry record count", Number(auditCount).toLocaleString()) : ""}
     </dl>
-    <div class="directory-links"><a href="${escapeHtml(source.sourceUrl)}" rel="noopener noreferrer">Open original publisher</a>${source.dataUrl ? `<a href="${escapeHtml(source.dataUrl)}" rel="noopener noreferrer">Open public data endpoint</a>` : ""}</div>
+    ${source.id.startsWith("paris-") ? `<div class="directory-links"><a href="/data/${source.id}.json" download>Download adapted data</a><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0 license</a></div>` : ""}
+    <div class="directory-links"><a href="${escapeHtml(source.sourceUrl)}" rel="noopener noreferrer">Open original publisher</a>${source.dataUrl ? `<a href="${escapeHtml(source.dataUrl)}" rel="noopener noreferrer">${source.id.startsWith("paris-") || source.id === "mx-imss-clinics" ? "Check free access" : "Open public data endpoint"}</a>` : ""}</div>
   </article>`;
 }
 
@@ -168,6 +169,11 @@ const html = `<!doctype html>
   <footer class="legal-footer"><p>Real World Needs · Free essential services directory</p><nav aria-label="Footer policies"><a href="/">Find help</a><a href="/directory">Directory</a><a href="/transparency">Transparency</a><a href="/sources">Sources</a><a href="/privacy">Privacy</a><a href="/accessibility">Accessibility</a></nav></footer>
 </body>
 </html>`;
+
+for (const source of sourceRegistry.filter(s => s.id.startsWith('paris-'))) {
+  const records = resources.filter(r => r.datasetId === source.id);
+  await writeFile('dist/data/' + source.id + '.json', JSON.stringify({ source, records }) + '\n');
+}
 
 await mkdir("dist/sources", { recursive: true });
 await writeFile("dist/sources/index.html", html);

@@ -5,6 +5,9 @@ import { editorialCopy } from './editorial-copy.js';
 export const interfaceCopy = Object.freeze([
   ...Object.values(messages),
   ...editorialCopy,
+  ['City, region or postal code', 'Ciudad, región o código postal'], ['Back to search', 'Volver a buscar'],
+  ['Listing type', 'Tipo de ficha'], ['All listings', 'Todas las fichas'],
+  ['No eligibility listed', 'Sin requisitos indicados'], ['Help finders', 'Buscadores de ayuda'],
   ['Home', 'Inicio'], ['All', 'Todas'], ['All help', 'Todos los tipos de ayuda'], ['Health care', 'Atención médica'], ['Navigation', 'Orientación'],
   ['Interactive map', 'Mapa interactivo'], ['View on RWN', 'Ver en RWN'],
   ['Free help. Clear next steps.', 'Ayuda gratis. Pasos claros.'],
@@ -115,6 +118,7 @@ const patterns = [
     [/^View details for (.+)$/, 'Ver detalles de $1'],
     [/^Source checked (.+)$/, 'Fuente consultada $1'], [/^Source reviewed (.+)$/, 'Fuente revisada $1'],
     [/^Showing ([\d,]+) of ([\d,]+) listings$/, 'Mostrando $1 de $2 fichas'],
+    [/^([\d,]+) listings in this directory$/, '$1 fichas en este directorio'],
     [/^([\d,]+) listings on this page$/, '$1 fichas en esta página'],
     [/^([\d,]+) matching listings?$/, '$1 fichas coincidentes'],
     [/^([\d,]+) match(?:es)?$/, (_, count) => `${count} coincidencia${count === '1' ? '' : 's'}`], [/^([\d,]+) listed$/, '$1 fichas'],

@@ -47,7 +47,8 @@
     "expectation": "Manual city/state search retrieves both the existing eligible WIC office and source-reviewed free walk-in meal service without location permission.",
     "exactIds": [
       "ma-wic-tauntonattleboro-wic-program-main-clinic",
-      "taunton-community-table-meals"
+      "taunton-community-table-meals",
+      "title-x-a377bbf4-f78d-41d2-8534-139c5c9e32b4"
     ],
     "evidenceReference": "docs/catalog-reviews/2026-11-07-priority-access.json"
   },
@@ -219,9 +220,17 @@
   {
     "id": "S26",
     "query": "Cambridge MA",
-    "expectation": "Do not silently substitute Cambridge NY or UK for missing MA coverage.",
-    "coverageOrCapabilityGap": "No Cambridge MA record in current catalog; source-backed local coverage needed.",
-    "exactIds": []
+    "expectation": "Return Cambridge-area Title X sites in MA and exclude Cambridge NY and UK.",
+    "country": "United States",
+    "state": "MA",
+    "includes": [
+      "title-x-3cd80a77-1c45-4221-aebb-6a549fff0a06",
+      "title-x-53e60adc-7e42-42a6-8ffc-08e02cae91ec",
+      "title-x-5dc26a5a-6714-492b-9f69-0dda6cec3220",
+      "title-x-79b72743-630d-4be1-8b42-5653b7d96fce",
+      "title-x-839bbfa6-4fe2-4d8d-9886-b9fb541b9926",
+      "title-x-e15f121b-0a5c-4b4b-baf7-3d0ac2f9606c"
+    ]
   },
   {
     "id": "S27",
@@ -367,7 +376,8 @@
     "coverageOrCapabilityGap": "Location-denial UI is separately exercised by browser-tests/search-safety.spec.js; the deterministic matcher diagnostic alone cannot establish it.",
     "exactIds": [
       "ma-wic-tauntonattleboro-wic-program-main-clinic",
-      "taunton-community-table-meals"
+      "taunton-community-table-meals",
+      "title-x-a377bbf4-f78d-41d2-8534-139c5c9e32b4"
     ],
     "evidenceReference": "docs/catalog-reviews/2026-11-07-priority-access.json"
   },

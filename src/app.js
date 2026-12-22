@@ -3,7 +3,7 @@ import { resolveSearchIntent, resourceMatchesIntent } from "./utils/search-inten
 import { mountSearchIntentControls } from "./utils/search-intent-controls.js";
 import { serviceActions, serviceAccessSummary, serviceAccessNotice } from "./utils/service-access.js";
 import { escapeHtml, safeExternalUrl } from "./utils/html.js";
-import { searchGeographyChoices } from "./utils/search.js";
+import { searchGeographyChoices, primeFinderTerms } from "./utils/search.js";
 import { isContactOnly, hasMapCoordinates, contactOnlyLabel, contactOnlyNotice } from "./utils/resource-location.js";
 import { warmSearchIndex } from "./utils/search-warmup.js";
 import { phoneMarkup } from "./utils/phone.js";
@@ -427,7 +427,7 @@ function shell() {
                 <input id="resourceSearch" type="search" maxlength="180" placeholder="Search by service or place" autocomplete="off">
                 <button id="clearSearch" type="button" aria-label="Clear search" title="Clear search" hidden>${icon.close}</button>
               </div>
-              <div class="finder-place"><label for="resourcePlace" data-i18n="place">Place (city, region, country or postal code)</label><input id="resourcePlace" type="search" maxlength="180" autocomplete="off" value="${escapeHtml(state.place)}"></div>
+              <div class="finder-place"><label for="resourcePlace" data-i18n="place">Place (city, region, country or postal code)</label><input id="resourcePlace" type="search" placeholder="City, region or postal code" enterkeyhint="search" maxlength="180" autocomplete="off" value="${escapeHtml(state.place)}"></div>
               <p class="sr-only" id="searchStatus" aria-live="polite"></p>
               <p class="search-geography-hint" id="searchGeographyHint" role="status" hidden></p>
             </div>
@@ -655,7 +655,7 @@ function updateFilters() {
   const searchQuery = intent.query;
   finderIntentControls?.render();
   const base = state.viewMode === "aid"
-    ? availableResources().filter((resource) => matchesResource(resource, searchQuery, state.activeTypes) && resourceMatchesIntent(resource, intent))
+    ? availableResources().filter((resource) => resourceMatchesIntent(resource, intent) && matchesResource(resource, searchQuery, state.activeTypes))
     : [];
   let accessFiltered = base.filter((resource) => {
     if (state.accessMode === "direct") return resource.kind === "direct";
@@ -2114,7 +2114,7 @@ function resumeGlobe() {
 function wakeGlobe(resetClock = true) {
   // Finder events can arrive while the optional engine is still loading.
   // A missing renderer is not a WebGL failure until startup has concluded.
-  if (!globeRenderer || globeFrameHandle !== null || globeContextLost || !state.globeVisible || document.hidden) return;
+  if (!globeRenderer || globeFrameHandle !== null || globeContextLost || !state.globeVisible || document.hidden || state.typing) return;
   // Reset only when waking from rest; moving frames include rendering time.
   if (resetClock) lastFrame = performance.now();
   globeFrameHandle = window.requestAnimationFrame((now) => {
@@ -2547,8 +2547,28 @@ function bindEvents() {
     scheduleSearchFilter(sanitizeFinderQuery(searchInput.value));
   };
   const placeInput = document.getElementById("resourcePlace");
-  let placeComposing = false;
+  // Expensive graphics frames can otherwise block the next keystroke.
+  // Repaint the new selection once typing settles, or on explicit map use.
+  let quietTimer;
+  const resumeAfterInput = () => {
+    if (!state.typing) return;
+    clearTimeout(quietTimer);
+    state.typing = false;
+    wakeGlobe();
+  };
+  const deferMapFrame = () => {
+    clearTimeout(quietTimer);
+    state.typing = true;
+    pauseGlobe();
+    quietTimer = setTimeout(resumeAfterInput, 400);
+  };
+  for (const field of [searchInput, placeInput]) field?.addEventListener("input", deferMapFrame);
+  const mapStage = document.querySelector(".globe-stage");
+  mapStage?.addEventListener("pointerdown", resumeAfterInput, { passive: true });
+  mapStage?.addEventListener("focusin", resumeAfterInput);
+  let placeComposing = false, placeTimer;
   const applyIntent = async () => {
+    clearTimeout(placeTimer);
     if (placeComposing || composingSearch) return;
     // A newly entered place supersedes even an unfinished device request.
     // Cancel before awaiting preparation so late permission/provider callbacks
@@ -2572,7 +2592,18 @@ function bindEvents() {
   if (initialFinderHistory?.postalArea) updateFilters();
   placeInput.addEventListener("compositionstart", () => { placeComposing = true; searchRevision += 1; });
   placeInput.addEventListener("compositionend", () => { placeComposing = false; applyIntent(); });
-  placeInput.addEventListener("input", event => { if (!event.isComposing) applyIntent(); });
+  placeInput.addEventListener("input", event => {
+    if (event.isComposing) return;
+    clearTimeout(placeTimer);
+    // A permission response must never override a manual location.
+    if (state.userLocation || document.getElementById("locateMe")?.classList.contains("is-loading")) {
+      applyIntent();
+      return;
+    }
+    searchRevision++;
+    searchPreparation.prioritize();
+    placeTimer = setTimeout(applyIntent, 55);
+  });
   placeInput.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing) applyIntent(); });
   }
   searchInput.addEventListener("compositionstart", () => {
@@ -3132,6 +3163,9 @@ export async function startGlobe() {
       document.documentElement.dataset.globeStartup = "unavailable";
       return;
     }
+    // Let the already visible finder accept a first query before WebGL setup.
+    await Promise.race([searchPreparation.ready, new Promise(resolve => setTimeout(resolve, 600))]);
+    while (state.typing) await new Promise(resolve => setTimeout(resolve, 80));
     THREE = engine.THREE;
     ({ createGlobePointLayer, replaceGlobePointResources, updateGlobePointLayer } = engine.points);
     globeRaycaster = new THREE.Raycaster();
@@ -3161,6 +3195,15 @@ shell();
 renderStatic();
 updateFilters();
 const searchPreparation = warmSearchIndex(resources);
+// The local compiler runs in parallel, so slow networks never block input.
+// These are public, release-bound terms. No search or location is sent.
+const finderRelease = new URL(import.meta.url).searchParams.get("v");
+if (/^[a-f0-9]{12}$/.test(finderRelease) && !navigator.connection?.saveData) {
+  fetch("/data/finder-terms.json?v=" + finderRelease, { cache: "force-cache", credentials: "same-origin" })
+    .then(response => response.ok ? response.json() : null)
+    .then(payload => { if (!searchPreparation.prepared) primeFinderTerms(resources, payload, finderRelease); })
+    .catch(() => {});
+}
 // Start bounded active slices after the finder can paint, so optional map work
 // does not postpone essential text-search preparation until the first keypress.
 requestAnimationFrame(() => searchPreparation.prioritize());

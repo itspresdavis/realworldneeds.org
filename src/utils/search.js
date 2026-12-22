@@ -21,11 +21,11 @@ export const normalizeSearch = (value) =>
 const aliases = new Map();
 for (const group of [
   "food meal meals pantry pantries groceries grocery hunger comida comidas alimento alimentos nourriture repas foood",
-  "water drink drinking refill hydration agua eau watre",
+  "water drink drinking refill hydration agua eau watre fountain fountains fontaine fontaines bebedero bebederos",
   "shelter housing homeless homelessness bed refuge albergue refugio alojamiento abrigo abri shleter sheltor",
-  "hygiene shower showers laundry toilet toilets toiletries ducha duchas bano banos lavanderia banho douche douches hygene",
+  "hygiene shower showers laundry toilet toilets bathroom bathrooms restroom restrooms toilettes sanisette sanisettes wc sanitaires toiletries ducha duchas bano banos lavanderia banho douche douches hygene",
   "clothing clothes coat coats shoes blanket blankets ropa roupas vetement vetements clohtes",
-  "health doctor doctors clinic clinics dental dentist medical mental healthcare salud saude sante medico medica clinica clinique",
+  "health doctor doctors clinic clinics dental dentist medical mental healthcare salud saude sante medico medica clinica clinicas clinique cliniques",
   "referral directory directories locator navigation advice casework",
   "diaper diapers panales",
   "charging chargers charger",
@@ -63,6 +63,7 @@ const noise = new Set(
   ),
 );
 const queries = new Map();
+const phrasesByQuery = new WeakMap();
 const words = (value) => normalizeSearch(value).split(" ").filter(Boolean);
 const prefix = (text, token) => ` ${text}`.includes(` ${token}`);
 const whole = (text, token) => ` ${text} `.includes(` ${token} `);
@@ -72,11 +73,13 @@ const specificNeeds = new Map();
 for (const group of [
   "meal meals",
   "water agua eau watre",
+  "fountain fountains fontaine fontaines bebedero bebederos",
   "dental dentist dentists dentistry",
   "pantry pantries foodbank foodbanks groceries grocery despensa despensas",
   "mental",
   "shower showers ducha duchas douche douches",
   "laundry lavanderia",
+  "toilet toilets restroom restrooms bathroom bathrooms toilettes sanisette sanisettes wc sanitaires bano banos",
 ]) {
   const terms = group.split(" ");
   for (const term of terms) specificNeeds.set(term, terms);
@@ -110,6 +113,8 @@ export function resourceSearchText(resource) {
     ...(resource.country === "United States" && resource.city === "New York" ? ["New York City"] : []),
     resource.country,
     resource.region,
+    resource.administrativeArea,
+    ...(resource.administrativeArea === "Ciudad de México" ? ["CDMX", "Mexico City"] : []),
     resource.address,
     ...(resource.serviceAccess || []).flatMap(route => [route.label, route.address, route.instructions]),
     resource.sourceName,
@@ -124,6 +129,11 @@ export function resourceSearchText(resource) {
   ];
   const text = normalizeSearch(values.join(" "));
   const tokens = text.split(" ");
+  // A street such as Avenida del Refugio is searchable as an address,
+  // but translating it into "shelter" would invent a service.
+  const serviceWords = words([resource.summary, ...(resource.services || []), resource.accessType, resource.costNote, ...types].join(" "));
+  const expanded = serviceWords.map(word => aliases.get(word)).filter(Boolean);
+  const singleService = ["hhs-title-x-clinics", "mx-imss-clinics", "paris-drinking-water", "paris-sanisettes"].includes(resource.datasetId);
   // Preserve true multiword aliases before deduplication. “New York” in the
   // source and “City” in a different town must not combine into NYC.
   const phrases = multiwordAliases
@@ -144,7 +154,7 @@ export function resourceSearchText(resource) {
     .filter((text) => !/\b(no(?![- ]cost\b)|not|without)\b/i.test(text))
     .join(" "));
   const needs = [...new Set(evidence.flatMap((term) => specificNeeds.get(term)?.[0] || []))].join(" ");
-  return `${address}\n${[...new Set(tokens.flatMap((token) => [token, aliases.get(token) || token]))].filter((token) => !used.has(token)).join(" ")}\n${phrases}\n${needs}\n${searchRegions(resource.address, resource.country).flatMap((code) => [code, ...(stateNames.get(code).includes(" ") ? [] : [stateNames.get(code)])]).join(" ")}`;
+  return `${address}\n${[...new Set([...tokens, ...expanded])].filter((token) => !used.has(token)).join(" ")}\n${phrases}\n${needs}\n${searchRegions(resource.address, resource.country).flatMap((code) => [code, ...(stateNames.get(code).includes(" ") ? [] : [stateNames.get(code)])]).join(" ")}${singleService ? "\nscoped" : ""}`;
 }
 
 function createSearchMatcher(compileSearch, legacyRegions) {
@@ -171,6 +181,19 @@ function prepareResourceSearch(resource) {
       normalizeSearch(country), resource.category || resource.categories?.[0],
       resource.categories || [resource.category, ...(resource.secondaryCategories || [])],
       parts.slice(0, 3).join(" ")];
+    // Keep place constraints separate from provider names and streets.
+    entry[12] = [entry[5], entry[6], ...regions.map(code => stateNames.get(code) || code)];
+    if (resource.administrativeArea) entry[12].push(normalizeSearch(resource.administrativeArea));
+    if (resource.administrativeArea === "Ciudad de México") entry[12].push("cdmx", "mexico city");
+    if (entry[6] === 'united states' && entry[5] === 'new york') entry[12].push('new york city');
+    // Use postal components of physical addresses only. A house number
+    // at the beginning of the street is never a five-digit postal match.
+    entry[13] = resource.kind !== "direct" ? "" :
+      (entry[6] === "united states" ? address.match(/\b[a-z]{2} (\d{5})(?: \d{4})?(?: usa| united states)?$/)?.[1]
+      : entry[6] === "france" ? address.match(/ (\d{5}) paris(?: france)?$/)?.[1]
+      : entry[6] === "mexico" ? address.match(/ (\d{5})(?: mexico)?$/)?.[1]
+      : address.match(/ ([a-z]{1,2}\d[a-z\d]? \d[abd-hjlnp-uw-z]{2}|[a-z]\d[a-z] \d[a-z]\d)$/)?.[1]) || "";
+    entry[14] = parts[5] === "scoped";
     fields.set(resource, entry);
   }
   return entry;
@@ -184,10 +207,18 @@ function resourceSearchScore(resource, query) {
   entry[10] = tokens;
   const [address, regions, phrases, needs, name, city, resourceCountry, primary, types, searchText] = entry;
   let score = 0;
-  const phrase = tokens.map(([literal]) => literal).join(" ");
+  let phrase = phrasesByQuery.get(tokens);
+  if (phrase === undefined) {
+    phrase = tokens.map(([literal]) => literal).join(" ");
+    phrasesByQuery.set(tokens, phrase);
+  }
   // Completed water/meal needs require positive service evidence. Keep a
   // literal multiword provider or street phrase searchable as written.
   for (const [literal, alias] of tokens) {
+    // For single-purpose official feeds, a program or need in the building
+    // name cannot attest to another service (e.g. a Title X site inside WIC).
+    if (entry[14] && /^(?:food|water|clothing|shelter|hygiene|health|diaper|wic|referral)$/.test(alias)
+        && !types.includes(alias) && !(tokens.length > 1 && (prefix(name, phrase) || prefix(address, phrase)))) return entry[11] = -1;
     const specific = specificNeeds.get(literal);
     const country = countryQualifier(literal);
     const region = tokens.length > 1 && stateCodes.test(literal);
@@ -269,7 +300,17 @@ export function createIndexedSearchMatcher() {
     normalizeSearch(country) === "united states"
       ? [address.match(/(?:^| )([a-z]{2}) +\d{5}(?: |$)/)?.[1]].filter(Boolean) : []);
 }
-const sourceMatcher = /* @__PURE__ */ createSearchMatcher(resourceSearchText, searchRegions);
+// Optional build-time terms accelerate the globe. Keep them out of public
+// records, and always retain the local compiler for live and offline data.
+const preparedText = new WeakMap();
+export function primeFinderTerms(records, snapshot, release) {
+  if (!release || snapshot?.release !== release || !Array.isArray(snapshot.terms) ||
+      records.length !== snapshot.terms.length || snapshot.terms.some(text => typeof text !== "string")) return false;
+  records.forEach((record, index) => preparedText.set(record, snapshot.terms[index]));
+  return true;
+}
+const sourceMatcher = /* @__PURE__ */ createSearchMatcher(
+  record => preparedText.get(record) ?? resourceSearchText(record), searchRegions);
 export const prepareResourceSearch = (resource) => {
   const [address, regions, phrases, needs, name, city, country, primary, types, text, query, score] = sourceMatcher.prepare(resource);
   return { address, regions, phrases, needs, name, city, country, primary, types, text, query, score };
@@ -296,15 +337,17 @@ function geographyChoicesForSource(resourceList, query) {
 
 // A separately entered place constrains geographic fields, never incidental
 // mentions in service descriptions, provider names, or unrelated street names.
-export function resourceMatchesManualPlace(resource, place) {
+export function resourceMatchesManualPlace(resource, place, prepared) {
   const tokens=querySearchTokens(place);
   if(!tokens.length)return true;
-  const {city,country,regions}=prepareResourceSearch(resource);
-  const cityName=country==='united states'&&/^(?:new york|new york city)$/.test(city)?'new york city':city;
+  const entry = prepared || sourceMatcher.prepare(resource);
+  const regions = entry[1], country = entry[6], places = entry[12], postal = entry[13];
   return tokens.every(([literal,alias])=>{
+    if (/^\d{1,5}$/.test(literal)) return postal.startsWith(literal);
+    if (postal && (whole(postal, literal) || postal.replace(' ', '') === literal)) return true;
     const qualified=countryQualifier(literal);
     if(qualified)return qualified===country;
     if(regions.includes(literal))return true;
-    return [cityName,country,...regions.map(code=>stateNames.get(code)||code)].some(value=>literal.includes(' ')?whole(value,literal):prefix(value,literal)||whole(value,alias));
+    return places.some(value=>literal.includes(' ')?whole(value,literal):prefix(value,literal)||whole(value,alias));
   });
 }

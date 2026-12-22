@@ -18,6 +18,7 @@ for(const scenario of cases) test(`${scenario.id}: ${scenario.query} — ${scena
   for(const id of scenario.includes||[]) assert.ok(rows.some(r=>r.id===id),`Catalog-derived provider ${id}`);
   if(scenario.firstId) assert.equal(rows[0]?.id,scenario.firstId);
   if(scenario.country) assert.ok(rows.length&&rows.every(r=>r.country===scenario.country));
+  if(scenario.state) assert.ok(rows.length && rows.every(r => r.address.includes(', ' + scenario.state + ' ')));
   if(scenario.sameAs) assert.deepEqual(ids(rows),ids(rank(resources,scenario.sameAs)));
   if(scenario.everyMealEvidence) assert.ok(rows.length&&rows.every(r=>(r.services||[]).some(s=>/\bmeals?\b/i.test(s))),'Meal intent requires service evidence; WIC food benefits alone are not a meal service');
   if(scenario.everyWicEvidence) assert.ok(rows.length&&rows.every(r=>/\bWIC\b/i.test([r.name,r.summary,...r.services].join(' '))));

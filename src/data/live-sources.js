@@ -1,3 +1,4 @@
+import { essentialSources } from "./essential-services.js";
 const USDA_LAYER_URL = "https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/Summer_Meals_Site_Finder_2026_(Testing)/FeatureServer/0/query";
 const USDA_PUBLIC_URL = "https://www.fns.usda.gov/summer/sitefinder";
 const SOURCE_TIMEOUT_MS = 7000;
@@ -11,6 +12,7 @@ const usdaCircuit = {
 };
 
 export const sourceRegistry = [
+  ...essentialSources,
   {
     id: 'hhs-title-x-clinics', title: 'HHS Title X family-planning clinics', owner: 'HHS Office of Population Affairs',
     sourceUrl: 'https://reproductivehealthservices.gov/',

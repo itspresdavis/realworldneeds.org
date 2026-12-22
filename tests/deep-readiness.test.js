@@ -15,10 +15,10 @@ test("directory pages offer a compact direct route to the first listing while pr
 test("static scale remains guarded by explicit route and payload budgets", async () => {
   const scale = await read("scripts/check-static-scale.mjs");
   const packageJson = JSON.parse(await read("package.json"));
-  assert.match(scale, /files: 10000/);
-  assert.match(scale, /htmlPages: 9500/);
-  assert.match(scale, /searchIndexBytes: 5_500_000/);
-  assert.match(scale, /searchGzipBytes: 750_000/);
-  assert.match(scale, /generatedDataGzipBytes: 650_000/);
+  assert.match(scale, /files: 14500/);
+  assert.match(scale, /htmlPages: 14000/);
+  assert.match(scale, /searchIndexBytes: 9_000_000/);
+  assert.match(scale, /searchGzipBytes: 1_100_000/);
+  assert.match(scale, /generatedDataGzipBytes: 800_000/);
   assert.match(packageJson.scripts.check, /scripts\/check-static-scale\.mjs/);
 });

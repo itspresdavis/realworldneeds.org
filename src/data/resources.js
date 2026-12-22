@@ -1,3 +1,4 @@
+import { essentialServices } from "./essential-services.js";
 import { editorialOverrides, withheldLocationIds } from "./generated/editorial-overrides.js";
 import { expansionResources } from "./resource-expansion.js";
 import { verifiedExpansionResources } from "./verified-expansion.js";
@@ -1320,6 +1321,7 @@ const reviewedResources = [
   ...melbourneWaterResources,
   ...titleXResources,
   ...phillyFoodResources,
+  ...essentialServices,
   ...novemberExpansionResources,
   ...imssBienestarResources,
   ...massachusettsWicResources,

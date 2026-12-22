@@ -5,17 +5,18 @@ import { MAX_PUBLISHED_CATALOG_BYTES } from "../server/catalog-limits.js";
 
 const ROOT = "dist";
 const LIMITS = {
-  files: 10000,
-  htmlPages: 9500,
-  largestFileBytes: 16_000_000,
-  searchIndexBytes: 5_500_000,
+  files: 14500,
+  htmlPages: 14000,
+  largestFileBytes: MAX_PUBLISHED_CATALOG_BYTES,
+  searchIndexBytes: 9_000_000,
   resourcesBytes: MAX_PUBLISHED_CATALOG_BYTES,
+  termsGzipBytes: 350_000,
   // Decoded limits protect memory; compressed limits bound transfer growth.
   // The full export is separate from the search payload and compact map index.
-  // 6,137-record snapshot measured 683,874 bytes on the native Linux runner.
-  searchGzipBytes: 750_000,
-  resourcesGzipBytes: 1_000_000,
-  generatedDataGzipBytes: 650_000
+  // 10,545 listings. Keep the compressed search index close to 1 MB.
+  searchGzipBytes: 1_100_000,
+  resourcesGzipBytes: 1_200_000,
+  generatedDataGzipBytes: 800_000
 };
 
 async function walk(directory) {
@@ -48,6 +49,7 @@ const checks = [
   ["largest static file", largest.bytes, LIMITS.largestFileBytes],
   ["search index", byPath.get("dist/data/search-index.json") || 0, LIMITS.searchIndexBytes],
   ["resource corpus", byPath.get("dist/data/resources.json") || 0, LIMITS.resourcesBytes],
+  ["compressed finder terms", gzipSync(await readFile("dist/data/finder-terms.json")).length, LIMITS.termsGzipBytes],
   ["compressed search index", searchGzipBytes, LIMITS.searchGzipBytes],
   ["compressed resource export", resourcesGzipBytes, LIMITS.resourcesGzipBytes],
   ["compressed finder data modules", generatedDataGzipBytes, LIMITS.generatedDataGzipBytes]
