@@ -216,7 +216,7 @@ test("country options are drawn from the full page scope, never only its first 6
     const options = [...control.matchAll(/<option value="([^"]+)"/g)].map(match => match[1].replaceAll("&amp;", "&")).sort();
     assert.deepEqual(options, countries, scope);
     assert.match(control, /aria-describedby="directory-coverage-note"/);
-    assert.match(html, /RWN does not list every service or place/);
+    assert.match(html, /id="directory-coverage-note"[^>]*>Confirm hours and eligibility with the provider before you go\. <a href="\/editorial-policy">How we check listings<\/a>/);
   }
 });
 
@@ -228,9 +228,10 @@ test("result metadata separates reviewed source dates from availability and reac
   try {
     for (const [kind, expected] of [["direct", "Service location"], ["locator", "Help finder or referral · check coverage"], ["network", "Service network · check coverage"]]) {
       const row = createResultRow({ id: "example", name: "Example", place: "France", categoryLabels: ["Food"], kind, checked: "2026-10-01" }, {});
-      const meta = row.children[0].children[1].textContent;
-      assert.ok(meta.startsWith(expected)); assert.match(meta, /Source checked 2026-10-01/);
-      assert.doesNotMatch(meta, /verified|open now|available now/i);
+      const [, meta, checked] = row.children[0].children;
+      assert.equal(meta.textContent, `Food · ${expected}`);
+      assert.equal(checked.textContent, "Source checked 2026-10-01");
+      assert.doesNotMatch(meta.textContent + checked.textContent, /verified|open now|available now/i);
     }
   } finally {
     globalThis.document = oldDocument;

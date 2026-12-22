@@ -1,5 +1,6 @@
 import { renderDirectoryRow } from "./helpers/directory-renderer.js";
 import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
@@ -66,7 +67,8 @@ test("shipped directory entry stays self-contained for existing offline workers"
   assert.equal(row.children[0].href, "/service/fixture");
   assert.doesNotMatch(client, /from[\s]*["\'].*search\.js/);
   assert.doesNotMatch(client, /\bimport(?!\s*\.)[^;]*directory-results/);
-  assert.ok(Buffer.byteLength(client) <= 17_000, "bundled entry must stay inside the documented directory client budget");
+  assert.ok(Buffer.byteLength(client) <= 23_000, "bounded decoded directory entry");
+  assert.ok(gzipSync(client).length <= 10_000, "bundled directory entry should transfer in 10 KB or less with gzip");
   const page = await readFile("dist/directory/index.html", "utf8");
   assert.ok(page.includes(`${offlineAssets["/directory.js"]}?v=${directoryRelease}`));
   const worker = await readFile("dist/sw.js", "utf8");

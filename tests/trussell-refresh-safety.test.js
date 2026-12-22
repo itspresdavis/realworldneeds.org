@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import { makeResource } from "../scripts/refresh-trussell-foodbanks.mjs";
 import { trussellFoodbankMetadata, trussellFoodbankResources } from "../src/data/generated/trussell-foodbanks.js";
+import { withheldLocationIds } from "../src/data/generated/editorial-overrides.js";
 import { sourceRegistry } from "../src/data/live-sources.js";
 import { sourceClosureNotice } from "../src/utils/source-status.js";
 
@@ -61,6 +62,11 @@ test("reviewed source corrections do not retain superseded closure warnings or c
     assert.equal(row.collectionStatusCheckedOn, "2026-10-10");
     assert.equal(sourceClosureNotice(row), null);
     assert.match(row.availabilityNote, /Check the provider page or call before travel/);
+    // These previously corrected records are now on hold for another review.
+    assert.ok(withheldLocationIds.includes(row.id));
+    await assert.rejects(access(`dist/service/${row.id}/index.html`), { code: "ENOENT" });
+  }
+  for (const row of trussellFoodbankResources.filter(r => r.collectionStatus === "Collection only" && !withheldLocationIds.includes(r.id))) {
     const html = await readFile(`dist/service/${row.id}/index.html`, "utf8");
     assert.doesNotMatch(html, /Source reported: (?:Temporarily closed|Closed)|open now|verified open/i);
   }

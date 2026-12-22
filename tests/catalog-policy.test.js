@@ -20,7 +20,9 @@ test("aid categories are unique and WIC records do not claim medical care", () =
     assert.ok(!secondary.includes(resource.category), resource.id);
   }
   const wic = resources.filter((resource) => /wic-(locations|sites)$/.test(resource.datasetId || ""));
-  assert.equal(wic.length, 394);
+  assert.equal(wic.filter(row => row.datasetId === "massachusetts-wic-locations").length, 94);
+  assert.equal(wic.filter(row => row.datasetId === "new-york-wic-sites").length, 293);
+  assert.equal(wic.length, 387);
   assert.ok(wic.every((resource) => resource.category === "food"));
   assert.ok(wic.every((resource) => !resource.secondaryCategories.includes("health")));
   assert.ok(wic.every((resource) => resource.secondaryCategories.includes("referral")));
