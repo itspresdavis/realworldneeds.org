@@ -9,12 +9,12 @@ import { directoryWicFixture, newYorkCatalogFixtures } from "../scripts/qa-catal
 test("Saved Browse expectations follow the reviewed country scope after withholding", () => {
   const us = resources.filter(record => record.country === "United States");
   const fixture = directoryWicFixture(60);
-  assert.equal(fixture.summary, `60 of 395 matches · ${us.length} listings`);
-  assert.equal(fixture.count, "395 matching listings");
+  assert.equal(fixture.summary, `60 of 388 matches · ${us.length.toLocaleString("en-US")} listings`);
+  assert.equal(fixture.count, "388 matching listings");
   assert.ok(!us.some(record => ["breakthrough-daytime-support", "father-joes-day-center"].includes(record.id)));
   const withoutOneUnrelated = resources.filter(record => record.id !== "bowery-mission");
   assert.equal(directoryWicFixture(60, "Food", withoutOneUnrelated).summary,
-    `60 of 395 matches · ${us.length - 1} listings`);
+    `60 of 388 matches · ${(us.length - 1).toLocaleString("en-US")} listings`);
 });
 
 test("WIC fixture membership remains exactly the reviewed WIC datasets plus the national programme", () => {
@@ -22,7 +22,7 @@ test("WIC fixture membership remains exactly the reviewed WIC datasets plus the 
     || record.id === "special-supplemental-nutrition-program-for-women-infants-and-children").map(record => record.id).sort();
   const searchIds = resources.filter(record => record.country === "United States" && resourceSearchScore(record, "WIC") >= 0).map(record => record.id).sort();
   assert.deepEqual(searchIds, sourceIds);
-  assert.equal(sourceIds.length, 395);
+  assert.equal(sourceIds.length, 388);
 });
 
 test("fixture count and pluralization adapt to a changed source membership without reading the UI", () => {

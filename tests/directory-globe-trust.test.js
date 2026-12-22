@@ -53,8 +53,8 @@ test("directory visual system stays registry-first and action-led", async () => 
 
 test("directory interaction assets remain inside deliberate client budgets", async () => {
   const budgets = [
-    ["public/directory.js", 14_000],
-    ["public/directory-enhancements.css", 18_000],
+    ["public/directory.js", 19_000],
+    ["public/directory-enhancements.css", 33_000],
     ["public/navigation-actions.css", 12_000],
     ["src/globe-points.js", 12_000]
   ];

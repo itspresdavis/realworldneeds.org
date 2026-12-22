@@ -88,8 +88,8 @@ export const sourceRegistry = [
     sourceUrl: "https://www.mass.gov/wic-information-for-participants/locations",
     mode: "reviewed-snapshot",
     updateFrequency: "Refreshed from the current official Mass.gov directory before publication.",
-    recordCount: 101,
-    auditedAt: "2026-08-05",
+    recordCount: 94,
+    auditedAt: "2026-12-22",
     fields: ["official map coordinates", "address", "phone", "published hours", "accessibility when stated", "official location page"],
     reuseBasis: "Public state location directory with record-level attribution and direct links back to each Mass.gov location page."
   },

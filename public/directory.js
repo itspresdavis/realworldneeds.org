@@ -94,8 +94,8 @@ const clearGlobalResults=()=>{activeMatches=[];visibleCount=0;more.hidden=true;r
 const resultRow=record=>createResultRow(record,notice);
 const restoreView=()=>{if(!restorePending||shell?.classList.contains("has-saved-view"))return;restoreDirectoryView(results.hidden?shell:resultList,restored,browse?input:null);restorePending=false;};
 const queueView=v=>requestAnimationFrame(()=>v===generation&&restoreView());
-// Only compare record references within the same immutable catalog response.
-// A fresh response or an online/offline transition always repaints the rows.
+// Preserve the pressed link when a worker re-fetches identical bytes.
+// A changed visible row or an online/offline transition needs a new render.
 let lastOnline, lastPayload, scopedRows, byName, categoryNames;
 const prepareScope = payload => {
   if (payload === lastPayload) return;
@@ -141,7 +141,7 @@ const apply = async force => {
     for (const record of (tokens.length ? scopedRows : byName)) {
       if (area && record.country !== area) continue;
       scopedCount++;
-      if (filter === "direct" && record.kind !== "direct" ||
+      if (filter === "direct" && (record.kind !== "direct" || record.sourceStatus) ||
           filter === "locator" && record.kind === "direct" ||
           filter === "free" && !(record.free || record.costLabel === "Free") ||
           activeCategory && !record.categoryLabels.some(label => categoryNames.get(label) === activeCategory)) continue;
@@ -159,7 +159,9 @@ const apply = async force => {
     const rank = (a,b) => Number(Boolean(a.record.sourceStatus)) - Number(Boolean(b.record.sourceStatus));
     matches.sort(tokens.length ? (a,b) => rank(a,b) || b.score - a.score || collator.compare(a.record.name,b.record.name) : rank);
     const same = visibleCount && !restorePending && lastOnline === navigator.onLine &&
-      matches.length === activeMatches.length && matches.every((match,i) => match.record === activeMatches[i]);
+      matches.length === activeMatches.length && matches.every(({record}, i) =>
+        i >= visibleCount || record === activeMatches[i] ||
+        record.id === activeMatches[i].id && JSON.stringify(record) === JSON.stringify(activeMatches[i]));
     lastOnline = navigator.onLine;
     activeMatches = matches.map(match => match.record);
     if (tokens.length || geography) (geography ||= import("./directory-geography.js?v="+(releaseVersion||""))).then(module => {

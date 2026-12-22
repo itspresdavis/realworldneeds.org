@@ -369,3 +369,21 @@ test("listing facts come from the matching closed card, not data attributes or f
   assert.equal(makeMassachusettsWicResource(data[1], secondHours, { checkedOn }).hours, "Tuesday 1pm-2pm");
   assert.throws(() => parseMassachusettsWicPage(page(rows(1)).replace('</li></ul></div>', '</ul></div>')), /unterminated/);
 });
+
+test("the current Leaflet configuration and heading distinguish office and directions links", () => {
+  const html = page([marker(1)])
+    .replace('"map":"fixture-map"', '"map":{"zoom":false,"center":{"lat":42.47,"lng":-71.28}}')
+    .replace('<li class="ma__image-promo js-location-listing-link">', '$&<h3 class="ma__image-promo__title">')
+    .replace('</a><ul', '</a></h3><a href="https://maps.google.com/">Directions</a><ul');
+  const parsed = parseMassachusettsWicPage(html);
+  assert.equal(parsed.markers[0].position.lat, 42.3601);
+  assert.throws(() => parseMassachusettsWicPage(html.replace('42.47', '0.01')), /map payload/);
+});
+
+test("a reconciled office retains its public ID when its current source path is reviewed again", async () => {
+  const data = rows(1);
+  const previousResources = [{ ...resource(data[0]), id: 'ma-wic-former-address' }];
+  const result = await refreshMassachusettsWic({ fetchImpl: feed(data).fetchImpl, checkedOn, minimumRecords: 1, previousResources });
+  assert.equal(result.records[0].id, previousResources[0].id);
+  assert.equal(result.records[0].sourceRecordId, previousResources[0].sourceRecordId);
+});

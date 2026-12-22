@@ -60,7 +60,7 @@ function fixture() {
     resultTitle: { textContent: "" },
   };
   const context = vm.createContext({
-    state,
+    state, pauseGlobe() {}, wakeGlobe() {}, setTimeout, clearTimeout,
     FINDER_HISTORY_KEY: "rwnFinder",
     FINDER_QUERY_LIMIT: 180,
     cancelPendingSearch: () => {},
@@ -75,7 +75,7 @@ function fixture() {
       prioritize() {},
     },
     document: {
-      activeElement: input,
+      activeElement: input, querySelector: () => null,
       getElementById: (id) => nodes[id],
     },
     window: {

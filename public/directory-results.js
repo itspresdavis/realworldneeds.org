@@ -13,8 +13,6 @@ export const createResultRow = (record, connectivityNotice) => {
   const contactOnly = record.locationPrecision === "contact-only";
   const wrap = element("div");
   wrap.className = rowClass + "-wrap";
-  wrap.dataset.need = record.categories?.[0] || "";
-  wrap.dataset.access = record.kind;
   const link = element("a");
   link.className = rowClass;
   link.href = `/service/${encode(record.id)}`;

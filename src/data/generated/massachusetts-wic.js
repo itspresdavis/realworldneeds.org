@@ -11,7 +11,6 @@ export const massachusettsWicResources = [
     "lng": -70.932365,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -37,10 +36,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/amesbury-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-andovernorth-andover-wic-program",
@@ -52,7 +51,6 @@ export const massachusettsWicResources = [
     "lng": -71.132207,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -78,10 +76,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/andovernorth-andover-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-attleboro-wic-program",
@@ -93,7 +91,6 @@ export const massachusettsWicResources = [
     "lng": -71.266327,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -119,10 +116,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/attleboro-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-ayer-wic-program",
@@ -134,7 +131,6 @@ export const massachusettsWicResources = [
     "lng": -71.590918,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -160,10 +156,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/ayer-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-barre-wic-program",
@@ -175,7 +171,6 @@ export const massachusettsWicResources = [
     "lng": -72.091025,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -201,10 +196,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/barre-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-bedford-wic-program-military-only",
@@ -216,7 +211,6 @@ export const massachusettsWicResources = [
     "lng": -71.289085,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -242,10 +236,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/bedford-wic-program-military-only",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-beverly-wic-program",
@@ -257,7 +251,6 @@ export const massachusettsWicResources = [
     "lng": -70.87497,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -283,10 +276,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/beverly-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-boston-medical-center-0",
@@ -298,7 +291,6 @@ export const massachusettsWicResources = [
     "lng": -71.074094,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -324,92 +316,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/boston-medical-center-0",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-boston-wic-program-south-street",
-    "name": "Boston WIC Program - South Street",
-    "city": "Boston",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.351047,
-    "lng": -71.059365,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "South Cove Community Health Center, 145 South Street, Boston, MA 02111",
-    "phone": "(617) 521-6777",
-    "hours": "Monday - Friday: 9:00 am-5:00 pm ; Saturday: 9:00 am-1:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/boston-wic-program-south-street",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/boston-wic-program-south-street",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-boston-wic-program-tufts-medical-center",
-    "name": "Boston WIC Program - Tufts Medical Center",
-    "city": "Boston",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.350182,
-    "lng": -71.06353,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "755 Washington Street, Plaza level, Boston, MA 02111",
-    "phone": "(617) 636-7552",
-    "hours": "Tuesday: 9:00 am-7:00 pm ; Wednesday: 9:00 am-5:00 pm ; Thursday: 9:00 am-7:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/boston-wic-program-tufts-medical-center",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/boston-wic-program-tufts-medical-center",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-brighton-wic-program",
@@ -421,7 +331,6 @@ export const massachusettsWicResources = [
     "lng": -71.153574,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -430,7 +339,7 @@ export const massachusettsWicResources = [
     "costNote": "Free to Massachusetts families who qualify",
     "address": "640 Washington Street, Brighton, MA 02135",
     "phone": "(617) 254-0492",
-    "hours": "Monday: 8:30 am-5:00 pm ; Tuesday: 8:30 am-6:00 pm ; Thursday: 9:00 am-5:30 pm",
+    "hours": "Monday: 8:30 am-5:00 pm ; Tuesday: 9:30 am-6:00 pm ; Thursday: 9:00 am-5:30 pm",
     "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
     "services": [
       "Healthy foods through WIC",
@@ -447,14 +356,14 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/brighton-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-brockton-wic-program-main-clinic",
-    "name": "Brockton WIC Program main clinic",
+    "name": "Brockton WIC Office",
     "city": "Brockton",
     "country": "United States",
     "region": "North America",
@@ -462,7 +371,6 @@ export const massachusettsWicResources = [
     "lng": -71.051841,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -484,59 +392,18 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/brockton-wic-program-main-clinic",
+    "sourceUrl": "https://www.mass.gov/locations/brockton-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/brockton-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/brockton-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-cape-cod-wic-program-main-clinic",
-    "name": "Cape Cod WIC Program main clinic",
-    "city": "Hyannis",
-    "country": "United States",
-    "region": "North America",
-    "lat": 41.676244,
-    "lng": -70.298163,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "700 Attucks Lane, Suite 1-A, Hyannis, MA 02601",
-    "phone": "(508) 771-7896",
-    "hours": "Monday: 8:30 am-4:30 pm ; Tuesday: 11:00 am-7:00 pm ; Wednesday - Thursday: 8:30 am-4:30 pm ; Friday: 8:30 am-2:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/cape-cod-wic-program-main-clinic",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/cape-cod-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-charlestown-wic-program",
-    "name": "Charlestown WIC Program",
+    "name": "Charlestown WIC Office",
     "city": "Charlestown",
     "country": "United States",
     "region": "North America",
@@ -544,7 +411,6 @@ export const massachusettsWicResources = [
     "lng": -71.06425,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -566,18 +432,18 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/charlestown-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/charlestown-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/charlestown-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/charlestown-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-chelsea-wic-program-main-clinic",
-    "name": "Chelsea WIC Program main clinic",
+    "name": "Chelsea WIC Office",
     "city": "Chelsea",
     "country": "United States",
     "region": "North America",
@@ -585,7 +451,6 @@ export const massachusettsWicResources = [
     "lng": -71.03919,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -607,14 +472,14 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/chelsea-wic-program-main-clinic",
+    "sourceUrl": "https://www.mass.gov/locations/chelsea-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/chelsea-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/chelsea-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-chicopee-wic-program",
@@ -626,7 +491,6 @@ export const massachusettsWicResources = [
     "lng": -72.614245,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -652,10 +516,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/chicopee-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-clinton-wic-program",
@@ -667,7 +531,6 @@ export const massachusettsWicResources = [
     "lng": -71.683074,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -693,14 +556,53 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/clinton-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
+  },
+  {
+    "id": "ma-wic-dennis-harwich-wic-office",
+    "name": "Dennis-Harwich WIC Office",
+    "city": "South Dennis",
+    "country": "United States",
+    "region": "North America",
+    "lat": 41.705728,
+    "lng": -70.16919,
+    "category": "food",
+    "secondaryCategories": [
+      "referral"
+    ],
+    "kind": "direct",
+    "locationPrecision": "exact",
+    "accessType": "Local WIC office; call for eligibility and appointment",
+    "costNote": "Free to Massachusetts families who qualify",
+    "address": "900 Route 134 Building 2, Unit 15, South Dennis, MA 02660",
+    "phone": "(508) 771-7896",
+    "hours": "Monday: 8:30 am-4:30 pm ; Thursday: 8:30 am-4:30 pm",
+    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
+    "services": [
+      "Healthy foods through WIC",
+      "Nutrition education",
+      "Breastfeeding support",
+      "Healthcare and community referrals"
+    ],
+    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
+    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
+    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
+    "sourceName": "Massachusetts Department of Public Health",
+    "sourceKind": "Official state WIC location directory",
+    "sourceUrl": "https://www.mass.gov/locations/dennis-harwich-wic-office",
+    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
+    "datasetId": "massachusetts-wic-locations",
+    "sourceRecordId": "/locations/dennis-harwich-wic-office",
+    "verificationMethod": "official-location-list",
+    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
+    "lastChecked": "2026-12-22"
   },
   {
     "id": "ma-wic-dorchester-codman-square-wic-program",
-    "name": "Dorchester – Codman Square WIC Program",
+    "name": "Dorchester Bay - Codman Square WIC Office",
     "city": "Dorchester",
     "country": "United States",
     "region": "North America",
@@ -708,7 +610,6 @@ export const massachusettsWicResources = [
     "lng": -71.072176,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -730,18 +631,58 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/dorchester-codman-square-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/dorchester-bay-codman-square-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/dorchester-codman-square-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/dorchester-bay-codman-square-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
+  },
+  {
+    "id": "ma-wic-dorchester-southsouth-boston-wic-program-main-clinic",
+    "name": "Dorchester Bay - DotHouse Health WIC Office",
+    "city": "Dorchester",
+    "country": "United States",
+    "region": "North America",
+    "lat": 42.304455,
+    "lng": -71.05963,
+    "category": "food",
+    "secondaryCategories": [
+      "referral"
+    ],
+    "kind": "direct",
+    "locationPrecision": "exact",
+    "accessType": "Local WIC office; call for eligibility and appointment",
+    "costNote": "Free to Massachusetts families who qualify",
+    "address": "1353 Dorchester Ave., Dorchester, MA 02122",
+    "phone": "(617) 825-0805",
+    "hours": "Tuesday: 9:00 am-7:00 pm ; Wednesday: 9:00 am-5:00 pm ; Thursday: 9:00 am-7:00 pm ; Friday: 8:00 am-4:00 pm ; Saturday: 9:00 am-1:00 pm",
+    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
+    "services": [
+      "Healthy foods through WIC",
+      "Nutrition education",
+      "Breastfeeding support",
+      "Healthcare and community referrals"
+    ],
+    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
+    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
+    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
+    "sourceName": "Massachusetts Department of Public Health",
+    "sourceKind": "Official state WIC location directory",
+    "sourceUrl": "https://www.mass.gov/locations/dorchester-bay-dothouse-health-wic-office",
+    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
+    "datasetId": "massachusetts-wic-locations",
+    "sourceRecordId": "/locations/dorchester-bay-dothouse-health-wic-office",
+    "verificationMethod": "official-location-list",
+    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-dorchester-neponset-street-wic-program",
-    "name": "Dorchester – Neponset Street WIC Program",
+    "name": "Dorchester Bay - Neponset WIC Office",
     "city": "Dorchester",
     "country": "United States",
     "region": "North America",
@@ -749,7 +690,6 @@ export const massachusettsWicResources = [
     "lng": -71.044441,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -771,14 +711,54 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/dorchester-neponset-street-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/dorchester-bay-neponset-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/dorchester-neponset-street-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/dorchester-bay-neponset-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
+  },
+  {
+    "id": "ma-wic-boston-wic-program-tufts-medical-center",
+    "name": "Dorchester Bay - Tufts Medical Center WIC Office",
+    "city": "Boston",
+    "country": "United States",
+    "region": "North America",
+    "lat": 42.350182,
+    "lng": -71.06353,
+    "category": "food",
+    "secondaryCategories": [
+      "referral"
+    ],
+    "kind": "direct",
+    "locationPrecision": "exact",
+    "accessType": "Local WIC office; call for eligibility and appointment",
+    "costNote": "Free to Massachusetts families who qualify",
+    "address": "755 Washington Street, Plaza level, Boston, MA 02111",
+    "phone": "(617) 636-7552",
+    "hours": "Tuesday: 9:00 am-7:00 pm ; Wednesday: 9:00 am-5:00 pm ; Thursday: 9:00 am-7:00 pm",
+    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
+    "services": [
+      "Healthy foods through WIC",
+      "Nutrition education",
+      "Breastfeeding support",
+      "Healthcare and community referrals"
+    ],
+    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
+    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
+    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
+    "sourceName": "Massachusetts Department of Public Health",
+    "sourceKind": "Official state WIC location directory",
+    "sourceUrl": "https://www.mass.gov/locations/dorchester-bay-tufts-medical-center-wic-office",
+    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
+    "datasetId": "massachusetts-wic-locations",
+    "sourceRecordId": "/locations/dorchester-bay-tufts-medical-center-wic-office",
+    "verificationMethod": "official-location-list",
+    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-dorchester-north-uphams-corner-health-center",
@@ -790,7 +770,6 @@ export const massachusettsWicResources = [
     "lng": -71.063638,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -816,51 +795,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/dorchester-north-uphams-corner-health-center",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-dorchester-southsouth-boston-wic-program-main-clinic",
-    "name": "Dorchester South/South Boston WIC Program main clinic",
-    "city": "Dorchester",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.304455,
-    "lng": -71.05963,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "1353 Dorchester Ave., Dorchester, MA 02122",
-    "phone": "(617) 825-0805",
-    "hours": "Tuesday: 9:00 am-7:00 pm ; Wednesday: 9:00 am-5:00 pm ; Thursday: 9:00 am-7:00 pm ; Friday: 8:00 am-4:00 pm ; Saturday: 9:00 am-1:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/dorchester-southsouth-boston-wic-program-main-clinic",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/dorchester-southsouth-boston-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-east-boston-wic-program-main-clinic",
@@ -872,7 +810,6 @@ export const massachusettsWicResources = [
     "lng": -71.038489,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -898,14 +835,14 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/east-boston-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-east-brockton-wic-program",
-    "name": "East Brockton WIC Program",
+    "name": "East Brockton WIC Office",
     "city": "Brockton",
     "country": "United States",
     "region": "North America",
@@ -913,7 +850,6 @@ export const massachusettsWicResources = [
     "lng": -71.025511,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -935,14 +871,14 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/east-brockton-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/east-brockton-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/east-brockton-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/east-brockton-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-everett-wic-program",
@@ -954,7 +890,6 @@ export const massachusettsWicResources = [
     "lng": -71.056494,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -962,7 +897,7 @@ export const massachusettsWicResources = [
     "accessType": "Local WIC office; call for eligibility and appointment",
     "costNote": "Free to Massachusetts families who qualify",
     "address": "391 Broadway, Suite 133, Everett, MA 02149",
-    "phone": "(617) 665-5370",
+    "phone": "(617) 575-5370",
     "hours": "Thursday: 8:30 am-5:00 pm ; Friday: 9:00 am-4:30 pm",
     "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
     "services": [
@@ -980,10 +915,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/everett-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-fall-river-wic-program-main-clinic",
@@ -995,7 +930,6 @@ export const massachusettsWicResources = [
     "lng": -71.140243,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1021,10 +955,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/fall-river-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-framinghamwaltham-wic-program-main-clinic",
@@ -1036,7 +970,6 @@ export const massachusettsWicResources = [
     "lng": -71.409616,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1062,10 +995,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/framinghamwaltham-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-franklinhampshirenorth-quabbin-wic-program-main-clinic",
@@ -1077,7 +1010,6 @@ export const massachusettsWicResources = [
     "lng": -72.599655,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1103,10 +1035,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/franklinhampshirenorth-quabbin-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-gardner-wic-program",
@@ -1118,7 +1050,6 @@ export const massachusettsWicResources = [
     "lng": -71.993932,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1144,10 +1075,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/gardner-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-gloucester-wic-program",
@@ -1159,7 +1090,6 @@ export const massachusettsWicResources = [
     "lng": -70.680121,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1185,14 +1115,14 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/gloucester-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-great-barringhton-wic-program",
-    "name": "Great Barringhton WIC Program",
+    "name": "Great Barrington WIC Office",
     "city": "Great Barrington",
     "country": "United States",
     "region": "North America",
@@ -1200,7 +1130,6 @@ export const massachusettsWicResources = [
     "lng": -73.342808,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1221,18 +1150,18 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/great-barringhton-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/great-barrington-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/great-barringhton-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/great-barrington-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-great-barrington-wic-program",
-    "name": "Great Barrington WIC Program",
+    "name": "Great Barrington WIC Office",
     "city": "Great Barrington",
     "country": "United States",
     "region": "North America",
@@ -1240,7 +1169,6 @@ export const massachusettsWicResources = [
     "lng": -73.372288,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1262,14 +1190,14 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/great-barrington-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/great-barrington-wic-office-0",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/great-barrington-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/great-barrington-wic-office-0",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-hadley-wic-program",
@@ -1281,7 +1209,6 @@ export const massachusettsWicResources = [
     "lng": -72.607607,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1307,51 +1234,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/hadley-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-haverhill-wic-program-main-clinic",
-    "name": "Haverhill WIC Program main clinic",
-    "city": "Haverhill",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.774138,
-    "lng": -71.082306,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "3 Washington Square, 1st floor, Haverhill, MA 01830",
-    "phone": "(978) 374-2191",
-    "hours": "Monday: 8:30 am-4:30 pm ; Tuesday: 10:30 am-6:30 pm ; Wednesday - Friday: 8:30 am-4:30 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/haverhill-wic-program-main-clinic",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/haverhill-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-holyokechicopee-wic-program-main-clinic",
@@ -1363,7 +1249,6 @@ export const massachusettsWicResources = [
     "lng": -72.608679,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1389,10 +1274,50 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/holyokechicopee-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
+  },
+  {
+    "id": "ma-wic-cape-cod-wic-program-main-clinic",
+    "name": "Hyannis WIC Office",
+    "city": "Hyannis",
+    "country": "United States",
+    "region": "North America",
+    "lat": 41.676244,
+    "lng": -70.298163,
+    "category": "food",
+    "secondaryCategories": [
+      "referral"
+    ],
+    "kind": "direct",
+    "locationPrecision": "exact",
+    "accessType": "Local WIC office; call for eligibility and appointment",
+    "costNote": "Free to Massachusetts families who qualify",
+    "address": "700 Attucks Lane, Suite 1-A, Hyannis, MA 02601",
+    "phone": "(508) 771-7896",
+    "hours": "Monday: 8:30 am-4:30 pm ; Tuesday: 11:00 am-7:00 pm ; Wednesday - Thursday: 8:30 am-4:30 pm ; Friday: 8:30 am-2:00 pm",
+    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
+    "services": [
+      "Healthy foods through WIC",
+      "Nutrition education",
+      "Breastfeeding support",
+      "Healthcare and community referrals"
+    ],
+    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
+    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
+    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
+    "sourceName": "Massachusetts Department of Public Health",
+    "sourceKind": "Official state WIC location directory",
+    "sourceUrl": "https://www.mass.gov/locations/hyannis-wic-office",
+    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
+    "datasetId": "massachusetts-wic-locations",
+    "sourceRecordId": "/locations/hyannis-wic-office",
+    "verificationMethod": "official-location-list",
+    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-hyde-park-wic-program",
@@ -1404,7 +1329,6 @@ export const massachusettsWicResources = [
     "lng": -71.124781,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1430,10 +1354,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/hyde-park-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-jamaica-plain-wic-program-martha-eliot-health-center",
@@ -1445,7 +1369,6 @@ export const massachusettsWicResources = [
     "lng": -71.102202,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1471,10 +1394,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/jamaica-plain-wic-program-martha-eliot-health-center",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-jamaica-plainbrighton-wic-program-main-clinic",
@@ -1486,7 +1409,6 @@ export const massachusettsWicResources = [
     "lng": -71.103495,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1512,10 +1434,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/jamaica-plainbrighton-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-lawrence-wic-program-main-clinic",
@@ -1527,7 +1449,6 @@ export const massachusettsWicResources = [
     "lng": -71.161783,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1553,10 +1474,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/lawrence-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-leominster-wic-program",
@@ -1564,18 +1485,17 @@ export const massachusettsWicResources = [
     "city": "Leominster",
     "country": "United States",
     "region": "North America",
-    "lat": 42.531962,
-    "lng": -71.753366,
+    "lat": 42.532189,
+    "lng": -71.747806,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
     "locationPrecision": "exact",
     "accessType": "Local WIC office; call for eligibility and appointment",
     "costNote": "Free to Massachusetts families who qualify",
-    "address": "23 Mill St., 2nd floor, Leominster, MA 01453",
+    "address": "165 Mill Street, Suite 1AB, Leominster, MA 01453",
     "phone": "(978) 345-6272",
     "hours": "Monday: 9:00 am-5:00 pm ; Wednesday: 10:30 am-6:00 pm ; Thursday: 8:30 am-4:30 pm",
     "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
@@ -1594,10 +1514,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/leominster-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-lowell-chc-pediatrics-wic-program",
@@ -1609,7 +1529,6 @@ export const massachusettsWicResources = [
     "lng": -71.31139,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1635,51 +1554,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/lowell-chc-pediatrics-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-lowell-head-start-wic-program",
-    "name": "Lowell Head Start WIC Program",
-    "city": "Lowell",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.625918,
-    "lng": -71.27977,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "126 Phoenix Avenue, 1st Floor, Lowell, MA 01852",
-    "phone": "(978) 654-7199",
-    "hours": "Tuesday: 9:00 am-5:00 pm ; Thursday: 9:00 am-5:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/lowell-head-start-wic-program",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/lowell-head-start-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-lowell-wic-program-main-clinic",
@@ -1691,7 +1569,6 @@ export const massachusettsWicResources = [
     "lng": -71.310289,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1717,10 +1594,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/lowell-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-ludlow-wic-program",
@@ -1732,7 +1609,6 @@ export const massachusettsWicResources = [
     "lng": -72.481638,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1758,10 +1634,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/ludlow-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-malden-wic-program",
@@ -1773,14 +1649,13 @@ export const massachusettsWicResources = [
     "lng": -71.068243,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
     "locationPrecision": "exact",
     "accessType": "Local WIC office; call for eligibility and appointment",
     "costNote": "Free to Massachusetts families who qualify",
-    "address": "350 Main St, 4th floor, Malden, MA 02155",
+    "address": "350 Main St, 4th floor, Malden, MA 02148",
     "phone": "(617) 665-3750",
     "hours": "Monday - Tuesday: 10:00 am-6:30 pm ; Thursday: 8:30 am-5:00 pm",
     "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
@@ -1799,51 +1674,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/malden-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-mansfield-wic-program-town-hall",
-    "name": "Mansfield WIC Program – Town Hall",
-    "city": "Mansfield",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.023507,
-    "lng": -71.216072,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "6 Park Row, 3rd Floor, Mansfield, MA 02048",
-    "phone": "(508) 823-6346",
-    "hours": "1st Wednesday of the month, 9 a.m.-4:30 p.m.",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/mansfield-wic-program-town-hall",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/mansfield-wic-program-town-hall",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-marlboro-wic-program",
@@ -1855,7 +1689,6 @@ export const massachusettsWicResources = [
     "lng": -71.552273,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1881,14 +1714,14 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/marlboro-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-marthas-vineyard-wic-program",
-    "name": "Martha’s Vineyard WIC Program",
+    "name": "Martha's Vineyard WIC Office",
     "city": "Vineyard Haven",
     "country": "United States",
     "region": "North America",
@@ -1896,7 +1729,6 @@ export const massachusettsWicResources = [
     "lng": -70.604159,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1918,14 +1750,54 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/marthas-vineyard-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/marthas-vineyard-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/marthas-vineyard-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/marthas-vineyard-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
+  },
+  {
+    "id": "ma-wic-wic-mashpee-program",
+    "name": "Mashpee WIC Office",
+    "city": "Mashpee",
+    "country": "United States",
+    "region": "North America",
+    "lat": 41.610041,
+    "lng": -70.491374,
+    "category": "food",
+    "secondaryCategories": [
+      "referral"
+    ],
+    "kind": "direct",
+    "locationPrecision": "exact",
+    "accessType": "Local WIC office; call for eligibility and appointment",
+    "costNote": "Free to Massachusetts families who qualify",
+    "address": "681 Falmouth Road, Unit B21, Mashpee, MA 02649",
+    "phone": "(508) 540-9732",
+    "hours": "Monday: Second and Fourth Monday 8:30a.m. - 4:30p.m.",
+    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
+    "services": [
+      "Healthy foods through WIC",
+      "Nutrition education",
+      "Breastfeeding support",
+      "Healthcare and community referrals"
+    ],
+    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
+    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
+    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
+    "sourceName": "Massachusetts Department of Public Health",
+    "sourceKind": "Official state WIC location directory",
+    "sourceUrl": "https://www.mass.gov/locations/mashpee-wic-office",
+    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
+    "datasetId": "massachusetts-wic-locations",
+    "sourceRecordId": "/locations/mashpee-wic-office",
+    "verificationMethod": "official-location-list",
+    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-mattapan-wic-program",
@@ -1937,7 +1809,6 @@ export const massachusettsWicResources = [
     "lng": -71.094041,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -1963,10 +1834,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/mattapan-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-methuen-wic-program",
@@ -1978,7 +1849,6 @@ export const massachusettsWicResources = [
     "lng": -71.176815,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2004,10 +1874,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/methuen-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-metro-north-wic-main-site",
@@ -2019,7 +1889,6 @@ export const massachusettsWicResources = [
     "lng": -71.106454,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2045,51 +1914,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/metro-north-wic-main-site",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-middleboro-wic-program",
-    "name": "Middleboro WIC Program",
-    "city": "Middleboro",
-    "country": "United States",
-    "region": "North America",
-    "lat": 41.891722,
-    "lng": -70.906752,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "23 Wareham Street, Middleboro, MA 02346",
-    "phone": "(508) 946-0632",
-    "hours": "Tuesday: 9:00 am-4:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/middleboro-wic-program",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/middleboro-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-milford-wic-program",
@@ -2101,7 +1929,6 @@ export const massachusettsWicResources = [
     "lng": -71.535959,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2127,10 +1954,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/milford-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-millbury-wic-program-milbury-federated-church",
@@ -2142,7 +1969,6 @@ export const massachusettsWicResources = [
     "lng": -71.774194,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2168,14 +1994,14 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/millbury-wic-program-milbury-federated-church",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-nantucket-wic-program",
-    "name": "Nantucket WIC Program",
+    "name": "Nantucket WIC Office",
     "city": "Nantucket",
     "country": "United States",
     "region": "North America",
@@ -2183,7 +2009,6 @@ export const massachusettsWicResources = [
     "lng": -70.094221,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2205,14 +2030,14 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/nantucket-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/nantucket-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/nantucket-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/nantucket-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-new-bedford-wic-program-main-clinic",
@@ -2224,7 +2049,6 @@ export const massachusettsWicResources = [
     "lng": -70.926031,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2250,14 +2074,14 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/new-bedford-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-north-adams-wic-program",
-    "name": "North Adams WIC Program",
+    "name": "North Adams WIC Office",
     "city": "North Adams",
     "country": "United States",
     "region": "North America",
@@ -2265,7 +2089,6 @@ export const massachusettsWicResources = [
     "lng": -73.109596,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2287,14 +2110,14 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/north-adams-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/north-adams-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/north-adams-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/north-adams-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-north-central-wic-program-main-clinic",
@@ -2306,7 +2129,6 @@ export const massachusettsWicResources = [
     "lng": -71.814549,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2332,10 +2154,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/north-central-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-north-shore-wic-program-main-clinic",
@@ -2347,7 +2169,6 @@ export const massachusettsWicResources = [
     "lng": -70.943188,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2356,7 +2177,7 @@ export const massachusettsWicResources = [
     "costNote": "Free to Massachusetts families who qualify",
     "address": "280 Union Street., 1st floor, Lynn, MA 01901",
     "phone": "(781) 599-7290",
-    "hours": "Monday - Friday: 8:30 am-5:00 pm ; Saturday: 8:00 am-4:00 pm",
+    "hours": "Monday - Friday: 8:30 am-5:30 pm ; Saturday: 8:00 am-2:00 pm",
     "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
     "services": [
       "Healthy foods through WIC",
@@ -2373,10 +2194,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/north-shore-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-northern-essex-wic-program-main-clinic",
@@ -2388,7 +2209,6 @@ export const massachusettsWicResources = [
     "lng": -71.082306,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2414,10 +2234,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/northern-essex-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-norwood-wic-program",
@@ -2429,7 +2249,6 @@ export const massachusettsWicResources = [
     "lng": -71.209412,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2455,10 +2274,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/norwood-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-orange-wic-program",
@@ -2470,7 +2289,6 @@ export const massachusettsWicResources = [
     "lng": -72.264346,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2496,51 +2314,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/orange-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-orleans-wic-program-at-lower-cape-outreach-council",
-    "name": "Orleans WIC Program at Lower Cape Outreach Council",
-    "city": "Orleans",
-    "country": "United States",
-    "region": "North America",
-    "lat": 41.785386,
-    "lng": -69.991984,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "19 Brewster Cross Road, Orleans, MA 02653",
-    "phone": "(508) 240-0853",
-    "hours": "1st & 3rd Thursdays of the month: 9 a.m.-4:30 p.m., one Saturday each month: 9 a.m.-4:30 p.m.",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/orleans-wic-program-at-lower-cape-outreach-council",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/orleans-wic-program-at-lower-cape-outreach-council",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-peabody-wic-program",
@@ -2552,7 +2329,6 @@ export const massachusettsWicResources = [
     "lng": -70.923778,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2578,14 +2354,14 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/peabody-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-pittsfield-main-site-north-street",
-    "name": "Pittsfield - Main Site - North Street",
+    "name": "Pittsfield WIC Office",
     "city": "Pittsfield",
     "country": "United States",
     "region": "North America",
@@ -2593,7 +2369,6 @@ export const massachusettsWicResources = [
     "lng": -73.251124,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2615,14 +2390,14 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/pittsfield-main-site-north-street",
+    "sourceUrl": "https://www.mass.gov/locations/pittsfield-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/pittsfield-main-site-north-street",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/pittsfield-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-plymouth-wic-program-main-clinic",
@@ -2634,7 +2409,6 @@ export const massachusettsWicResources = [
     "lng": -70.647618,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2660,10 +2434,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/plymouth-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-quincy-north-wic-program",
@@ -2675,7 +2449,6 @@ export const massachusettsWicResources = [
     "lng": -71.026214,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2701,10 +2474,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/quincy-north-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-quincy-wic-program-main-clinic",
@@ -2716,7 +2489,6 @@ export const massachusettsWicResources = [
     "lng": -71.015824,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2725,7 +2497,7 @@ export const massachusettsWicResources = [
     "costNote": "Free to Massachusetts families who qualify",
     "address": "300 Crown Colony Drive, Suite 200, Quincy, MA 02169",
     "phone": "(617) 376-8701",
-    "hours": "Monday: 8:00 am-7:00 pm ; Tuesday: 8:00 am-6:00 pm ; Wednesday: 8:00 am-7:00 pm ; Thursday: 8:00 am-6:00 pm ; Friday: 8:00 am-4:00 pm",
+    "hours": "Monday: 8:00 am-7:00 pm ; Tuesday: 8:00 am-5:00 pm ; Wednesday: 8:00 am-7:00 pm ; Thursday - Friday: 8:00 am-4:00 pm",
     "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
     "services": [
       "Healthy foods through WIC",
@@ -2742,10 +2514,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/quincy-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-randolph-wic-program",
@@ -2757,7 +2529,6 @@ export const massachusettsWicResources = [
     "lng": -71.041618,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2783,14 +2554,14 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/randolph-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-revere-wic-program",
-    "name": "Revere WIC Program",
+    "name": "Revere WIC Office",
     "city": "Revere",
     "country": "United States",
     "region": "North America",
@@ -2798,7 +2569,6 @@ export const massachusettsWicResources = [
     "lng": -70.992537,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2820,14 +2590,14 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/revere-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/revere-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/revere-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/revere-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-rockland-wic-program",
@@ -2839,7 +2609,6 @@ export const massachusettsWicResources = [
     "lng": -70.91693,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2865,29 +2634,28 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/rockland-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-roslindale-wic-program",
     "name": "Roslindale WIC Program",
-    "city": "Jamaica Plain",
+    "city": "Roslindale",
     "country": "United States",
     "region": "North America",
-    "lat": 42.310772,
-    "lng": -71.103281,
+    "lat": 42.287427,
+    "lng": -71.128253,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
     "locationPrecision": "exact",
     "accessType": "Local WIC office; call for eligibility and appointment",
     "costNote": "Free to Massachusetts families who qualify",
-    "address": "3297 Washington St., Jamaica Plain, MA 02130",
+    "address": "9 Taft Hill Terrace, Roslindale, MA 02131",
     "phone": "(617) 983-6049",
     "hours": "Tuesday: Remote Appointments from 8:30am to 5:00pm",
     "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
@@ -2906,10 +2674,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/roslindale-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-roxbury-dimock-street",
@@ -2921,7 +2689,6 @@ export const massachusettsWicResources = [
     "lng": -71.09765,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -2947,51 +2714,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/roxbury-dimock-street",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-roxbury-quincy-commons",
-    "name": "Roxbury – Quincy Commons",
-    "city": "Roxbury",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.314845,
-    "lng": -71.078453,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "278 Blue Hill Avenue, Suite 282-284, Roxbury, MA 02119",
-    "phone": "(617) 238-7951",
-    "hours": "Wednesday: 8:30 am-5:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/roxbury-quincy-commons",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/roxbury-quincy-commons",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-roxbury-whittier-street-health-center-main-site",
@@ -3003,7 +2729,6 @@ export const massachusettsWicResources = [
     "lng": -71.091949,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3029,10 +2754,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/roxbury-whittier-street-health-center-main-site",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-salem-wic-program",
@@ -3044,7 +2769,6 @@ export const massachusettsWicResources = [
     "lng": -70.886487,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3070,51 +2794,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/salem-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-somersetswansea-wic-program",
-    "name": "Somerset/Swansea WIC Program",
-    "city": "Fall River",
-    "country": "United States",
-    "region": "North America",
-    "lat": 41.693271,
-    "lng": -71.140243,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "387 Quarry Street, Fall River, MA 02723",
-    "phone": "(508) 679-9349",
-    "hours": "Monday: 8:00 am-5:00 pm ; Tuesday: 8:00 am-7:00 pm ; Wednesday - Thursday: 8:00 am-5:00 pm ; Friday: 8:00 am-4:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/somersetswansea-wic-program",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/somersetswansea-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-south-central-wic-program-main-clinic",
@@ -3126,7 +2809,6 @@ export const massachusettsWicResources = [
     "lng": -72.037636,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3152,10 +2834,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/south-central-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-south-end-community-health-center",
@@ -3167,7 +2849,6 @@ export const massachusettsWicResources = [
     "lng": -71.074856,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3193,10 +2874,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/south-end-community-health-center",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-spencer-wic-program",
@@ -3208,7 +2889,6 @@ export const massachusettsWicResources = [
     "lng": -72.022487,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3234,51 +2914,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/spencer-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-springfield-cottage-st-wic-program",
-    "name": "Springfield – Cottage St. WIC Program",
-    "city": "Springfield",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.14383,
-    "lng": -72.542742,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "281 Cottage Street, Springfield, MA 01104",
-    "phone": "(413) 734-3133",
-    "hours": "Monday: 8:30 am-5:00 pm ; Tuesday: 9:00 am-5:00 pm ; Wednesday: 9:30 am-6:00 pm ; Thursday: 8:30 am-5:00 pm ; Friday: 9:00 am-4:30 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/springfield-cottage-st-wic-program",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/springfield-cottage-st-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-springfield-north-wic-program-main-clinic",
@@ -3290,7 +2929,6 @@ export const massachusettsWicResources = [
     "lng": -72.598827,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3316,10 +2954,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/springfield-north-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-springfield-south-wic-program-main-clinic",
@@ -3331,7 +2969,6 @@ export const massachusettsWicResources = [
     "lng": -72.582323,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3357,51 +2994,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/springfield-south-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-springfield-wic-forest-park-program",
-    "name": "Springfield WIC – Forest Park Program",
-    "city": "Springfield",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.119842,
-    "lng": -72.528174,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "475 Summer Ave, Springfield, MA 01108",
-    "phone": "(413) 739-1100 WIC - option 5",
-    "hours": "Monday - Tuesday: 8:30 am-5:00 pm ; Friday: 8:30 am-5:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/springfield-wic-forest-park-program",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/springfield-wic-forest-park-program",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-springfield-wic-program-boston-road",
@@ -3413,7 +3009,6 @@ export const massachusettsWicResources = [
     "lng": -72.48372,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3439,14 +3034,94 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/springfield-wic-program-boston-road",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
+  },
+  {
+    "id": "ma-wic-springfield-wic-forest-park-program",
+    "name": "Springfield WIC – Forest Park Program",
+    "city": "Springfield",
+    "country": "United States",
+    "region": "North America",
+    "lat": 42.119842,
+    "lng": -72.528174,
+    "category": "food",
+    "secondaryCategories": [
+      "referral"
+    ],
+    "kind": "direct",
+    "locationPrecision": "exact",
+    "accessType": "Local WIC office; call for eligibility and appointment",
+    "costNote": "Free to Massachusetts families who qualify",
+    "address": "475 Summer Ave, Springfield, MA 01108",
+    "phone": "(413) 739-1100 WIC - option 5",
+    "hours": "Monday - Tuesday: 8:30 am-5:00 pm ; Friday: 8:30 am-5:00 pm",
+    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
+    "services": [
+      "Healthy foods through WIC",
+      "Nutrition education",
+      "Breastfeeding support",
+      "Healthcare and community referrals"
+    ],
+    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
+    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
+    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
+    "sourceName": "Massachusetts Department of Public Health",
+    "sourceKind": "Official state WIC location directory",
+    "sourceUrl": "https://www.mass.gov/locations/springfield-wic-forest-park-program",
+    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
+    "datasetId": "massachusetts-wic-locations",
+    "sourceRecordId": "/locations/springfield-wic-forest-park-program",
+    "verificationMethod": "official-location-list",
+    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
+  },
+  {
+    "id": "ma-wic-springfield-cottage-st-wic-program",
+    "name": "Springfield – Cottage St. WIC Program",
+    "city": "Springfield",
+    "country": "United States",
+    "region": "North America",
+    "lat": 42.14383,
+    "lng": -72.542742,
+    "category": "food",
+    "secondaryCategories": [
+      "referral"
+    ],
+    "kind": "direct",
+    "locationPrecision": "exact",
+    "accessType": "Local WIC office; call for eligibility and appointment",
+    "costNote": "Free to Massachusetts families who qualify",
+    "address": "281 Cottage Street, Springfield, MA 01104",
+    "phone": "(413) 734-3133",
+    "hours": "Monday: 8:30 am-5:00 pm ; Tuesday: 9:00 am-5:00 pm ; Wednesday: 9:30 am-6:00 pm ; Thursday: 8:30 am-5:00 pm ; Friday: 9:00 am-4:30 pm",
+    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
+    "services": [
+      "Healthy foods through WIC",
+      "Nutrition education",
+      "Breastfeeding support",
+      "Healthcare and community referrals"
+    ],
+    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
+    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
+    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
+    "sourceName": "Massachusetts Department of Public Health",
+    "sourceKind": "Official state WIC location directory",
+    "sourceUrl": "https://www.mass.gov/locations/springfield-cottage-st-wic-program",
+    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
+    "datasetId": "massachusetts-wic-locations",
+    "sourceRecordId": "/locations/springfield-cottage-st-wic-program",
+    "verificationMethod": "official-location-list",
+    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-stoughton-wic-program",
-    "name": "Stoughton WIC Program",
+    "name": "Stoughton WIC Office",
     "city": "Stoughton",
     "country": "United States",
     "region": "North America",
@@ -3454,7 +3129,6 @@ export const massachusettsWicResources = [
     "lng": -71.10355,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3476,14 +3150,14 @@ export const massachusettsWicResources = [
     "accessibilityNote": "Mass.gov marks this location as wheelchair accessible.",
     "sourceName": "Massachusetts Department of Public Health",
     "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/stoughton-wic-program",
+    "sourceUrl": "https://www.mass.gov/locations/stoughton-wic-office",
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/stoughton-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
+    "sourceRecordId": "/locations/stoughton-wic-office",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-tauntonattleboro-wic-program-main-clinic",
@@ -3495,7 +3169,6 @@ export const massachusettsWicResources = [
     "lng": -71.09405,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3521,10 +3194,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/tauntonattleboro-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-waltham-wic-program",
@@ -3536,7 +3209,6 @@ export const massachusettsWicResources = [
     "lng": -71.24986,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3562,10 +3234,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/waltham-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-wareham-wic-program",
@@ -3577,7 +3249,6 @@ export const massachusettsWicResources = [
     "lng": -70.713071,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3603,10 +3274,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/wareham-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-warren-wic-program",
@@ -3618,7 +3289,6 @@ export const massachusettsWicResources = [
     "lng": -72.199436,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3644,10 +3314,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/warren-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-watertown-wic-program",
@@ -3659,7 +3329,6 @@ export const massachusettsWicResources = [
     "lng": -71.191003,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3685,10 +3354,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/watertown-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-webster-wic-program",
@@ -3700,7 +3369,6 @@ export const massachusettsWicResources = [
     "lng": -71.883019,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3726,10 +3394,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/webster-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-west-springfieldspringfield-north-wic-program",
@@ -3741,7 +3409,6 @@ export const massachusettsWicResources = [
     "lng": -72.614221,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3767,10 +3434,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/west-springfieldspringfield-north-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-westfield-wic-program",
@@ -3782,7 +3449,6 @@ export const massachusettsWicResources = [
     "lng": -72.743757,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3808,10 +3474,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/westfield-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-whitinsville-wic-program",
@@ -3823,7 +3489,6 @@ export const massachusettsWicResources = [
     "lng": -71.662929,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3849,51 +3514,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/whitinsville-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-wic-mashpee-program",
-    "name": "WIC Mashpee Program",
-    "city": "Mashpee",
-    "country": "United States",
-    "region": "North America",
-    "lat": 41.610041,
-    "lng": -70.491374,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "681 Falmouth Road, Unit B21, Mashpee, MA 02649",
-    "phone": "(508) 540-9732",
-    "hours": "Monday: Second and Fourth Monday 8:30a.m. - 4:30p.m.",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/wic-mashpee-program",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/wic-mashpee-program",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-winchendon-cac-wic-program",
@@ -3905,7 +3529,6 @@ export const massachusettsWicResources = [
     "lng": -72.048097,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3931,10 +3554,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/winchendon-cac-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-woburn-wic-program",
@@ -3946,7 +3569,6 @@ export const massachusettsWicResources = [
     "lng": -71.126784,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -3972,10 +3594,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/woburn-wic-program",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-worcester-wic-program-great-brook-valley",
@@ -3987,7 +3609,6 @@ export const massachusettsWicResources = [
     "lng": -71.766147,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -4013,92 +3634,10 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/worcester-wic-program-great-brook-valley",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-worcester-wic-program-mill-swan-head-site",
-    "name": "Worcester WIC Program – Mill Swan Head Site",
-    "city": "Worcester",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.258426,
-    "lng": -71.849516,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "337 Mill Street, Worcester, MA 01602",
-    "phone": "(508) 304-1506",
-    "hours": "Tuesday: 8:30 am-2:30 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/worcester-wic-program-mill-swan-head-site",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/worcester-wic-program-mill-swan-head-site",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
-  },
-  {
-    "id": "ma-wic-worcester-wic-program-plumley-village",
-    "name": "Worcester WIC Program – Plumley Village",
-    "city": "Worcester",
-    "country": "United States",
-    "region": "North America",
-    "lat": 42.270086,
-    "lng": -71.795536,
-    "category": "food",
-    "secondaryCategories": [
-      "health",
-      "referral"
-    ],
-    "kind": "direct",
-    "locationPrecision": "exact",
-    "accessType": "Local WIC office; call for eligibility and appointment",
-    "costNote": "Free to Massachusetts families who qualify",
-    "address": "16 Laurel Street, Worcester, MA 01608",
-    "phone": "(508) 799–9392",
-    "hours": "Monday - Friday: 8:30 am-5:00 pm",
-    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
-    "services": [
-      "Healthy foods through WIC",
-      "Nutrition education",
-      "Breastfeeding support",
-      "Healthcare and community referrals"
-    ],
-    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
-    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
-    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
-    "sourceName": "Massachusetts Department of Public Health",
-    "sourceKind": "Official state WIC location directory",
-    "sourceUrl": "https://www.mass.gov/locations/worcester-wic-program-plumley-village",
-    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
-    "datasetId": "massachusetts-wic-locations",
-    "sourceRecordId": "/locations/worcester-wic-program-plumley-village",
-    "sourceUpdatedAt": "2026-08-05",
-    "verificationMethod": "official-location-list",
-    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   },
   {
     "id": "ma-wic-worcester-wic-program-main-clinic",
@@ -4110,7 +3649,6 @@ export const massachusettsWicResources = [
     "lng": -71.802948,
     "category": "food",
     "secondaryCategories": [
-      "health",
       "referral"
     ],
     "kind": "direct",
@@ -4136,9 +3674,89 @@ export const massachusettsWicResources = [
     "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
     "datasetId": "massachusetts-wic-locations",
     "sourceRecordId": "/locations/worcester-wic-program-main-clinic",
-    "sourceUpdatedAt": "2026-08-05",
     "verificationMethod": "official-location-list",
     "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
-    "lastChecked": "2026-08-05"
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
+  },
+  {
+    "id": "ma-wic-worcester-wic-program-mill-swan-head-site",
+    "name": "Worcester WIC Program – Mill Swan Head Site",
+    "city": "Worcester",
+    "country": "United States",
+    "region": "North America",
+    "lat": 42.258426,
+    "lng": -71.849516,
+    "category": "food",
+    "secondaryCategories": [
+      "referral"
+    ],
+    "kind": "direct",
+    "locationPrecision": "exact",
+    "accessType": "Local WIC office; call for eligibility and appointment",
+    "costNote": "Free to Massachusetts families who qualify",
+    "address": "337 Mill Street, Worcester, MA 01602",
+    "phone": "(508) 304-1506",
+    "hours": "Tuesday: 8:30 am-2:30 pm",
+    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
+    "services": [
+      "Healthy foods through WIC",
+      "Nutrition education",
+      "Breastfeeding support",
+      "Healthcare and community referrals"
+    ],
+    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
+    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
+    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
+    "sourceName": "Massachusetts Department of Public Health",
+    "sourceKind": "Official state WIC location directory",
+    "sourceUrl": "https://www.mass.gov/locations/worcester-wic-program-mill-swan-head-site",
+    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
+    "datasetId": "massachusetts-wic-locations",
+    "sourceRecordId": "/locations/worcester-wic-program-mill-swan-head-site",
+    "verificationMethod": "official-location-list",
+    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
+  },
+  {
+    "id": "ma-wic-worcester-wic-program-plumley-village",
+    "name": "Worcester WIC Program – Plumley Village",
+    "city": "Worcester",
+    "country": "United States",
+    "region": "North America",
+    "lat": 42.270086,
+    "lng": -71.795536,
+    "category": "food",
+    "secondaryCategories": [
+      "referral"
+    ],
+    "kind": "direct",
+    "locationPrecision": "exact",
+    "accessType": "Local WIC office; call for eligibility and appointment",
+    "costNote": "Free to Massachusetts families who qualify",
+    "address": "16 Laurel Street, Worcester, MA 01608",
+    "phone": "(508) 799–9392",
+    "hours": "Monday - Friday: 8:30 am-5:00 pm",
+    "summary": "A Massachusetts WIC office providing healthy foods, nutrition education, breastfeeding support, and referrals to healthcare and other services for qualifying families.",
+    "services": [
+      "Healthy foods through WIC",
+      "Nutrition education",
+      "Breastfeeding support",
+      "Healthcare and community referrals"
+    ],
+    "eligibility": "Pregnant, breastfeeding, or postpartum people and children under five who meet Massachusetts WIC requirements.",
+    "availabilityNote": "Published office hours are shown. Call before travel to confirm the schedule, appointment availability, and documents needed.",
+    "accessibilityNote": "Accessibility details are not stated in the location summary; call the office for current access information.",
+    "sourceName": "Massachusetts Department of Public Health",
+    "sourceKind": "Official state WIC location directory",
+    "sourceUrl": "https://www.mass.gov/locations/worcester-wic-program-plumley-village",
+    "sourceDetail": "Mass.gov publishes the office address, map point, phone number, and available hours for this WIC location.",
+    "datasetId": "massachusetts-wic-locations",
+    "sourceRecordId": "/locations/worcester-wic-program-plumley-village",
+    "verificationMethod": "official-location-list",
+    "coordinateNote": "Coordinates come from the Mass.gov WIC location map, whose map data is sourced from MassGIS.",
+    "lastChecked": "2026-12-22",
+    "sourceUpdatedAt": "2026-08-05"
   }
 ];

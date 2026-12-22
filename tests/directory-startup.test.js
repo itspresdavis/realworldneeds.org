@@ -133,7 +133,7 @@ function fixture({ state = null, hash = "", path = "/directory", online = true, 
   document.parentElement = window;
   const navigator = { onLine: online, serviceWorker: new Node("serviceworker") };
   const storage = new Proxy({}, { get() { assert.fail("Directory search must never read or write web storage"); } });
-  const context = vm.createContext({ document, window, history, location, navigator, URL, Intl, AbortController,
+  const context = vm.createContext({ performance: { now: () => 0 }, document, window, history, location, navigator, URL, Intl, AbortController,
     addEventListener:window.addEventListener.bind(window),
     normalize, queryTokens, scoreRecord, createIndexedSearchMatcher, readDirectoryState, writeDirectoryState,
     HTMLInputElement: Node, HTMLTextAreaElement: Node,
@@ -289,6 +289,8 @@ test("country-only early input searches even without any query text", async () =
     const f = fixture(); f.country.value = "France"; if (captured) f.country.dispatch("change");
     f.start(); await f.flush(); await f.resolve();
     assert.equal(f.input.value, ""); assert.equal(f.clear.hidden, false); assert.equal(f.country.disabled, false);
+    assert.equal(f.ids().length, 60);
+    while (!f.more.hidden && f.ids().length < catalog.records.length) f.more.dispatch("click");
     assert.deepEqual(f.ids().sort(), catalog.records.filter(record => record.country === "France").map(record => record.id).sort());
   }
 });

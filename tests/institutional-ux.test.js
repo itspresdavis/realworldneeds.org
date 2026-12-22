@@ -67,6 +67,9 @@ test("whole-catalog directory search uses a static privacy-preserving contextual
     const resource = byId.get(record.id);
     const expected = ["costLabel", "categories", "categoryLabels", "checked", "country", "id", "kind", "lat", "lng", "name", "phoneLinks", "place", "search"];
     if (resource.costModel !== "free") expected.push("costNote");
+    else expected.push("free");
+    if (resource.administrativeArea) expected.push("administrativeArea");
+    if (resource.datasetId?.startsWith("paris-")) expected.push("postal");
     if (Object.hasOwn(record, "phone")) expected.push("phone");
     if (resource.kind !== "direct") expected.push("coverageScope");
     if (resource.serviceAccess) expected.push("serviceActions", "serviceAccessSummary");

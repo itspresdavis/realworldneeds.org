@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
+import { essentialSources } from "../src/data/essential-services.js";
 
 const source = await readFile(new URL("../src/data/live-sources.js", import.meta.url), "utf8");
 const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
@@ -27,11 +28,11 @@ function fixture() {
   let now = Date.UTC(2026, 9, 13), nextId = 0;
   const timers = new Map();
   class ClockDate extends Date { static now() { return now; } }
-  const context = vm.createContext({ URL, AbortController, DOMException, Date: ClockDate,
+  const context = vm.createContext({ essentialSources, URL, AbortController, DOMException, Date: ClockDate,
     setTimeout: (fn, delay) => { const id = ++nextId; timers.set(id, { fn, at: now + delay }); return id; },
     clearTimeout: id => timers.delete(id),
   });
-  vm.runInContext(source.replace(/^export /gm, "") + "\nglobalThis.api = {fetchUsdaActiveCount, fetchNearbyUsdaSites, usdaFeatureToResource, resetUsdaCircuitForTests}; globalThis.circuit = usdaCircuit;", context);
+  vm.runInContext(source.replace(/^import .*;$/gm, "").replace(/^export /gm, "") + "\nglobalThis.api = {fetchUsdaActiveCount, fetchNearbyUsdaSites, usdaFeatureToResource, resetUsdaCircuitForTests}; globalThis.circuit = usdaCircuit;", context);
   const advance = async ms => {
     const target = now + ms;
     while (true) {

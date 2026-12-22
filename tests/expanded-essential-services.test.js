@@ -16,7 +16,7 @@ const matcher = createIndexedSearchMatcher();
 
 test('10,000 direct services remain after excluding finders and all published closure flags', () => {
   assert.ok(resources.filter(r => r.kind === 'direct' && !sourceClosureNotice(r)).length > 10000);
-  assert.equal(essentialServices.length, 4408);
+  assert.equal(essentialServices.length, 4567);
   assert.deepEqual(new Set(added.flatMap(r => [r.category, ...r.secondaryCategories])),
     new Set(['food', 'water', 'health', 'shelter', 'hygiene', 'clothing', 'referral']));
   for (const source of essentialSources) {

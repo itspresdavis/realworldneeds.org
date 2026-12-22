@@ -12,7 +12,7 @@ function searchFixture(fetch) {
   const retry = { hidden: true, attributes: {}, focus() { document.activeElement = retry; },
     setAttribute(key, value) { this.attributes[key] = value; }, getAttribute(key) { return this.attributes[key]; } };
   const results = { hidden: true }, shellClasses = new Set(), events = {};
-  const context = vm.createContext({ place: { value: "" },
+  const context = vm.createContext({ access: null, performance, place: { value: "" },
     document, input, retry, geography: undefined, releaseVersion: "fixture", country: { value: "US" }, activeCategory: "food", composing: false, activePage: true, generation: 0,
     clear: {}, root: { classList: { toggle() {} } }, navigator: { onLine: true },
     queryTokens: text => text ? [text] : [], normalize: text => text, scoreRecord: () => 1,
@@ -29,7 +29,7 @@ function searchFixture(fetch) {
   });
   document.activeElement = input;
   const showRetry = between("const showRetry=", "const country=");
-  const apply = between("const apply=", "const reset=");
+  const apply = between("let lastOnline,", "const reset=");
   const reset = between("const reset=", "let inputTimer;");
   vm.runInContext(`${showRetry}\n${apply}\n${reset}\nglobalThis.search=apply;globalThis.resetSearch=reset;`, context);
   const retryListener = between('listen(retry,"click"', 'listen(chips,"click"');

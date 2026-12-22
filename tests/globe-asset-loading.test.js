@@ -24,7 +24,7 @@ function fixture({ renderer = null } = {}) {
   const context = vm.createContext({
     state: { countryFeatures: [], landRings: [], userLocation: null },
     landGeometryReady: false, landGeometryPromise: null, earthTextureImage: null, earthTextureRequested: false,
-    globeRenderer: renderer, globeSurface: null, AbortController,
+    globeRenderer: renderer, globeSurface: null, AbortController, searchPreparation: { ready: Promise.resolve() },
     Promise, console: { error() {}, warn() {} },
     setTimeout(callback, ms) { const id = {}; timers.set(id, { callback, ms }); return id; },
     clearTimeout(id) { timers.delete(id); },

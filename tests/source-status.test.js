@@ -49,7 +49,10 @@ test("generated records expose source labels without changing the underlying col
     counts.set(resource.collectionStatus, (counts.get(resource.collectionStatus) || 0) + 1);
   }
   assert.ok(flagged.length > 0, "snapshot must exercise real closure rendering");
-  assert.equal(flagged.length, (counts.get("Closed") || 0) + (counts.get("Temporarily closed") || 0));
+  const flaggedInSnapshot = trussellFoodbankResources.filter(sourceClosureNotice);
+  assert.equal(flaggedInSnapshot.length, (counts.get("Closed") || 0) + (counts.get("Temporarily closed") || 0));
+  const publishedIds = new Set(resources.map(row => row.id));
+  assert.deepEqual(flagged.map(r => r.id).sort(), flaggedInSnapshot.filter(r => publishedIds.has(r.id)).map(r => r.id).sort());
 });
 
 test("presentation removes only the exact closure prefix and preserves the original source note", () => {
