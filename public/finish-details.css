@@ -1,0 +1,506 @@
+/* The same reading rhythm for a single provider and the publisher ledger.
+   Keep print output linear and free of decorative controls. */
+@media screen {
+  :is(#service, #content:has(:where(#structured-sources))) {
+    --detail-width: 70rem;
+    --detail-gutter: clamp(1rem, 4vw, 3rem);
+    --detail-pad: clamp(1rem, 2.25vw, 1.875rem);
+    background: var(--ui-mist);
+    color: var(--ui-ink);
+    font-family: var(--ui-font);
+    overflow-wrap: anywhere;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) > .legal-hero {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(1.65rem, 4vw, 3.35rem) var(--detail-gutter);
+    background: radial-gradient(ellipse at 96% 25%, #dbf6eb, transparent 58%), linear-gradient(116deg, white, #edf6f9);
+    border-bottom: 1px solid var(--ui-line);
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) > .legal-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 54%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, #0074552b 1px, transparent 1.3px) 0 0 / 17px 17px,
+      repeating-radial-gradient(circle at 88% 40%, transparent 0 60px, #0074551a 61px, transparent 62px);
+    mask-image: linear-gradient(90deg, transparent, #000 95%);
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) > .legal-hero .legal-hero__inner {
+    max-width: var(--detail-width);
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) > .legal-hero h1 {
+    max-width: 31ch;
+    margin-top: .7rem;
+    font: 720 clamp(1.75rem, 1.25rem + 2.4vw, 3.25rem)/1.1 var(--ui-font);
+    letter-spacing: -.04em;
+    color: var(--ui-ink);
+    text-wrap: balance;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) > .legal-hero .legal-hero__lede {
+    max-width: 74ch;
+    color: var(--ui-muted);
+    font-size: clamp(.9625rem, .88rem + .25vw, 1.08rem);
+    line-height: 1.57;
+    text-wrap: pretty;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) :is(.eyebrow, .service-contact-intro > span, .directory-record header p, .service-utility-actions__intro > span) {
+    margin: 0;
+    font: 750 .69rem/1.45 var(--ui-font);
+    letter-spacing: .095em;
+    text-transform: uppercase;
+    color: var(--ui-green);
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .eyebrow::before {
+    content: "";
+    width: 1.5rem;
+    height: 2px;
+    background: currentColor;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) > .legal-hero .legal-meta {
+    gap: .5rem 1.25rem;
+    font-size: .83rem;
+    color: var(--ui-muted);
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .legal-meta span::before {
+    background: var(--ui-green);
+    opacity: 1;
+  }
+
+  #service .legal-meta span:nth-child(2) { color: var(--ui-green); font-weight: 730; }
+
+  :is(#service, #content:has(:where(#structured-sources))) > .directory-shell {
+    width: min(100% - 2 * var(--detail-gutter), var(--detail-width));
+    max-width: var(--detail-width);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1rem 0 clamp(2rem, 6vw, 5rem);
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) > .directory-shell > * {
+    min-width: 0;
+    margin: 0;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-downloads[aria-label="Breadcrumb"] {
+    padding: 0;
+    gap: .25rem .7rem;
+    font-size: .8125rem;
+    color: var(--ui-muted);
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-downloads[aria-label="Breadcrumb"] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    color: var(--ui-ink);
+    font-weight: 650;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) :is(.service-before-you-go, article.directory-record, .service-utility-actions, .transparency-metrics) {
+    padding: var(--detail-pad);
+    background: white;
+    border: 1px solid var(--ui-line);
+    border-radius: 1.25rem;
+    box-shadow: var(--ui-shadow);
+  }
+
+  /* A flat-list override in directory-enhancements also affects standalone articles. */
+  :is(#service, #content:has(:where(#structured-sources))) article.directory-record {
+    padding: var(--detail-pad) !important;
+    border: 1px solid var(--ui-line) !important;
+    border-radius: 1.25rem !important;
+    box-shadow: var(--ui-shadow) !important;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-shell h2 {
+    margin: 0;
+    font: 710 clamp(1.25rem, 1rem + .88vw, 1.625rem)/1.25 var(--ui-font);
+    letter-spacing: -.025em;
+    color: var(--ui-ink);
+    text-wrap: pretty;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-record header {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: .75rem;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-record header > div {
+    min-width: 0;
+    flex: 1 1 15rem;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-record header h2 { margin: .4rem 0 .2rem; }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-record header :is(span, time) {
+    color: var(--ui-muted);
+    font-size: .8325rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-record :is(time, .source-check-range) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: .375rem .7rem;
+    border-radius: .6rem;
+    background: var(--ui-mist);
+  }
+
+  /* Action rail. It shares one grid track with the current access information
+     and releases at the end of it, before the full-width listing details. */
+  #service .service-access-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  #service .service-access-layout > * { min-width: 0; margin: 0; }
+
+  #service .service-next-steps {
+    --rwn-action-blue: var(--ui-green);
+    --rwn-action-ink: var(--ui-ink);
+    grid-template-columns: minmax(0, 1fr);
+    align-self: start;
+    gap: 1.125rem;
+    padding: var(--detail-pad);
+    border-radius: 1.25rem;
+    box-shadow: var(--ui-shadow);
+    /* Earlier navigation rules lock the contact panel colors. */
+    background: white !important;
+    border-color: var(--ui-line) !important;
+  }
+
+  #service .service-contact-intro h2 { margin: .375rem 0 0; }
+  #service .service-contact-buttons { gap: .625rem; grid-template-columns: minmax(0, 1fr); }
+
+  #service .service-contact-buttons > a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    gap: .125rem .875rem;
+    padding: .875rem 1rem;
+    border-radius: .8rem;
+    font-size: 1rem;
+    line-height: 1.35;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  #service .service-contact-buttons > a span { font-size: .8125rem; }
+  #service .service-contact-buttons > a strong { font-size: .975rem; }
+
+  #service .service-next-steps[data-contact-priority="source"] a.is-primary,
+  #service .service-next-steps[data-contact-priority="provider"] a.is-provider,
+  #service .service-next-steps[data-contact-priority="online"] a.is-online {
+    background: var(--ui-green) !important;
+    border-color: var(--ui-green) !important;
+  }
+
+  #service .service-next-steps a::before {
+    --detail-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h5v5m0-5-9 9m-1-8H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5'/%3E%3C/svg%3E");
+    content: "";
+    display: block;
+    grid-row: 1 / 3;
+    align-self: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    mask: var(--detail-symbol) center / contain no-repeat;
+    background: currentColor;
+  }
+
+  #service .service-next-steps a.is-call::before {
+    --detail-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M4 3h4l2 5-2.5 2A16 16 0 0 0 14 16.5l2-2.5 5 2v4q0 2-3 1A20 20 0 0 1 3 6q-1-3 1-3Z'/%3E%3C/svg%3E");
+  }
+
+  #service .service-location-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .625rem;
+    border-top: 1px solid var(--ui-line);
+    padding-top: .875rem;
+  }
+
+  #service .service-location-actions a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .15rem .625rem;
+    padding: .8rem;
+    border-radius: .75rem;
+    background: var(--ui-mist);
+    color: var(--ui-ink);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+
+  #service .service-location-actions .service-contact-link-note { color: var(--ui-muted); }
+
+  #service .service-location-actions a::before {
+    --detail-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z'/%3E%3Ccircle cx='12' cy='9' r='3'/%3E%3C/svg%3E");
+    color: var(--ui-green);
+  }
+
+  #service .service-location-actions a.is-access-choice::before {
+    --detail-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10'/%3E%3C/svg%3E");
+  }
+
+  #service .service-location-actions a.is-directions::before {
+    --detail-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M20 4 3 11l8 2 2 8Z'/%3E%3C/svg%3E");
+  }
+
+  #service .service-location-actions a:hover { background: #e4f5ef; }
+  #service .service-contact-buttons a:hover { box-shadow: 0 0 0 3px #00745524; }
+
+  /* Compact name/value pairs, with a single reading column on small screens. */
+  #service .service-before-you-go > p {
+    color: var(--ui-muted);
+    font-size: .92rem;
+    margin: .55rem 0 0;
+  }
+
+  #service .service-before-you-go h3 {
+    color: var(--ui-ink);
+    line-height: 1.35;
+    margin: 1.5rem 0 .75rem;
+    font-size: 1.0625rem;
+    letter-spacing: -.015em;
+  }
+
+  #service .service-before-you-go dl { margin: 0; }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-shell dl > div {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 24%) minmax(0, 1fr);
+    align-items: start;
+    gap: .25rem 1.125rem;
+    padding: .85rem 0;
+    border: 0;
+    border-top: 1px solid var(--ui-line);
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-shell dt {
+    font-weight: 680;
+    font-size: .845rem;
+    color: var(--ui-muted);
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) .directory-shell dd {
+    margin: 0;
+    font-size: .96875rem;
+    line-height: 1.55;
+    color: var(--ui-ink);
+    overflow-wrap: anywhere;
+  }
+
+  #service .source-status-notice {
+    padding: 1.125rem var(--detail-pad);
+    border-radius: .3rem 1rem 1rem .3rem;
+  }
+
+  #service .service-facts > [data-service-location-facts] { grid-column: 1 / -1; }
+  #service .service-facts dd ul { padding-left: 1.125rem; margin: 0; }
+  #service .service-facts dd li + li { margin-top: 1rem; }
+  #service .service-facts dd li p { margin: .25rem 0 0; }
+  #service .directory-record h3 { color: var(--ui-ink); letter-spacing: -.01em; }
+  #service .directory-record > :is(p, ul) { max-width: 80ch; color: var(--ui-muted); font-size: .94rem; }
+  #service .directory-record > ul { padding-left: 1.125rem; }
+  #service .directory-record > ul li::marker { color: var(--ui-green); }
+  #service .service-tools-jump { color: var(--ui-green); margin: 0; }
+  #service :is(#before-you-go-title, #service-details-heading, .service-next-steps a) { scroll-margin-top: 6.25rem; }
+
+  :is(#service, #content:has(:where(#structured-sources))) .policy-note {
+    background: #e6f6f0;
+    border: 0;
+    border-inline-start: 3px solid var(--ui-green);
+    border-radius: .25rem 1rem 1rem .25rem;
+    padding: 1rem 1.25rem;
+    color: #244b45;
+    font-size: .925rem;
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) :is(.directory-links, .open-data-actions) a,
+  #service .service-utility-actions :is(a, button) {
+    padding: .65rem 1rem;
+    font: 660 .875rem/1.4 var(--ui-font);
+    color: var(--ui-ink);
+    background: white;
+    border: 1px solid #c7d7df;
+    border-radius: .75rem;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  #service .service-utility-actions button[data-service-save],
+  #content .source-ledger-card .directory-links a:first-child {
+    background: var(--ui-ink);
+    color: white;
+    border-color: var(--ui-ink);
+  }
+
+  :is(#service, #content:has(:where(#structured-sources))) :is(.directory-links, .open-data-actions) a:hover,
+  #service .service-utility-actions :is(a, button):hover {
+    box-shadow: 0 0 0 3px #00745520;
+    border-color: var(--ui-green);
+  }
+
+  #service .service-utility-actions button[data-service-save][aria-pressed="true"] {
+    color: #005942;
+    background: var(--ui-mint);
+    border-color: var(--ui-green);
+  }
+
+  #service .service-utility-actions__buttons {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+
+
+  #service .directory-shell .service-utility-actions :is(small, .service-utility-actions__status) { color: var(--ui-muted); }
+  #service div.directory-downloads { gap: .625rem; }
+  #service div.directory-downloads strong { font-size: .875rem; color: var(--ui-ink); }
+
+  #service div.directory-downloads a {
+    padding: .65rem 1rem;
+    min-height: 44px;
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-line);
+    background: white;
+    border-radius: .75rem;
+    font-size: .875rem;
+  }
+
+  #service div.directory-downloads a:hover { border-color: var(--ui-green); }
+  #service .related-services__heading a { font-size: .875rem; color: var(--ui-green); }
+  #service .related-services .related-services__note { margin: .65rem 0 1rem; font-size: .9rem; color: var(--ui-ink); background-color: #fff9ee; }
+  #service .related-services__grid { gap: 1rem; border-top: 0; }
+  #service .related-services__grid a strong { color: var(--ui-ink); }
+  #service .related-services__grid a span { color: var(--ui-muted); }
+  #service .related-services__grid a small { color: var(--ui-green); }
+
+  #service .related-services__grid a {
+    padding: 1.125rem;
+    border-radius: 1rem;
+    border: 1px solid var(--ui-line);
+    background: white;
+    color: var(--ui-ink);
+    box-shadow: var(--ui-shadow);
+  }
+
+  #service .related-services__grid a:hover {
+    border-color: var(--ui-green);
+    background: #f9fffd;
+  }
+
+  /* Structured source snapshots have long field lists. Keep these in one
+     column, then pair up shorter provider citations on larger screens. */
+  #content:has(:where(#structured-sources)) .transparency-metrics {
+    padding: 0;
+    margin: 0;
+  }
+
+  #content:has(:where(#structured-sources)) .transparency-metrics strong {
+    color: var(--ui-green);
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #content:has(:where(#structured-sources)) .transparency-metrics span {
+    color: var(--ui-muted);
+    font-size: .875rem;
+  }
+
+  #content :is(#record-sources, #structured-sources) {
+    margin: 1.25rem 0;
+    font-size: clamp(1.4rem, 2.15vw, 1.85rem);
+  }
+
+  #content:has(:where(#structured-sources)) .directory-records {
+    display: grid;
+    gap: 1.25rem;
+    border: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #content .directory-records .source-ledger-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    margin: 0;
+    min-width: 0;
+  }
+
+  #content .source-ledger-card > :is(header, dl, p, .directory-links) { margin: 0; }
+  #content .source-ledger-card > .directory-links { margin-top: auto; }
+  #content .source-ledger-card > p,
+  #content:has(:where(#structured-sources)) .source-review-note {
+    font-size: .935rem;
+    line-height: 1.6;
+    color: var(--ui-muted);
+    overflow-wrap: anywhere;
+  }
+
+  #content .source-ledger-card > dl { display: block; }
+  #content .source-ledger-card header h2 { font-size: 1.3rem; }
+
+  @media (min-width: 58rem) {
+    #service .service-access-layout { grid-template-columns: minmax(17rem, .85fr) minmax(0, 1.65fr); }
+    @media (min-height: 48rem) {
+      #service .service-next-steps:not(:has(.service-contact-buttons > :nth-child(4))) {
+        position: sticky;
+        top: 6rem;
+      }
+    }
+    #content [aria-labelledby="record-sources"] .directory-records { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 57.99rem) {
+    #service .service-contact-buttons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+    #service .service-facts { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 38rem) {
+    :is(#service, #content:has(:where(#structured-sources))) .directory-shell dl > div { grid-template-columns: minmax(0, 1fr); }
+    :is(#service, #content:has(:where(#structured-sources))) .legal-meta { font-size: .785rem; }
+    :is(#service, #content:has(:where(#structured-sources))) .legal-hero::after { opacity: .4; }
+    #content:has(:where(#structured-sources)) .transparency-metrics article { padding: 1rem; display: grid; grid-template-columns: minmax(5.5rem, auto) 1fr; gap: .5rem; align-items: center; }
+    #content:has(:where(#structured-sources)) .transparency-metrics span { margin: 0; }
+    #service .service-utility-actions__buttons { grid-template-columns: minmax(0, 1fr); }
+    #service .service-save-actions > :is(button, a) { flex: 1 1 auto; justify-content: center; }
+    #service .directory-shell .directory-downloads[aria-label="Breadcrumb"] span { font-size: .79rem; }
+    #service .directory-shell dl > div { padding: .67rem 0; }
+    #service .service-next-steps { gap: .94rem; }
+    #service .service-contact-buttons > a { padding: .65rem .85rem; }
+    #service .service-location-actions a { padding: .65rem; }
+    #service .service-location-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(#service, #content:has(:where(#structured-sources))) .directory-shell :is(a, button) {
+      transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease;
+    }
+  }
+}

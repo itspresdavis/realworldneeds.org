@@ -184,7 +184,7 @@ function enhanceServicePage(html, resource, release) {
   }
   if (!html.includes("service-next-steps")) {
     const nextSteps = serviceContactMarkup(resource);
-    html = html.replace('<div class="policy-note">', `${nextSteps}\n${serviceBeforeYouGoMarkup(resource)}\n      <div class="policy-note">`);
+    html = html.replace('<div class="policy-note">', `<div class="service-access-layout">${nextSteps}\n${serviceBeforeYouGoMarkup(resource)}</div>\n      <div class="policy-note">`);
   }
   const accessibility = accessibilityMarkup(resource);
   if (accessibility && !html.includes("service-accessibility")) {

@@ -8,9 +8,9 @@ const text = (path) => readFile(path, "utf8");
 test("globe point layer uses one semantic RWN marker language without discarding catalog coordinates", async () => {
   const source = await text("src/globe-points.js");
   assert.match(source, /RWN_POINT_COLORS/);
-  assert.match(source, /direct:\s*"#45b64a"/);
-  assert.match(source, /locator:\s*"#0b5f9e"/);
-  assert.match(source, /network:\s*"#5b8094"/);
+  assert.match(source, /direct:\s*"#55fab3"/);
+  assert.match(source, /locator:\s*"#72dcff"/);
+  assert.match(source, /network:\s*"#a2d3ee"/);
   assert.match(source, /locationEntries/);
   assert.doesNotMatch(source, /consolidateResources|Math.round\(lat \/ grid\)/);
   assert.match(source, /pointDensity/);

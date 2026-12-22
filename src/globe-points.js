@@ -2,9 +2,9 @@ import { hasMapCoordinates } from "./utils/resource-location.js";
 import * as THREE from "/vendor/three.module.js";
 
 const RWN_POINT_COLORS = {
-  direct: "#45b64a",
-  locator: "#0b5f9e",
-  network: "#5b8094"
+  direct: "#55fab3",
+  locator: "#72dcff",
+  network: "#a2d3ee"
 };
 
 const POINT_OVERLAY_STYLE_ID = "rwn-globe-point-overlay";
@@ -71,7 +71,7 @@ const FRAGMENT_SHADER = `
     float aa = 1.0 - smoothstep(0.455, 0.50, radius);
     float outer = 1.0 - smoothstep(0.405, 0.48, radius);
     float keyline = smoothstep(0.30, 0.345, radius) * (1.0 - smoothstep(0.405, 0.455, radius));
-    float innerDisc = 1.0 - smoothstep(0.0, 0.285, radius);
+    float innerDisc = 1.0 - smoothstep(0.20, 0.34, radius);
     float innerRing = smoothstep(0.115, 0.185, radius) * (1.0 - smoothstep(0.285, 0.355, radius));
     float centerDot = 1.0 - smoothstep(0.0, 0.105, radius);
 
@@ -85,13 +85,13 @@ const FRAGMENT_SHADER = `
 
     float worldCalm = mix(0.82, 1.0, smoothstep(1.2, 4.4, uZoom));
     float densityConfidence = 0.90 + min(0.10, log2(max(1.0, vPointDensity)) * 0.028);
-    float alpha = max(semanticShape, keyline * 0.94) * aa * vPointOpacity * uOpacity * worldCalm * densityConfidence;
+    float alpha = max(semanticShape, keyline * 0.85) * aa * vPointOpacity * uOpacity * worldCalm * densityConfidence;
     if (alpha < 0.02) discard;
 
     vec3 darkEdge = vec3(0.006, 0.038, 0.055);
     vec3 lightKeyline = vec3(0.97, 0.99, 0.985);
     vec3 color = vPointColor;
-    color = mix(color, lightKeyline, keyline * 0.92);
+    color = mix(color, lightKeyline, keyline * 0.70);
     color = mix(color, darkEdge, (1.0 - outer) * 0.90);
 
     gl_FragColor = vec4(color, alpha);

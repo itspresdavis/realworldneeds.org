@@ -188,7 +188,7 @@ const state = {
   userCountry: null,
   locationRecovery: "",
   locationRetryAvailable: false,
-  rotationLon: -8,
+  rotationLon: -19,
   rotationLat: 12,
   targetLon: null,
   targetLat: null,
@@ -241,7 +241,6 @@ const globeLandMask = { value: null };
 let globeBorders = null;
 let globeCountryHighlight = null;
 let globeGraticule = null;
-let globeAtmosphere = null;
 let globeLight = null;
 let globeFocusLight = null;
 let globeBaseCameraDistance = 3.2;
@@ -309,7 +308,7 @@ const icon = {
 };
 
 const regionViews = {
-  world: { label: "World view", lon: -8, lat: 12, zoom: 1 },
+  world: { label: "World view", lon: -19, lat: 12, zoom: 1 },
   americas: { label: "Americas", lon: -88, lat: 16, zoom: 1.02 },
   europeAfrica: { label: "Europe & Africa", lon: 13, lat: 18, zoom: 1.02 },
   asia: { label: "Asia", lon: 92, lat: 24, zoom: 1.02 },
@@ -566,6 +565,8 @@ function shell() {
 
     <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
   `;
+  // Put the skip link before the server-rendered header in keyboard order.
+  document.body.prepend(root.querySelector(".skip-link"));
 }
 
 function notify(message) {
@@ -1674,7 +1675,14 @@ function initThreeGlobe() {
       #include <map_fragment>
       float land = texture2D(uLandMask, vMapUv).r;
       float ocean = 1.0 - smoothstep(0.1, 0.9, land);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.018, 0.105, 0.17), ocean * 0.9);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.005, 0.078, 0.176), ocean * 0.72);
+    `);
+    // Fade into a shallow scattering layer at the sunlit limb. Use view-space
+    // normals so the light stays aligned at every rotation and zoom level.
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      float grazing = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
+      totalEmissiveRadiance += vec3(0.05, 0.52, 0.81) * pow(grazing, 4.0);
     `);
   };
   updateGlobeLandMask();
@@ -1683,12 +1691,31 @@ function initThreeGlobe() {
   globeGraticule = createGraticule();
   globeWorld.add(globeGraticule);
 
-  globeAtmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(1.025, window.innerWidth <= 600 ? 48 : 64, window.innerWidth <= 600 ? 32 : 40),
+  const globeAtmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(1.1, 72, 48),
     new THREE.ShaderMaterial({
-      uniforms: { glowColor: { value: new THREE.Color(0x76b8cf) } },
-      vertexShader: `varying vec3 vNormal; varying vec3 vEye; void main(){vec4 viewPosition=modelViewMatrix*vec4(position,1.0);vNormal=normalize(normalMatrix*normal);vEye=normalize(-viewPosition.xyz);gl_Position=projectionMatrix*viewPosition;}`,
-      fragmentShader: `uniform vec3 glowColor; varying vec3 vNormal; varying vec3 vEye; void main(){float fresnel=pow(1.0-max(0.0,dot(normalize(vNormal),normalize(vEye))),4.0);gl_FragColor=vec4(glowColor,fresnel*0.16);}`,
+      // On this back-facing shell, the opaque earth masks the inner pixels.
+      // Distance from the camera ray to the globe center gives the height
+      // above the unit sphere, regardless of the camera's field of view.
+      vertexShader: `
+        varying vec3 eyePosition;
+        varying vec3 center;
+        void main() {
+          center = modelViewMatrix[3].xyz;
+          eyePosition = (modelViewMatrix * vec4(position, 1.0)).xyz;
+          gl_Position = projectionMatrix * vec4(eyePosition, 1.0);
+        }`,
+      fragmentShader: `
+        varying vec3 eyePosition;
+        varying vec3 center;
+        void main() {
+          float altitude = max(0.0, length(cross(normalize(eyePosition), center)) - 1.0);
+          float light = 0.78 + 0.22 * normalize(eyePosition - center).y;
+          float edge = exp(-altitude * 130.0);
+          float haze = exp(-altitude * 40.0);
+          vec3 radiance = vec3(0.07, 0.84, 1.0) + vec3(0.65, 0.78, 1.0) * edge;
+          gl_FragColor = vec4(radiance, light * haze * (1.0 - smoothstep(0.075, 0.1, altitude)));
+        }`,
       side: THREE.BackSide,
       blending: THREE.AdditiveBlending,
       transparent: true,
@@ -1815,7 +1842,6 @@ function resetGlobeContextResources() {
   globeBorders = null;
   globeCountryHighlight = null;
   globeGraticule = null;
-  globeAtmosphere = null;
   globeLight = null;
   globeFocusLight = null;
   connectionGroup = null;
@@ -1886,11 +1912,7 @@ function renderThreeGlobe(width, height, now) {
     globeBorders.material.opacity = Math.min(0.52, 0.18 + detailBoost + Math.max(0, state.zoom - 1) * 0.12);
   }
   if (globeGraticule) {
-    globeGraticule.material.opacity = Math.min(0.12, 0.035 + Math.max(0, state.zoom - 1) * 0.025);
-  }
-  if (globeAtmosphere) {
-    const atmosphereScale = 1 + Math.min(0.006, Math.max(0, state.zoom - 1) * 0.002);
-    globeAtmosphere.scale.setScalar(atmosphereScale);
+    globeGraticule.material.opacity = Math.min(0.12, 0.065 + Math.max(0, state.zoom - 1) * 0.025);
   }
 
   // An atlas must remain readable everywhere, independent of the time of day.

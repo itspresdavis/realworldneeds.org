@@ -96,6 +96,7 @@ test('directory search, geography, empty recovery, and history remain local', as
   await input.fill('Boston UK'); await expect(rows(page).first()).toContainText('Boston Foodbank');
   await expect(rows(page).first()).toContainText('United Kingdom');
   await input.fill('Boston MA'); await expect(rows(page).first()).toContainText('United States');
+  await page.locator('.directory-location-filter > summary').click();
   await page.locator('[data-directory-country]').selectOption({label:'United Kingdom'});
   await expect(rows(page)).toHaveCount(0);
   await page.locator('[data-directory-clear]').click();
@@ -190,7 +191,7 @@ test('all required widths, landscape and enlarged text reflow', async ({page},in
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(()=>document.documentElement.style.fontSize='200%');await noOverflow(page);
     if(path==='/') {
-      const boxes=await Promise.all(['.site-header .brand','.site-menu > summary','.header-action'].map(selector=>page.locator(selector).boundingBox()));
+      const boxes=await Promise.all(['.rwn-site-header .rwn-site-brand','.rwn-page-menu > summary','.rwn-site-header .rwn-language-bar'].map(selector=>page.locator(selector).boundingBox()));
       for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++) {
         const a=boxes[i],b=boxes[j];expect(a).not.toBeNull();expect(b).not.toBeNull();
         expect(a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||a.y+a.height<=b.y+1||b.y+b.height<=a.y+1,'brand and navigation must not overlap at 200% text').toBe(true);
@@ -210,10 +211,10 @@ test('keyboard can reach search and dismiss mobile navigation', async ({page}) =
   await page.keyboard.press('Alt+/');await expect(page.locator('#resourceSearch')).toBeFocused();
   await page.locator('#resourceSearch').fill('Boston');
   await page.keyboard.press('Escape');await expect(page.locator('#resourceSearch')).toHaveValue('');
-  await page.locator('.site-menu > summary').click();
+  await page.locator('.rwn-page-menu > summary').click();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.site-menu')).not.toHaveAttribute('open','');
-  await expect(page.locator('.site-menu > summary')).toBeFocused();
+  await expect(page.locator('.rwn-page-menu')).not.toHaveAttribute('open','');
+  await expect(page.locator('.rwn-page-menu > summary')).toBeFocused();
 });
 
 test('short viewport navigation keeps every keyboard link fully reachable', async ({page},info) => {
@@ -223,13 +224,13 @@ test('short viewport navigation keeps every keyboard link fully reachable', asyn
   for(const height of [250,189]) {
     await page.setViewportSize({width:320,height});
     await page.goto('/');await homeReady(page);await noOverflow(page);
-    const menu=page.locator('.site-menu');
+    const menu=page.locator('.rwn-page-menu');
     const summary=menu.locator(':scope > summary');
     const links=menu.locator('nav a');
     await summary.focus();
     await page.keyboard.press('Enter');
     await expect(menu).toHaveAttribute('open','');
-    await expect(links).toHaveText(["Find Help", "Why RWN?", "Get Involved", "Impact", "Donations", "Contact"]);
+    await expect(links).toHaveText(["Home", "Impact", "Why RWN?", "Get Involved", "Contact"], {useInnerText:true});
     await frame();
     const bounds=await menu.locator('nav').evaluate(nav=>{
       const box=nav.getBoundingClientRect();

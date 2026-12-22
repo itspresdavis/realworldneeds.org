@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { minify } from 'terser';
 import { translateInterfaceText } from '../src/utils/interface-copy.js';
 
@@ -27,6 +27,25 @@ function bilingualEditorial(html) {
 }
 await writeFile('dist/language.js', `${code}\n`);
 await writeFile('dist/task-controls.css', css);
+// Share the shell and font but send only the styles used on this route.
+// The offline pass also fingerprints the two styles needed for saved searches.
+const styles = new Map();
+for (const name of ['core', 'home', 'tools', 'editorial', 'details', 'directory']) {
+  const url = `/finish-${name}.css`;
+  const bytes = await readFile(`dist${url}`);
+  const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  styles.set(name, `<link rel="stylesheet" href="${url}?v=${version}" />`);
+}
+function presentation(file, html) {
+  const path = file.split(sep).join("/");
+  if (path === 'dist/index.html') return 'home';
+  if (path.startsWith('dist/directory/')) return 'directory';
+  if (path.startsWith('dist/sources/') || html.includes('id="service"')) return 'details';
+  if (/^dist\/(join|account|corrections)\.html$/.test(path)) return 'tools';
+  return 'editorial';
+}
+const preload = '<link rel="preload" as="font" href="/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin />';
+
 async function inject(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
@@ -41,6 +60,8 @@ async function inject(directory) {
       html = html.replace(/(<head[^>]*>)/i, `$1<script src="/language-preference.js?v=${release}"></script>`);
       if (html.includes('data-rwn-language')) html = html.replace(/\/task-controls(?:\.[a-f0-9]{12})?\.css\?v=[a-f0-9]{12}/g, `/task-controls.css?v=${release}`).replace(/\/language(?:\.[a-f0-9]{12})?\.js\?v=[a-f0-9]{12}/g, `/language.js?v=${release}`);
       else html = html.replace('</head>', `<link rel="stylesheet" href="/task-controls.css?v=${release}" data-rwn-language /><script type="module" src="/language.js?v=${release}"></script>\n</head>`);
+      const theme = styles.get(presentation(path, html));
+      html = html.replace('</head>', `${preload}\n${styles.get('core')}\n${theme}\n</head>`);
       await writeFile(path, html);
     }
   }

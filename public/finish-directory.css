@@ -1,0 +1,464 @@
+/* Directory pages share a reading width and control geometry across search,
+   pagination, local guides and device-local saved services. */
+@media screen {
+  #directory {
+    --dir-width: min(70rem, 100% - clamp(1.5rem, 6vw, 5rem));
+    --dir-panel: clamp(.875rem, 2.25vw, 1.75rem);
+    --dir-accent: #006347;
+    --dir-line: var(--ui-line);
+    --dir-ink: var(--ui-ink);
+    --dir-text: var(--ui-muted);
+    --dir-blue: var(--dir-accent);
+    --dir-edge: #b2c6d0;
+    --dir-ring: 0 0 0 4px #0074551a;
+    --dir-button: 12px;
+    font-family: var(--ui-font);
+    color: var(--ui-ink);
+    accent-color: var(--ui-green);
+    background: radial-gradient(ellipse 75% 27rem at 94% 0, #d6f5e9, transparent),
+      linear-gradient(#e8f2f7, var(--ui-mist) 32rem);
+  }
+
+  #directory :is(button, input, select, summary) { font-family: inherit; }
+  #directory :is(a, button, select, summary):focus-visible {
+    outline: 3px solid var(--ui-green);
+    outline-offset: 3px;
+  }
+
+  /* A quiet cartographic detail in the margin, outside the text column. */
+  main#directory > .legal-hero {
+    position: relative;
+    isolation: isolate;
+    border: 0;
+    padding: clamp(1.5rem, 3.3vw, 3.25rem) 0 0;
+    background: transparent;
+  }
+  #directory > .legal-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -5rem 53%;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 55% 40%, var(--ui-green) 0 4px, transparent 5px 10px, #0074554a 11px 12px, transparent 13px),
+      repeating-radial-gradient(circle at 55% 40%, transparent 0 48px, #00745530 49px, transparent 50px),
+      radial-gradient(#0864414d .9px, transparent 1px) 0 0 / 17px 17px;
+    mask-image: radial-gradient(ellipse, black 18%, transparent 71%);
+  }
+  #directory > .legal-hero .legal-hero__inner,
+  #directory > .directory-shell {
+    width: var(--dir-width);
+    max-width: none;
+    margin-inline: auto;
+    padding: 0;
+  }
+  #directory > .legal-hero h1,
+  #directory .saved-services h2 {
+    max-width: 28ch;
+    color: var(--ui-ink);
+    font: 730 clamp(2.1rem, 4vw, 3.65rem)/1.08 var(--ui-font);
+    letter-spacing: -.048em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  #directory > .legal-hero .legal-hero__lede {
+    margin: .7rem 0 0;
+    max-width: 46rem;
+    font-size: clamp(.93rem, 1.25vw, 1.05rem);
+    line-height: 1.55;
+    color: var(--ui-muted);
+    text-wrap: pretty;
+  }
+  #directory > .directory-shell { padding-block: .45rem 3.5rem; }
+  #directory .directory-downloads[aria-label="Breadcrumb"] :is(a,span) {
+    color: var(--ui-muted);
+    font-size: .82rem;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  #directory .directory-downloads[aria-label="Breadcrumb"] a { color: var(--dir-accent); }
+
+  /* The two search fields and their submit button sit on one baseline. */
+  #directory .directory-shell .directory-search-tools[data-total] {
+    padding: var(--dir-panel);
+    margin: .6rem 0 .8rem;
+    gap: .95rem 1rem;
+    border-radius: 22px;
+    border: 1px solid var(--ui-line);
+    background: #fff;
+    box-shadow: 0 14px 36px -18px #0a354827, 0 2px 5px #0a354805;
+  }
+  #directory .directory-search-tools[data-total] label > span:first-child {
+    color: var(--ui-ink);
+    font-weight: 660;
+  }
+  #directory .directory-search-tools[data-total] :is(.directory-search-field, .directory-place-box),
+  #directory .directory-search-tools[data-total] .directory-search-tools__meta select,
+  #directory .directory-country-field select {
+    border: 1px solid var(--dir-edge);
+    border-radius: var(--dir-button);
+    background-color: #fbfdfe;
+    color: var(--ui-ink);
+    font-family: inherit;
+  }
+  #directory .directory-search-tools[data-total] .directory-search-tools__top input {
+    background: transparent;
+    font-family: inherit;
+    color: var(--ui-ink);
+    caret-color: var(--ui-green);
+    text-overflow: ellipsis;
+  }
+  #directory .directory-search-tools[data-total] input::placeholder { color: #526b7b; }
+  #directory .directory-search-tools[data-total] label svg { color: var(--ui-green); }
+  #directory .directory-search-tools[data-total] :is(.directory-search-field, .directory-place-box):focus-within {
+    border-color: var(--ui-green);
+    box-shadow: var(--dir-ring);
+    background: #fff;
+  }
+  #directory [data-directory-show]:not([hidden]),
+  #directory .directory-global-results > [data-directory-more] {
+    font-family: inherit;
+    font-weight: 680;
+    background: var(--ui-green);
+    color: #fff;
+    border-radius: var(--dir-button);
+    box-shadow: 0 4px 10px -4px #0049344d;
+  }
+  #directory [data-directory-show]:not([hidden]):hover,
+  #directory .directory-global-results > [data-directory-more]:hover { background: #005b43; }
+
+  #directory .directory-search-tools[data-total] .directory-category-chips button {
+    border-radius: var(--dir-button);
+    border-color: var(--ui-line);
+    color: #345367;
+    background: var(--ui-mist);
+    font-weight: 620;
+  }
+  #directory .directory-search-tools[data-total] .directory-category-chips button::before {
+    color: var(--dir-accent);
+    flex-shrink: 0;
+  }
+  #directory .directory-search-tools[data-total] .directory-category-chips button:hover {
+    color: var(--dir-accent);
+    background: #e6f7f0;
+    border-color: #82bbac;
+  }
+  #directory .directory-search-tools[data-total] .directory-category-chips button[aria-pressed=true] {
+    background: var(--ui-ink);
+    color: #fff;
+    border-color: var(--ui-ink);
+  }
+  #directory .directory-search-tools[data-total] .directory-category-chips button[aria-pressed=true]::before {
+    color: #8ee8c8;
+  }
+  #directory .directory-search-tools[data-total]:not(:has(.directory-location-filter)) > .directory-search-tools__meta {
+    grid-column: 1 / -1;
+  }
+  #directory .directory-search-tools[data-total] .directory-location-filter summary {
+    color: var(--ui-ink);
+    font-size: .88rem;
+  }
+  #directory .directory-search-tools[data-total] [data-directory-count] {
+    color: var(--dir-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  #directory .directory-search-tools[data-total] > .directory-coverage-note {
+    color: var(--ui-muted);
+    border-color: var(--ui-line);
+  }
+  #directory .directory-coverage-note a,
+  #directory .directory-results-jump,
+  #directory .directory-global-empty a {
+    color: var(--dir-accent);
+    text-underline-offset: .2em;
+    font-weight: 610;
+  }
+
+  /* Keep the current static page visible even when the page picker opens. */
+  #directory .directory-pagination {
+    gap: .5rem .75rem;
+    margin-block: .25rem 1rem;
+    color: var(--ui-muted);
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #directory .directory-pagination > strong { color: var(--ui-ink); font-size: .88rem; }
+  #directory .directory-downloads:not([aria-label="Breadcrumb"]) a,
+  #directory .directory-page-picker > summary,
+  #directory .directory-page-list [aria-current="page"] {
+    min-height: 44px;
+    padding: .5rem .9rem;
+    background: #fff;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--dir-button);
+    font-size: .86rem;
+    color: var(--ui-ink);
+  }
+  #directory .directory-pagination > a[rel="next"],
+  #directory .directory-page-list [aria-current="page"] {
+    background: var(--ui-ink);
+    color: #fff;
+    border-color: var(--ui-ink);
+  }
+  #directory .directory-downloads:not([aria-label="Breadcrumb"]) a:hover,
+  #directory .directory-page-picker > summary:hover {
+    color: var(--dir-accent);
+    border-color: #88bcae;
+    background: #e4f7f0;
+  }
+
+  /* The same hierarchy for static, live and saved listings. A few declarations
+     must outrank the original inline-critical styles on generated cards. */
+  #directory .directory-records,
+  #directory .directory-global-results__list,
+  #directory [data-saved-list] {
+    border: 0;
+    gap: .85rem;
+  }
+  #directory [data-saved-list]:not([hidden]) { display: grid; }
+  #directory .directory-record,
+  #directory .directory-shell .directory-global-result-wrap {
+    min-width: 0;
+    margin: 0;
+    padding: 1.2rem var(--dir-panel) .5rem !important;
+    border: 1px solid var(--ui-line) !important;
+    border-radius: 18px !important;
+    background: #fff !important;
+    overflow-wrap: anywhere;
+  }
+  #directory .directory-records .directory-record:focus-within,
+  #directory .directory-shell .directory-global-result-wrap:focus-within {
+    border-color: #79afa3 !important;
+  }
+  #directory .directory-record > header p {
+    color: var(--dir-accent);
+    font-size: .8rem;
+    font-weight: 650;
+  }
+  #directory .directory-record h2 a,
+  #directory .directory-global-result > span strong {
+    color: var(--ui-ink);
+    font-size: clamp(1.1rem, 1.65vw, 1.32rem);
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -.028em;
+  }
+  #directory .directory-record h2 a:hover,
+  #directory .directory-global-result:is(:focus-visible,:hover) strong {
+    color: var(--dir-accent);
+    text-decoration: underline;
+    text-underline-offset: .17em;
+  }
+  #directory .directory-record header span,
+  #directory .directory-global-result > span > span {
+    color: var(--ui-muted);
+    display: block;
+    font-size: .91rem;
+    margin-top: .16rem;
+  }
+  #directory .directory-record > p:where(:not(.directory-caution)) { font-size: .9375rem; line-height: 1.6; }
+  #directory .directory-record__summary { color: #324d5e; margin-top: .6rem; }
+  #directory .directory-record .directory-aid { margin-top: .55rem; }
+  #directory .directory-record .directory-aid li {
+    font-weight: 610;
+    color: var(--dir-accent) !important;
+    font-size: .85rem !important;
+  }
+  #directory .directory-record__facts strong,
+  #directory .directory-global-result > small.listing-cost { color: var(--dir-accent); font-weight: 630; }
+  #directory .directory-record__facts span { color: var(--ui-muted); }
+  #directory .directory-global-result-wrap .directory-global-result-actions,
+  #directory :is(.directory-record__actions, .directory-quick-actions) { gap: .5rem; }
+  #directory .directory-global-result-wrap .directory-global-result-actions a,
+  #directory .directory-record :is(.directory-record__actions, .directory-quick-actions) a {
+    color: var(--ui-ink);
+    background: #fff;
+    border: 1px solid var(--dir-edge);
+    border-radius: var(--dir-button);
+    font-size: .86rem;
+    font-weight: 640;
+    padding: .6rem .9rem;
+    min-width: 0;
+  }
+  #directory .directory-global-result-wrap .directory-global-result-actions a.is-details,
+  #directory .directory-record :is(.directory-record__actions, .directory-quick-actions) a.is-details {
+    background: var(--ui-ink);
+    border-color: var(--ui-ink);
+    color: #fff;
+  }
+  #directory .directory-global-result-wrap .directory-global-result-actions a:hover,
+  #directory .directory-record :is(.directory-record__actions, .directory-quick-actions) a:hover {
+    background: var(--dir-accent);
+    color: #fff;
+    border-color: var(--dir-accent);
+  }
+  #directory .directory-record__more > summary,
+  #directory .directory-record > .result-more > summary,
+  #directory .directory-global-result-wrap > details > summary {
+    min-height: 44px;
+    color: var(--dir-accent);
+    font-weight: 620;
+    font-size: .88rem;
+  }
+  #directory .directory-record:has(> .directory-quick-actions) { padding-bottom: 1.2rem !important; }
+  #directory .directory-record dl div { grid-template-columns: minmax(0,1fr); gap: .15rem; }
+  #directory .directory-record dd { font-size: .92rem; }
+  #directory .directory-record dt { color: var(--ui-muted); font-size: .85rem; }
+
+  #directory .directory-global-results { background: transparent; border: 0; }
+  #directory .directory-global-results .directory-global-results__heading {
+    color: var(--ui-ink);
+    background: var(--ui-mist);
+    border: 0;
+    margin-bottom: .45rem;
+    gap: .25rem 1rem;
+  }
+  #directory .directory-global-results .directory-global-results__heading strong {
+    color: var(--ui-ink);
+    letter-spacing: -.025em;
+    font-size: 1.23rem;
+  }
+  #directory .directory-global-results .directory-global-results__heading:focus {
+    box-shadow: inset 0 -2px var(--ui-green);
+  }
+  #directory .directory-global-results .directory-global-results__heading button span {
+    color: inherit;
+    font-size: inherit;
+  }
+  #directory .directory-global-results [data-directory-edit],
+  #directory .directory-empty-actions button {
+    color: var(--dir-accent);
+    border: 1px solid #acd5c9;
+    border-radius: var(--dir-button);
+    background: #e0f4ed;
+    font-family: inherit;
+  }
+  #directory .directory-global-results > [data-directory-return],
+  #directory .directory-suggestions .suggestion-actions button {
+    min-height: 46px;
+    color: var(--ui-ink);
+    border: 1px solid var(--dir-edge);
+    border-radius: var(--dir-button);
+    padding: .6rem 1rem;
+    background: #fff;
+    font-size: .9rem;
+  }
+  #directory .directory-suggestions[open],
+  #directory .directory-local-browse > details[open] {
+    border: 1px solid var(--ui-line);
+    border-radius: 18px;
+    background: #fff;
+    padding: .35rem var(--dir-panel) var(--dir-panel);
+  }
+  #directory .directory-suggestions form { gap: 1rem; margin-block: 1.25rem; }
+  #directory .directory-suggestions :is(fieldset, input[type=text]) { border-radius: var(--dir-button); }
+  #directory .directory-suggestions :is(legend, .suggestion-area-label) { font-weight: 680; }
+  #directory .directory-suggestions .suggestion-actions button[type=submit] {
+    color: #fff;
+    background: var(--ui-green);
+    border-color: var(--ui-green);
+  }
+  #directory .directory-global-results > [data-directory-return]:hover,
+  #directory .directory-suggestions .suggestion-actions button:hover { background: var(--dir-accent); color: #fff; }
+  #directory .directory-global-empty,
+  #directory .saved-services__empty {
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--ui-line);
+    padding: var(--dir-panel);
+  }
+  #directory .saved-services h3,
+  #directory .directory-global-empty h2 {
+    color: var(--ui-ink);
+    font: 690 clamp(1.35rem, 2vw, 1.75rem)/1.25 var(--ui-font);
+    letter-spacing: -.025em;
+  }
+  #directory .saved-services__heading { border-color: var(--ui-line); }
+  #directory .saved-services p { color: var(--ui-muted); }
+  #directory .saved-services :is(a,button) { color: var(--dir-accent); }
+  #directory .saved-services button { border-color: var(--dir-edge); border-radius: var(--dir-button); }
+
+  @media (min-width: 960px) {
+    /* Some local templates place a quick-actions group before the summary,
+       while standard listings include cost and access above the actions. */
+    #directory .directory-record > .directory-quick-actions {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+      margin: 0;
+    }
+    #directory .directory-record > .result-more { grid-column: 2; grid-row: 2 / span 2; }
+    #directory .directory-record {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(17rem, 34%);
+      column-gap: clamp(1.5rem, 4vw, 3.5rem);
+      align-items: start;
+    }
+    #directory .directory-record > * { grid-column: 1; min-width: 0; }
+    #directory .directory-record > header { display: block; }
+    #directory .directory-record > header time { display: block; margin-top: .2rem; }
+    #directory .directory-record > .directory-record__facts {
+      grid-column: 2;
+      grid-row: 1;
+      margin: 0;
+      align-self: center;
+    }
+    #directory .directory-record > .directory-record__actions { grid-column: 2; grid-row: 2 / span 2; }
+    #directory .directory-record > .directory-record__more { grid-column: 1 / -1; }
+  }
+  @media (max-width: 1023px) {
+    #directory .directory-search-tools[data-total] > .directory-category-chips:not(:empty) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    #directory > .legal-hero::before { inset-inline-start: 67%; }
+  }
+  @media (max-width: 359px) {
+    #directory .directory-search-tools[data-total] > .directory-category-chips:not(:empty) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 740px) {
+    #directory > .legal-hero::before { display: none; }
+    #directory .directory-shell .directory-search-tools[data-total] { border-radius: 18px; gap: .55rem; }
+    /* The page template also inlines a compact mobile shell. Keep its
+       headline and search panel on the same left edge. */
+    main#directory > .legal-hero { padding: 1.4rem 0 0 !important; }
+    main#directory > .legal-hero .legal-hero__lede { font-size: .91rem !important; }
+    #directory > .directory-shell { padding-block-start: .25rem !important; }
+    #directory .directory-record > :is(.directory-record__actions, .directory-quick-actions) {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    #directory .directory-record > :is(.directory-record__actions, .directory-quick-actions) a,
+    #directory .directory-global-result-wrap > .directory-global-result-actions a {
+      flex: 1 1 auto;
+      padding-inline: .65rem;
+    }
+    #directory .directory-record .directory-aid { gap: .3rem .6rem !important; }
+    #directory .directory-record .directory-aid li + li::before { display: none; }
+    #directory .directory-pagination { gap: .4rem; }
+    #directory .directory-pagination > strong,
+    #directory .directory-pagination > span { font-size: .8rem; }
+    #directory .directory-record > header { gap: .25rem; }
+    #directory .directory-record > header time { margin: 0; }
+    #directory .directory-global-results .directory-global-results__heading { gap: .2rem .5rem; }
+    #directory .directory-global-results .directory-global-results__heading strong { font-size: 1.06rem; }
+    #directory .directory-global-results .directory-global-results__heading [data-global-summary] { text-align: left; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #directory :is(button, summary, select),
+    #directory :is(.directory-record__actions, .directory-quick-actions) a,
+    #directory .directory-global-result-actions a {
+      transition: color .14s ease-out, background-color .14s ease-out, border-color .14s ease-out;
+    }
+    #directory :is(.directory-search-field, .directory-place-box) {
+      transition: border-color .14s ease-out, box-shadow .14s ease-out;
+    }
+  }
+  @media (forced-colors: active) {
+    #directory .directory-record,
+    #directory .directory-shell .directory-global-result-wrap { border-color: CanvasText !important; }
+  }
+}
