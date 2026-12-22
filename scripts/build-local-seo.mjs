@@ -212,6 +212,7 @@ function cityPage(info, items, canonicalPath, localCategories) {
       <nav class="directory-downloads" aria-label="Breadcrumb"><a href="/">Home</a><a href="/directory">Directory</a><a href="/directory/${countrySlug}">${escapeHtml(info.country)}</a><span aria-current="page">${escapeHtml(display)}</span></nav>
       <div class="policy-note"><p><strong>Services can change.</strong> Check the original source or contact the organization before you travel. RWN shows where information came from and when it was last reviewed.</p></div>
       ${localBrowseMarkup(info, canonicalPath, localCategories, typesPresent)}
+      <span class="directory-results-anchor" id="directory-results" tabindex="-1"></span>
       <div class="directory-records">${items.map(resourceCard).join("\n")}</div>
     </div>
   </main>
@@ -275,6 +276,7 @@ function cityCategoryPage(info, items, type, canonicalPath, parentPath, siblingC
       <nav class="directory-downloads" aria-label="Breadcrumb"><a href="/">Home</a><a href="/directory">Directory</a><a href="/directory/${countrySlug}">${escapeHtml(info.country)}</a><a href="${escapeHtml(parentPath)}">${escapeHtml(display)}</a><span aria-current="page">${escapeHtml(category.label)}</span></nav>
       <div class="policy-note"><p><strong>Services can change.</strong> Check the original source or contact the organization before you travel. RWN shows where information came from and when it was last reviewed.</p></div>
       <div class="directory-downloads"><strong>Browse nearby needs</strong><a href="${escapeHtml(parentPath)}">All help in ${escapeHtml(display)}</a>${siblingLinks}<a href="/directory/help/${slugify(type)}">Global ${escapeHtml(labelLower)} directory</a></div>
+      <span class="directory-results-anchor" id="directory-results" tabindex="-1"></span>
       <div class="directory-records">${items.map(resourceCard).join("\n")}</div>
     </div>
   </main>

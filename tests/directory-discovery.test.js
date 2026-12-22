@@ -307,3 +307,13 @@ test("Saved navigation snapshots current scroll before creating its fragment his
   handler({ target: { closest: () => null } });
   assert.equal(snapshots, 1);
 });
+
+test("local lists and category pages supply a keyboard destination for View results", async () => {
+  for (const page of ["", "help/health/"]) {
+    const html = await readFile("dist/directory/local/mexico/nacajuca/" + page + "index.html", "utf8");
+    const anchor = 'id="directory-results" tabindex="-1"';
+    assert.ok(html.includes('href="#directory-results"'));
+    assert.equal(html.split(anchor).length, 2);
+    assert.ok(html.indexOf(anchor) < html.indexOf('class="directory-records"'));
+  }
+});
