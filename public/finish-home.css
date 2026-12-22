@@ -305,6 +305,7 @@
     height: calc(100% - var(--map-y) - var(--map-foot));
     width: 100%;
   }
+  .rwn-professional .globe-stage .globe-canvas { border-radius: 1.1rem; }
   .rwn-professional .globe-stage .globe-pin {
     width: 1.75rem;
     height: 1.75rem;
@@ -378,6 +379,13 @@
     box-shadow: 0 10px 36px #001b333d;
     color: var(--ui-ink);
   }
+  .rwn-professional .globe-stage .globe-cluster-tray {
+    /* Keep the map composited under the scroll layer. An opaque layer can
+       leave a mirrored cutout in the WebGL surface on Chromium. */
+    background-color: rgb(255 254 251 / 98%);
+    scroll-padding-top: 5.5rem;
+    overscroll-behavior: contain;
+  }
   .rwn-professional .globe-cluster-tray [data-more-in-group] {
     width: 100%;
     min-height: 44px;
@@ -449,6 +457,11 @@
   }
   .rwn-professional .globe-controls button { width: 100%; border: 0; }
   .rwn-professional .globe-controls button + button { border-left: 1px solid #b9e5fb40; }
+  .rwn-professional .globe-stage .globe-cluster-tray {
+    inset: auto .6rem var(--map-foot);
+    width: auto;
+    max-height: min(52%, calc(100% - var(--map-foot) - var(--map-y)));
+  }
 }
 @media screen and (max-width: 22rem) {
   .rwn-professional #finder .finder__grid { width: calc(100% - 1.3rem); }

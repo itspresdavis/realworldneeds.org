@@ -391,6 +391,11 @@ test('globe groups stay compact and let people reach additional services and ret
   await group.click();
   await expect(tray.locator('[data-close-cluster]')).toBeFocused();
   await expect(tray.locator('[data-cluster-resource]')).toHaveCount(12);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(tray).toBeVisible();
+  const panel = await tray.boundingBox();
+  const controls = await page.locator('.globe-controls').boundingBox();
+  expect(panel.y + panel.height).toBeLessThanOrEqual(controls.y);
   await tray.locator('[data-more-in-group]').click();
   await expect(tray.locator('[data-cluster-resource]')).toHaveCount(36);
   await expect(tray.locator('[data-cluster-resource]').nth(12)).toBeFocused();
