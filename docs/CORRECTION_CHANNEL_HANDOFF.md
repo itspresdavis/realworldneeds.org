@@ -33,7 +33,7 @@ The public page and endpoints are no-store/noindex. The service worker bypasses 
 
 ## Prepared configuration, never committed secrets
 
-Migrations: `supabase/migrations/20261106203221_private_correction_queue.sql`, then `20261107053912_correction_workflow_details.sql`, generated with pinned Supabase CLI 3.0.0. It adds private tables and narrowly scoped functions, starts disabled, and does not rewrite migration history or publish catalog facts.
+Migrations: `supabase/migrations/20261107061919_private_correction_queue.sql`, then `20261107061926_correction_workflow_details.sql`, generated with pinned Supabase CLI 3.0.0. It adds private tables and narrowly scoped functions, starts disabled, and does not rewrite migration history or publish catalog facts.
 
 Server variables (see `.env.example`):
 

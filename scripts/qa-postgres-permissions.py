@@ -50,6 +50,8 @@ try:
         raise RuntimeError("Isolated PostgreSQL did not become ready")
     sql((ROOT / "supabase/tests/local-auth-fixture.sql").read_text())
     migrations = sorted((ROOT / "supabase/migrations").glob("*.sql"))
+    # Exercise the staged account feature only in the disposable database.
+    optional = ROOT / "supabase/optional/20261125222003_resource_preferences.sql"
     baseline = [path for path in migrations if path.name.startswith("202609")]
     candidates = [path for path in migrations if path not in baseline]
     for path in baseline:
@@ -84,6 +86,8 @@ try:
     sql((ROOT / "supabase/tests/corrections.sql").read_text())
     sql((ROOT / "supabase/tests/correction-workflow.sql").read_text())
     sql((ROOT / "supabase/tests/address-only.sql").read_text())
+    sql("do $$ begin if to_regclass('public.rwn_resource_preferences') is not null then raise exception 'Optional preferences installed by production migrations'; end if; end $$;")
+    sql(optional.read_text())
     sql((ROOT / "supabase/tests/resource-preferences.sql").read_text())
     sql((ROOT / "supabase/tests/source-identity.sql").read_text())
     # Exercise the actual prepared-import SQL, not a second handwritten importer.

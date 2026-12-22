@@ -21,6 +21,12 @@ Unprefixed Supabase variables are only for paired local overrides. The deployed 
 
 ## Database maintenance
 
-Use the existing row policies and the publishable client. Static builds require no database connection. Retain withheld listings and immutable history. Apply only reviewed RWN changes to the active project. Its database also contains unrelated objects and earlier migration timestamps differ from the local files. Compare names, SQL and deployed definitions before applying changes. Never replay the entire migration directory against this hosted instance. The preferences migration belongs to the optional accounts rollout.
+The active Supabase project has a shared migration history. The repository preserves the 15 applied RWN scripts with their hosted versions. The 13 `external_history` files are comment-only reservations for existing versions owned by a different application. They contain no SQL from that application. The optional account-preferences change is kept under `supabase/optional` until a separate rollout.
 
-Run the [isolated PostgreSQL tests](AUTH_AND_CATALOG.md#reproducible-database-operations) for policy and schema changes. The [editor guide](EDITOR_GUIDE.md) covers publishing catalog edits.
+GitHub currently sends web commits to multiple Supabase projects. `supabase/config.toml` turns off automatic migration and seed execution for these pushes. Database changes are explicit, independent releases. GitHub still runs the isolated PostgreSQL upgrade, clean-install and authorization checks. A green Supabase integration check alone does not verify schema parity.
+
+1. Run `node scripts/migration-audit.mjs` and run the emitted read-only query in the RWN SQL editor. The reconciled baseline returns 15 matching RWN scripts and 13 external versions. Check unexpected results against the deployed definitions. The audit compares saved history, so also check the actual schema and policies when preparing changes.
+2. Test new SQL against the [isolated PostgreSQL fixture](AUTH_AND_CATALOG.md#reproducible-database-operations). Preserve row policies, withheld listings and audit history. Keep external objects out of website migrations.
+3. After review, apply only new website changes to the verified RWN project and record their actual versions. Do not replay the migration directory on the shared database. Check the resulting definitions, test access and re-run the catalog check.
+
+See the [editor guide](EDITOR_GUIDE.md) for publishing catalog edits.

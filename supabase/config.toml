@@ -1,0 +1,10 @@
+project_id = "realworldneeds"
+
+# More than one Supabase project watches this public repository. A website
+# push must not send DDL or seed data to all of them. Test the SQL on the
+# isolated PostgreSQL runner and release schema changes to RWN explicitly.
+[db.migrations]
+enabled = false
+
+[db.seed]
+enabled = false
