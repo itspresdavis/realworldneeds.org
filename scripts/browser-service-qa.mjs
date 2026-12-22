@@ -153,22 +153,28 @@ async function run() {
     // Check the actual static routes before the more expensive atlas fixtures.
     for (const width of [1440, 390, 320]) {
       await client.call("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
-      for (const [route, heading] of [["our-story", "Why RWN?"], ["donate", "Online giving is coming soon."], ["impact", "What we’ve distributed."]]) {
+      for (const [route, heading] of [["our-story", "Why RWN?"], ["donate", "Donations"], ["impact", "RWN IMPACT"]]) {
         await navigate(client, `${HOST}/${route}`);
         const actual = await evaluate(client, `(() => {
           const doc = document.documentElement;
-          const nav = document.querySelector("header nav.editorial-primary [aria-current='page']");
-          const mobile = document.querySelector(".editorial-mobile-menu");
+          const nav = document.querySelector(".rwn-site-nav");
+          const current = location.pathname === "/donate"
+            ? document.querySelector("footer a[href='/donate']")
+            : nav.querySelector("[aria-current='page']");
+          const mobile = document.querySelector(".rwn-page-menu");
           const impact = document.querySelector("[data-impact]");
           const probe = {
-            heading: document.querySelector("h1")?.textContent,
-            current: nav?.getAttribute("href"),
+            heading: document.querySelector("h1")?.innerText,
+            current: current?.getAttribute("href"),
             overflow: doc.scrollWidth - doc.clientWidth,
             logo: document.querySelector("header img")?.naturalWidth > 0,
             mobile: Boolean(mobile?.getClientRects().length && !mobile.open && !nav?.getClientRects().length),
             desktop: Boolean(nav?.getClientRects().length && !mobile?.getClientRects().length),
             disabledDonation: document.querySelector("main button:disabled")?.textContent.includes("Coming soon"),
-            impactReady: Boolean(impact && !impact.querySelector("[data-impact-refresh]").hidden && impact.querySelector("[data-impact-value]").textContent === "Not yet published" && impact.querySelector("details[open]") && impact.querySelectorAll("[data-count]").length === 7),
+            impactReady: Boolean(impact && !impact.querySelector("[data-impact-refresh]").hidden &&
+              impact.querySelector("#impact-heading").innerText === "ITEMS DISTRIBUTED BY RWN" &&
+              impact.querySelector("[data-impact-total]").innerText === "Not yet published" &&
+              impact.querySelector("details[open]") && impact.querySelectorAll("[data-count]").length === 7),
           };
           return probe;
         })()`);

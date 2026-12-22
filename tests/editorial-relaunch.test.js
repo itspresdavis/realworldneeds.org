@@ -55,11 +55,18 @@ test("donations page announces coming soon without receiving payments", async ()
 
 test("impact page has explicit units and a truthful no-script empty state", async () => {
   const html = await read("dist/impact.html");
+  const english = html.replace(/<span data-rwn-label><span lang="en">([^<]+)<\/span><span lang="es">[^<]+<\/span><\/span>/g, "$1");
+  assert.match(english, /<h1>RWN IMPACT<\/h1>/);
+  assert.match(english, /<h2 id="impact-heading">ITEMS DISTRIBUTED BY RWN<\/h2>/);
+  assert.match(html, /<span lang="es">IMPACTO DE RWN<\/span>/);
+  assert.match(html, /<span lang="es">ARTÍCULOS DISTRIBUIDOS POR RWN<\/span>/);
+  assert.doesNotMatch(html, /handed (out|to)|directly to (a person|recipients)|confirmar que se entregaron/i);
   assert.match(html, /type="module" src="\/impact\.js"/);
-  assert.match(html, /data-impact-value>Not yet published/);
+  assert.match(english, /data-impact-total>Not yet published/);
   assert.match(html, /<details class="editorial-impact-details" open>/);
-  assert.match(html, /Shoes<small>Pairs<\/small><\/dt><dd data-count="shoes">Not yet published<\/dd>/);
-  assert.match(html, /Clean socks<small>Pairs<\/small><\/dt><dd data-count="socks">Not yet published<\/dd>/);
+  assert.match(english, /Shoes<small>Pairs<\/small><\/dt><dd data-count="shoes">Not yet published<\/dd>/);
+  assert.match(english, /Clean socks<small>Pairs<\/small><\/dt><dd data-count="socks">Not yet published<\/dd>/);
+  assert.match(english, /Hygiene<small>Individual items or sealed packs<\/small>/);
   assert.match(html, /Individual bottles/);
   assert.match(html, /Individual food units, not meals/);
   assert.doesNotMatch(html, /\$0\b/);
