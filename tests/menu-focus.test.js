@@ -11,7 +11,7 @@ function fixture() {
   const document = { body, activeElement: body, hasFocus: () => true,
     querySelector: () => menu, addEventListener: (type, handler) => { events[type] = handler; } };
   function control(kind, inMenu = true) {
-    const node = { inMenu,
+    const node = { inMenu, matches: () => false,
       closest: selector => selector === "summary, a[href]" ? node
         : selector === "a[href]" && kind === "link" ? node : null,
       focus: () => { document.activeElement = node; },
@@ -23,8 +23,7 @@ function fixture() {
   const menu = {
     open: true, contains: node => node === menu || Boolean(node?.inMenu),
     querySelector: () => summary,
-    closest: () => ({ querySelectorAll: () => [brand, link] }),
-    addEventListener: (type, handler) => { menuEvents[type] = handler; },
+    closest: () => ({ querySelectorAll: () => [brand, link], addEventListener: (type, fn) => { menuEvents[type] = fn; } }),
     removeAttribute: () => { menu.open = false; },
   };
   document.activeElement = summary;
@@ -104,6 +103,26 @@ test("native focus loss during desktop reflow is repaired without stealing delib
   f.menuEvents.focusout({ target: f.link, relatedTarget: null });
   f.windowEvents.resize();
   assert.equal(f.document.activeElement, f.input);
+});
+
+test("a desktop link that disappears on reflow moves keyboard focus to the visible menu", () => {
+  const f = fixture();
+  const desktop = f.control("link", false);
+  desktop.matches = selector => selector === ".rwn-site-nav a";
+  f.document.activeElement = f.document.body;
+  for (const width of [74, 0]) {
+    desktop.offsetWidth = width;
+    f.menuEvents.focusout({ target: desktop, relatedTarget: null });
+    assert.equal(f.document.activeElement, width ? f.document.body : f.summary);
+  }
+});
+
+test("activating a menu link leaves a visible focus target for Back and new-tab navigation", () => {
+  const f = fixture();
+  f.document.activeElement = f.link;
+  f.events.click({ target: f.link });
+  assert.equal(f.menu.open, false);
+  assert.equal(f.document.activeElement, f.summary);
 });
 
 test("links replaced by the presentation layer still close mobile navigation", () => {

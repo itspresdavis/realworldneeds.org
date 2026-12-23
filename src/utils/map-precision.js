@@ -1,0 +1,250 @@
+import { hasMapCoordinates } from "./resource-location.js";
+
+// A coverage point or a geocoded mailing address must never become a site pin.
+// Only physical feeds with reviewed publisher coordinates are eligible. Bounds
+// reject wrong hemispheres, swapped axes and placeholder points before projection.
+const reviewedFeeds = new Map([
+  ["hhs-title-x-clinics", ["https://reproductivehealthservices.gov/", 17, 72, -180, -64]],
+  ["massachusetts-wic-locations", ["https://www.mass.gov/", 41, 43, -73.6, -69.8]],
+  ["new-york-wic-sites", ["https://health.data.ny.gov/", 40.4, 45.1, -79.8, -71.7]],
+  ["philadelphia-free-food", ["https://www.phila.gov/", 39.85, 40.15, -75.3, -74.9]],
+  ["imss-bienestar-reviewed-clinics", ["https://www.imssbienestar.gob.mx/", 32, 33, -118, -116]],
+  ["mx-imss-clinics", ["https://www.imssbienestar.gob.mx/", 14, 33, -118, -86]],
+  ["trussell-food-bank-centres", ["https://www.trussell.org.uk/", 49.8, 61, -8.7, 2]],
+  ["melbourne-drinking-fountains", ["https://data.melbourne.vic.gov.au/", -37.9, -37.7, 144.8, 145.1]],
+  ["paris-drinking-water", ["https://opendata.paris.fr/", 48.77, 48.93, 2.21, 2.48]],
+  ["paris-sanisettes", ["https://opendata.paris.fr/", 48.77, 48.93, 2.21, 2.48]]
+]);
+
+const collectionRoutes = new Set([
+  "Collection only",
+  "Collection and delivery",
+  "Collection and delivery in exceptional circumstances"
+]);
+
+export function isMappableSite(resource) {
+  if (resource?.kind !== "direct" || resource.locationPrecision !== "exact" || !hasMapCoordinates(resource)) return false;
+  const { datasetId, sourceRecordId, sourceUrl, address, lat, lng, collectionStatus } = resource;
+  const feed = reviewedFeeds.get(datasetId);
+  if (!feed || typeof sourceRecordId !== "string" || !sourceRecordId || sourceRecordId.trim() !== sourceRecordId) return false;
+  const [origin, south, north, west, east] = feed;
+  if (typeof sourceUrl !== "string" || !sourceUrl.startsWith(origin)) return false;
+  if (typeof address !== "string" || !address.trim()) return false;
+  if (typeof resource.verificationMethod !== "string" || !resource.verificationMethod.trim()) return false;
+  if (datasetId === "trussell-food-bank-centres" || collectionStatus != null) {
+    if (!collectionRoutes.has(collectionStatus)) return false;
+  }
+  if (lat < south || lat > north || lng < west || lng > east) return false;
+  // Two values on a 0.001-degree grid may be rounded to a whole block.
+  if (Math.round(lat * 1000) / 1000 === lat && Math.round(lng * 1000) / 1000 === lng) return false;
+  return !heldSources.get(datasetId)?.has(sourceRecordId);
+}
+
+// Map-only holds from the 2026-12-23 source audit. Always key by the source
+// identity, never by list position or a rounded coordinate. Keep these listings
+// searchable. A provider point is not a guarantee of a particular entrance.
+// Holds cover missing or changed records, street or postal conflicts, conflicting
+// shared pins, and non-stationary services. Lift only after location review.
+const heldSources = new Map([
+  ["hhs-title-x-clinics", new Set([
+    "01d4c981-e8f5-4c4a-88e0-f60b9bb578b7", "032f80b8-caf9-4be9-af27-1c4ab614e73b",
+    "042045b3-2426-40ba-9038-4a19e351aeae", "04d5ed4f-63d9-4e65-9268-b235352bc4dc",
+    "04f4ced3-05df-48bd-b485-043a72d588b5", "06996751-187b-4741-bae7-92d3e208f570",
+    "06c01d5f-865c-453c-9d5c-ced08864da97", "06c9eaf7-2c13-40d0-9b29-1d78f643aa22",
+    "0befbe3c-8f25-42f6-ab64-d243f8925021", "0f10f730-f16c-4d3d-ad59-65230de4cf43",
+    "10ab56a1-fc5f-42bb-b8d4-5dc24ebd90e7", "10ec8247-c5f1-45d0-9255-d79e5c7f5a66",
+    "11f622ba-a762-4eb2-a155-316fa0ea9421", "124fd0b0-1399-4c27-88f6-268b4e98c13e",
+    "126d9cc8-436f-47ba-abb7-8e5067a5fdeb", "12910321-92fc-4179-ba2b-0186bb761461",
+    "13375803-c067-431f-8806-3ded8fd236e3", "152fc270-036c-42a6-b068-95a3e7c27dde",
+    "17518f9c-f811-43d1-afd2-e91ea77586d1", "1872dc22-57cb-4e31-97d6-d10802cb2375",
+    "1a484102-668c-434c-bdcf-4b42cafd5c22", "1d42276b-2ff2-4caf-bac8-aaeaee582faf",
+    "1d8c5b40-6a1f-4667-bcf5-ef1a16ba7857", "1e5b1186-12da-43c0-a268-e585e5d4bc22",
+    "1e9587cd-1aac-4fc5-93ef-28231e06b428", "1f9a22e9-e270-4af2-b7a3-9b95304a28ce",
+    "20aa5579-ad80-4a14-828e-a95e9766c044", "239d256f-948b-49d8-afe1-bebcfa6f8977",
+    "242a0565-f117-486e-ad92-3ec56843c142", "260bd2b1-6d13-43a7-b36f-f7a91a7e9e32",
+    "29717a89-a124-4e4e-892d-256940527855", "298dfa94-9977-46c6-aa91-bb8eb8ca248c",
+    "2b3d1d55-e790-4d1d-9978-95ede38b45f5", "2c21ca86-47a9-4a80-9bb4-26db017bf7c7",
+    "2ce0d971-7c8a-4baf-92ec-641e4d6275cb", "2d1f2285-7238-4248-8f0b-36150b3b6fac",
+    "2e496d0f-f0dc-4f09-87e4-92e0565a027b", "2ee623dc-d6fc-4d90-a192-a19f08b03a6a",
+    "30136a29-24ae-4e9b-b5c9-3c1694f86b56", "32797438-34db-42f3-b85a-697dd0a5addd",
+    "32b89235-cca0-4034-8bf2-3d1b0aae056f", "332cd483-90a3-4f53-96c0-09d106eed388",
+    "36ea4f10-c89e-4578-8c9b-63e64ed96f20", "3768b6ea-b639-4c99-8385-0e02007a790e",
+    "38f5b556-7905-4629-89e8-b4860408dc64", "38fd8c24-011a-4f0e-9bb1-cfadc2820742",
+    "3a8dabb6-8d8c-47ef-a9ed-8dba440fa906", "3b99a673-7bc6-48db-a179-4e7ef44bd96c",
+    "3c6bb54f-2495-4a32-a6e7-736668cc9a42", "3d9deff2-b949-4deb-a63b-ea1d5ea7dd33",
+    "3deea656-8026-49f1-a5b0-17ac051f02d4", "3e5fd97c-6bd2-4834-8de4-89999260112b",
+    "3e828a80-0402-4ad6-a741-d7317f0f1daa", "3e909ad0-21f7-4633-a136-6154db90f369",
+    "3ee21ce0-3782-4360-9add-b8d2a9044b3e", "409bbbc1-ffb7-41c9-815e-2bae244413fc",
+    "41546304-9cd3-4d6c-ab33-d881b2b18306", "456c8c53-3cfc-4007-b593-37ca1503167c",
+    "45a7fbf4-f4bd-474b-86ce-95ecca9f598e", "470c0fad-8732-49a0-94fd-658177da8108",
+    "4740290a-9bf6-40be-97a7-08ee45fb1895", "4864d45f-56d7-4a12-8cea-2a9a8e1691bc",
+    "488946d3-e87e-4728-b96b-0886cb3499c7", "48eac185-7a7d-4c55-9157-0731563b3e6d",
+    "497430f3-5aa2-4c2f-9fb8-406e23973953", "49ef5209-eaa9-4635-af5f-41de9f0331dc",
+    "4c17a307-ec18-46e0-b4f3-129e8da591ec", "4d84622c-cb88-4f49-a6a0-6189bb094e7e",
+    "4dabcf3c-a1f1-49ce-95b3-6c4dfc669b36", "4e00a828-4c96-4d25-a729-f471c20db5d6",
+    "4f061332-cf03-433b-ad8c-18b63891d287", "4ffd06af-dafc-4da0-a1fa-a26197479263",
+    "503aa0ec-dfa6-48b8-b972-d8abed8686d6", "50bf62b0-c265-4110-83e5-7fbf27465f63",
+    "53d7fd2e-4946-4e59-af78-564629cb5e50", "53e64d1b-ed5f-48ca-bde5-6ebfc82e1f7a",
+    "549ec319-0f72-4ecc-88ab-c667fe9656a4", "553319d1-ac66-407d-af19-a3f42d365b0b",
+    "55d07b74-8980-4917-a1bd-eb31a70a41a6", "56ac0389-1bb4-4084-85eb-3ffccefb846a",
+    "5908d9dc-483a-4814-8fc0-330ac6768008", "592c9e3b-5d0d-4041-9958-6b644b362d4d",
+    "5ad6a7a3-66ca-44ca-a568-150bd91d6089", "5b07cf3b-a8c8-4ef4-9df7-c9bd1b983b8d",
+    "5b241c36-86ea-45b9-8624-ed73ba043866", "5cf0afa5-7d21-4f2e-93e1-2822c9cf77dc",
+    "5e8c0237-1953-4687-8cbc-7fbef33f5b7c", "60188161-a1f8-487a-a7bd-200f400107c2",
+    "60fe2bf6-5867-4a39-b9fd-c55bbfbf3ebc", "61330aed-3151-4dff-8405-c0862e296a90",
+    "628181b9-3b80-4ef6-a5e1-7709be5b3697", "6441e2d1-fe9e-410b-a1ec-911bb8c3c323",
+    "64eecfd2-cfd3-420c-a9a0-3300b977873e", "67fb3f10-b32a-46ea-b26a-bb4f2cb2e733",
+    "68e97f12-81b3-47ec-aac7-5fc45692c726", "69971f8e-4c21-4d25-9743-423191f4f4d5",
+    "6a6230c2-87ed-491c-92d4-d63ebfcba2f7", "6dd1ad32-ae28-4b8d-bf93-d0cc1505e193",
+    "6df53d86-ac65-47f8-bce5-2d6c2f7b06f5", "6e2369f1-9b4f-4827-9eca-59325788363d",
+    "6e44276f-e011-4646-8cc8-7300b4b39f98", "6f0238fc-a4a5-4bab-84f3-758bff380eb5",
+    "70327414-3cf2-4113-a689-a43c3c1c1624", "713bef45-a4e4-4e1f-a30c-63fccc3f3e56",
+    "7188e81d-56a8-4c24-bea2-cd776f28ee1b", "7380f6cc-f728-4b8d-bec3-8500069d35c4",
+    "74317819-59a0-4064-995d-e79a4fc317f1", "794b13a2-c10c-49fa-842f-57b3912a33c2",
+    "7bbb8210-9125-4f4f-938d-aa7f1a3261c2", "7cd2374e-153b-4f8f-8f73-f3af83660698",
+    "7d6f170f-4915-469f-a88b-e21578dd09bf", "7dbfb25a-2784-4fa9-be5a-6e1099ff3b19",
+    "7e3a4001-85fb-402c-be8b-10022ae9fd19", "7e492c26-f2b8-4e56-a28d-1a729527e97e",
+    "818b1eb7-43b5-47e6-a282-47889d30f749", "84ade108-8ac7-48ec-a7d0-58c9f155f05d",
+    "855f7314-027c-4f6f-8fe6-68c18fb507e0", "859cb60c-b8c0-42a0-a9ed-f26847a89619",
+    "86119037-943e-444a-94c7-938d4514e545", "86d1576b-db62-4fa7-bd85-d77f01604b32",
+    "8813f3b9-0668-4bca-995c-5e3b6fa7e37d", "88a78a2a-edb9-4033-a37a-11705f9cb566",
+    "8e8864d4-a3ca-4f71-802f-900d174d841a", "903a298b-c6e6-48c2-89d3-d0a8f78ed285",
+    "9110b547-ba5a-414b-ada1-0858774b87f6", "9152d251-d8e0-449f-8a21-e0c5be262ba2",
+    "91c55c28-4a73-45cf-a1ed-d1c57748546b", "923a7ec5-563d-4497-ba10-0c6f75e46675",
+    "931f4566-1195-4b66-a2d7-e1ff9aaa3a71", "947d165b-15ff-441d-b2c5-d31a29a534c4",
+    "94ca06fb-82b8-45d4-83e3-e1de98595b56", "979b3cf6-7a14-4714-b15a-b83663d92e6b",
+    "9907bb34-ff33-4724-bb27-0f020c39d123", "990ffa7b-f859-47d4-a6e8-e34bc73a94a2",
+    "9a9fd266-a869-4d3b-893d-67832cb8b89d", "9aed1e7c-549f-488c-b1fc-fd8edfde47bd",
+    "9f339716-6837-4601-9407-717f4ae98ba2", "9f69a4e4-1225-487c-beb7-fe7dec0d77ee",
+    "a01de98c-af0a-46cc-9883-5c459a5fa77a", "a32d97cd-f943-4d49-aaf4-efbc3cca141c",
+    "a3390fb5-92dd-43fe-a027-5ae1b4c1bee8", "a5d8f91c-6dcf-42e4-b113-d61477fa86c4",
+    "a67c726b-e41b-403e-8f68-37f5c8d9f14c", "a7bc0a6d-32d2-4770-925b-cd8740491524",
+    "a9286752-f8bc-4b5c-9203-a5b35382321d", "ab1ed17d-7093-4525-8bff-948672718f68",
+    "ac8fa21a-1c07-4757-84c4-e4ff1715bb16", "ad2d5e69-ebbb-486e-b7ce-2c4d3045c44a",
+    "addb8481-8f9a-4c0f-8229-bdd6e9f546b3", "af5334af-799e-48ce-abfe-2195288adce6",
+    "afa329ce-5e82-49dc-8018-1b4f346ffa5c", "b03bd0e8-e0fd-4b1a-9c2a-cf9ad59dc9cc",
+    "b0952035-2957-4983-af3e-363f6d7a2945", "b210a8b8-a0bf-4224-91a5-a54c6abc7fe6",
+    "b250305c-cccb-4bb3-a9c3-671985b782b8", "b380a895-dd8a-44a8-8025-6b2d6feccb12",
+    "b39e94c6-733b-4944-ab52-82fbbe43996b", "b3e31dfd-0b80-4cd7-b1b2-f5ec4c8a63eb",
+    "b4c8c542-dba2-4946-afec-ae0ef969da04", "b52c0c98-9c36-4829-bae0-e49e9657ce6e",
+    "b5a4aace-523b-4d8b-9ebe-67d4753530a6", "b7d8838a-0d88-45e5-a4d8-ea9dc8c0e148",
+    "b8bd0fdd-cebf-4633-bdab-c52e9624c82c", "b9048bcf-9c2e-4671-873c-820f24e9e162",
+    "b9d30ad2-571a-48fe-977d-531e6e1f2952", "ba35fe22-811c-42e5-91be-fc03943799d5",
+    "ba4d393f-0fec-4900-8007-6aba25b6419d", "bae06d79-081f-44a9-8edb-7b0d239d27db",
+    "bb2a1ac3-b25b-4820-a683-892a73ba1e85", "bcea9000-c865-40f4-a4f6-28ada6532891",
+    "bd84a388-2cb9-4377-9e08-44f4f0389d1d", "bdad8aa6-326d-492a-acab-d2e04d77c55e",
+    "be798292-4518-40a2-b07d-247845c5d88e", "c057552a-77f2-4fc2-8efb-db241afe18fc",
+    "c0fe0cfb-f37b-4280-94c3-9fc962cdacb8", "c147c741-0647-45ce-b750-c744a78a3683",
+    "c4637f4a-574e-4a4e-9d6c-bbc0b4a99cf8", "c46bb8fd-4ba1-4e9f-bd54-525d3db5f948",
+    "c74ef035-1f73-42eb-998c-dabaee0db378", "c9071a6c-8e95-4928-81a9-27982163826e",
+    "c9414440-27a3-4839-b519-89d78de7e1fa", "c99d4a3b-402c-4471-ba2e-828b16b2d554",
+    "ca9ee08b-97d7-4eaa-8da8-83183b985245", "ccb57aee-87ca-48eb-b3b4-6eedc770523f",
+    "cd71b4a6-add6-4613-9ed7-ddfa1b6f7342", "cf01d72e-049e-4027-b28f-29ec5e4cacda",
+    "cf6287b1-9d04-44e6-beba-1512c7673e01", "d03b59d8-76eb-4904-839e-e3d0245a7855",
+    "d1893ba9-fdbd-42b1-b3b4-43c09b4edbcf", "d1eaece3-3681-4e09-b636-5802316e927f",
+    "d3e9449f-6a17-4915-804b-f1ca95dfb0eb", "d59dba10-2ea6-48f2-8473-4d5c502efce5",
+    "d778899a-43d8-4680-8a08-46ba7335c583", "d78d92ab-d0aa-4c2a-948d-f224eea60e30",
+    "dd4cf1d4-f795-4460-ac62-3e16ae36bae6", "dfdf2584-d118-40af-b982-32d8cc8bb7ea",
+    "e0ab5225-4fe1-49e4-8ac5-2d7b6bdf84ed", "e388573a-62ca-4b23-b722-d0012f60fad2",
+    "e3ee8d59-cf28-4b80-a5ad-fc4163126600", "e62dfb32-ed3b-4010-a540-bf7568fbc79a",
+    "e6c93a33-90b2-44f8-a9b9-a9b8eae9b165", "e8231bfa-1ffe-48a0-9b59-b39ab9647355",
+    "e84321c4-0c43-441b-b68d-6f9240ed6a59", "e8ecb166-9f62-40e0-863e-c3dcded2dcce",
+    "eab37565-0e5c-48e1-93d1-719a024499c7", "ec1bca21-507e-4d3c-854e-2b22563372a0",
+    "ed954bbf-6afa-45bb-87fa-8500d8dd2c4c", "f0c2dbd7-7334-46eb-a7ea-c3734d0bafbc",
+    "f13894ed-233c-4c53-a7d7-b69dbaca7cf2", "f4912acb-9449-4058-9baf-f51e5c4fb179",
+    "f4f7ac7a-3225-4a1b-acb5-e1ccf8cef494", "f86744a1-3452-4212-bf7d-ceda69b462c8",
+    "f8e14b8b-ebf1-4eb8-ad12-1c8a28b381d6", "fab645aa-0159-488e-b718-ccb387b9fa64",
+    "fb8385cd-7516-4efa-a3da-abfa46bd5600", "fbca447a-f32e-40ba-acaa-a0f2d99418b2",
+    "fc119e40-1a2b-4900-b688-13ce876fc0f5", "fdc5fb96-e2aa-498e-adbc-1918194e42bf"
+  ])],
+  ["imss-bienestar-reviewed-clinics", new Set([
+    "BCIMB001731"
+  ])],
+  ["massachusetts-wic-locations", new Set([
+    "/locations/bedford-wic-program-military-only",
+    "/locations/springfield-wic-forest-park-program", "/locations/warren-wic-program",
+    "/locations/watertown-wic-program"
+  ])],
+  ["philadelphia-free-food", new Set([
+    "104", "108", "113", "115", "124", "13", "137", "141", "143", "151", "152", "153", "157",
+    "158", "159", "161", "166", "168", "169", "18", "188", "195", "199", "2", "200", "203", "208",
+    "209", "212", "219", "232", "243", "246", "25", "254", "255", "256", "257", "258", "259",
+    "26", "260", "261", "262", "264", "265", "266", "268", "274", "276", "277", "278", "279",
+    "280", "281", "282", "284", "285", "286", "287", "288", "289", "290", "291", "293", "294",
+    "295", "296", "297", "298", "299", "300", "301", "302", "303", "304", "305", "306", "307",
+    "308", "309", "31", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319",
+    "321", "322", "323", "324", "325", "326", "327", "328", "329", "332", "333", "334", "335",
+    "336", "337", "338", "34", "37", "42", "50", "53", "54", "65", "67", "70", "75", "79", "83",
+    "85", "87", "91", "96", "98"
+  ])],
+  ["trussell-food-bank-centres", new Set([
+    "034f9cc0-c8fd-49df-9874-833ff0c0574b", "0809a136-6bf0-4e0d-969a-38f590a69e9b",
+    "08e80cef-b40f-4d73-ac86-55b0ec9d25c3", "092d6fab-3c72-446b-a1cf-aa1f1b3c989d",
+    "0dc7e0b9-2fe9-48d0-9add-aff9e3565a3d", "11dc025f-c3a2-484f-b2b8-b668f34169e5",
+    "189497ba-a32a-4553-9e28-8a307c460e0f", "19dd9715-ebd3-4b5f-8b18-a66610e02e1e",
+    "1b48997f-4abe-4d4d-8e0a-1523ac142019", "1beb7ad8-7043-4d71-bf2b-400df878e3bd",
+    "1c057ffc-bba8-4057-8ec5-bb1bbd24f8bf", "1ed62725-e021-415f-b553-1001601898b4",
+    "1f7a34d7-6125-41ca-aea4-b37e14566eae", "25090a53-b831-415b-bfc9-b5f1017510bb",
+    "25c984ab-d113-4b8b-9305-d2d11875ff83", "2698283d-71c2-4f4b-9f35-f43cb42e249e",
+    "2b912d8f-9a84-49e7-a162-442e37352485", "2d1f26e8-c76d-4226-ac16-a878b9fec504",
+    "2e230876-1737-43e2-bb94-b69f82391ae0", "2f7ee196-d597-47bb-b437-be5be6daa08d",
+    "30590001-af66-4700-aa44-c8d314ec35e0", "32a6bf5e-d66c-458c-8553-bb54216e2f1d",
+    "3302f045-b9b2-44fd-8515-0bb337c1b9cd", "34b7a059-7eca-4ab0-99fe-8bf0f816a4de",
+    "34ea7cfe-875c-443a-8c49-c8c74767bee5", "388b4a66-811f-485b-b139-2668c1cf4a00",
+    "38e029c8-6ea9-4771-b895-53ee337f22bf", "3b88af5f-a1e3-410c-9229-744b17e43882",
+    "3da2ef7a-6191-4356-8494-5a240c3e1ba2", "46b4f896-01a4-4366-9606-adfa91d1f3bd",
+    "4ae19e3f-e2b1-4514-b555-eb336719b00a", "4b0834ee-9565-489a-a58e-21f71038fd0e",
+    "4b76906f-fdf7-459e-b195-068df3e02a2e", "4c5f3bb9-fd45-44e2-88bd-57a4bd4f9c25",
+    "4e07a5d7-9390-42d9-ade2-89402efbfefb", "4ea1e013-3da6-4b8b-9f1e-0f1dbbad8521",
+    "53b88b66-918c-46c8-914e-71dfdb03b6f0", "5408d7f2-f1a2-48d4-8a8f-442321d80214",
+    "58cd5dc9-133b-49e3-87c5-d8c0dfc5f96b", "59b551c7-f9a8-449f-bb89-47cfb6ca1ee3",
+    "5b64e47b-bc5e-4f4c-9546-3ae3a470ea89", "5fb46862-c3a9-4d68-955f-23748ad5f385",
+    "61d397cc-6ad0-4e27-8e89-980822c731ac", "6228b8f8-33d9-4105-b412-99143afd8aca",
+    "6267afae-0155-4bb3-b069-53e5766559e1", "62900c07-984b-4b91-abda-5fa6e460df7e",
+    "64ca6667-65ce-4660-b14b-7a9d0776fbe8", "657a6fd6-a0a4-4ce9-ae0f-f462b5b0b721",
+    "666f6a20-8efd-42eb-92af-d2e814479d85", "675ef5e5-c0df-473e-99d0-400b530c1699",
+    "68dc097d-3f71-41e2-977b-c70df6963f0b", "6b00638a-3e22-4b1e-b03b-8aed8c92c41a",
+    "6ba61a65-30fa-48ed-a2b3-9c49e6d631bf", "6d0efe18-fca9-479c-8541-9668cf647a20",
+    "6d1b7d67-ae57-4953-8d7a-623a6bf97af5", "78df3a0c-257b-45e8-a1b8-fd8d049eb1ff",
+    "796225f4-de6b-4596-ad9a-e2646bf28177", "796dff04-f290-443f-b880-580df9718658",
+    "7b85765b-9d28-48e0-8796-c6c4cd7d3308", "7f97943a-d88a-4b37-abce-7fb475a14fdb",
+    "80ddf70b-5924-481d-885c-3cc14be9a3ad", "8363524e-5d8e-4d9c-bc50-a9f6f433bc2a",
+    "88abfc23-6b82-48ef-90ae-f9a6dfbfcf46", "8dea7f0c-1e76-4a22-a8c9-81a3e519dbbd",
+    "8f36b81e-22cd-4904-8831-c3e3d2354c55", "913e0d1d-eeba-4aad-bf10-1dfce91d2c3f",
+    "91d97ae7-4e4b-4a22-ade6-d62bfb743478", "92570343-67b7-4e1d-9644-dd82281e598a",
+    "949767ec-77ca-49a2-8c46-b9a78f2ad323", "99f204a6-68a4-4d8d-9fcc-0273257d0733",
+    "9a481e76-cec7-40de-979a-1dd3aa1f4558", "9b69d9b2-6ea3-4b52-938a-bbb9e2d2c250",
+    "9ca69f41-657e-4cc5-8ef8-2e9d8e5773a0", "9cfcc803-dade-4868-a61a-8bdfd2c6dc01",
+    "9d49acb6-9789-401f-915b-375d25ea39e1", "9fb9584f-1ac7-4db2-a58d-877f7ab60df7",
+    "a18eeb86-1a1c-4d55-a70a-e697fb0e0176", "a2aee277-7856-4d9e-b755-c511cc29a914",
+    "a43afb13-a829-48f8-b967-c3f8b85f76ce", "a54d4bd0-cb27-420f-86c6-374de1740e6d",
+    "a5fea9a0-ecea-4e3e-a43b-185d64bb80b0", "aa641924-5e8d-45ae-9747-b62793c9dc82",
+    "ac6834bd-1f21-4e21-b2eb-ffbdb65fa8d0", "ad81d862-a7dc-439c-8fe4-18e3a48d526b",
+    "ada619b9-193c-412f-af8d-c4f65f1fabb7", "adf14abe-006a-4566-9cfa-6c268c2c0480",
+    "b230ba0b-7683-487a-9695-d5d5d0d43b27", "b515391a-7fcd-4d9c-905c-6af9abf8201d",
+    "b57412d7-1463-4318-8ba4-e73b7f7b23b5", "b7e01624-534e-4079-9770-401d26ba9ec8",
+    "b7fd611f-a99b-4c9a-9764-5bb68a20e1e7", "bcf8bdcc-6989-4e24-92ae-9c13e86b16f2",
+    "bd393dc5-7c71-4475-81aa-5510e058883b", "c08d5966-86f5-49a5-baa9-900cf5f6749e",
+    "c63a0c46-816f-4f05-9351-1f3b8f6c2a4f", "c7a2e9dd-d736-4f43-9122-0d599fa14423",
+    "cac14c2e-a329-41ee-bdac-d1b0969c6406", "cce7c96d-f002-479f-9c52-8334a212d60c",
+    "cd78b714-236f-40d9-b8fd-aa2592156185", "cf3a26bb-9012-4833-8460-b6d4afb152b0",
+    "cfb4a89a-eb80-43ca-8fdc-bdef9339a66d", "d0089c12-1f8a-4aca-8c99-09f2cfde0d19",
+    "d0cb2dd8-33ba-41f9-a011-2bcf775bc562", "d2145fdd-2d38-4dec-a8e2-8e49dd9b084c",
+    "d2204528-8e32-4338-bd70-108f0c641df4", "d2ab1076-db7e-4785-b687-fa65e0a3a0ff",
+    "d3826bc3-7179-49a9-bdd3-00ed3cecc0d2", "d5d12c08-6d81-40a2-8bdd-519c17f8ac2c",
+    "d69e55e2-1594-46b2-a9f1-f319b02d93fb", "d7534c21-7f5d-4059-9602-4bc8f53192ac",
+    "d9a1ed22-c5bc-426b-9cca-000680643368", "db30d4db-f482-4789-a73e-e07736f85d12",
+    "db3e9f20-1527-4c1c-9e49-cf21a3765f49", "db942db8-55c8-46e6-8d24-2cbec4247c9b",
+    "dfbafa50-4d88-4cdf-b205-1edfdf21ed38", "e3667db4-31a5-4fe4-b9ac-dd370bf0d74a",
+    "e6290c4b-d308-4053-b910-73f91add8711", "e909e795-b4e4-4415-81b0-22c907e7b12e",
+    "e9610247-0f7e-461a-83c4-aeaacec7a8e6", "e981e708-66ac-4abe-b318-2f4ee7130015",
+    "eb05ac96-3f35-4e40-9194-8dd0d5e2513a", "ec1dcffe-04b0-4e00-b6ca-e7614f92d2db",
+    "f2d15afe-94d1-4d32-88d3-bc5c5f00baf4", "f426da97-a16b-4b1d-80ce-7b8edc640570",
+    "f4710c43-2528-4c49-8ea9-ef0376126f37", "f5dbea3c-a46f-49db-827c-99813d4457ed",
+    "f75b289e-b36f-42dc-a7b6-fa200ed25130", "f9dbc187-67f0-491b-90a9-3fd56e876f9f",
+    "f9e5794d-076a-488c-880a-d2ba7165c80d", "fb5c6e7d-10ba-4a4f-a887-ff97678851b6",
+    "fbb8efa9-1e3e-46ad-adab-b8afb97ef552", "fd10b0f0-7ede-4fa5-8020-61eb345129df",
+    "fe619ab7-3370-40d2-9e89-a1dd9ccbec2a", "fe9d60ed-2da8-439c-a02a-5a83bf29d54e",
+    "feff41bf-bea5-4875-afb7-ee09553ddaaa"
+  ])]
+]);

@@ -31,7 +31,11 @@ function rewriteFinderCopy() {
     link.className = "finder-directory-entry";
     link.href = "/directory";
     link.textContent = "Browse the directory";
-    intro.append(link);
+    const mapLink = document.createElement("a");
+    mapLink.className = "finder-directory-entry finder-map-entry";
+    mapLink.href = "#service-map";
+    mapLink.textContent = "View map";
+    intro.append(link, mapLink);
   }
 
   const status = document.getElementById("locationStatus");
@@ -114,7 +118,7 @@ export function installProfessionalPresentation() {
     key.className = 'atlas-key';
     key.setAttribute('role', 'group');
     key.setAttribute('aria-label', 'Map marker key');
-    key.innerHTML = '<span><i class="atlas-key__site"></i>Service location</span><span><i class="atlas-key__area"></i>Regional finder</span>';
+    key.innerHTML = '<span><i class="atlas-key__site"></i>Service location</span><span><i class="atlas-key__area" aria-hidden="true">3</i>Grouped locations</span>';
     globe.append(key);
   }
   installBrandMarks();

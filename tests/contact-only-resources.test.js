@@ -1,3 +1,4 @@
+import { isMappableSite } from "../src/utils/map-precision.js";
 import { serviceAccessSummary } from "../src/utils/service-access.js";
 import { escapeHtml, safeExternalUrl } from "../src/utils/html.js";
 import test from "node:test";
@@ -168,7 +169,7 @@ test("contact inspector shows scope and contact route without stale coordinate n
     isContactOnly, contactOnlyNotice, phoneMarkup, escapeHtml, safeExternalUrl,
     document: { getElementById: id => id === "resourcePanel" ? panel : null, querySelector: () => null },
     selectedResource: () => resource, state: { inspectorOpen: true, savedIds: new Set(), filtered: [resource] },
-    categories: { referral: {} }, isExactServiceSite, freeAccessModels: {}, freeAccessLabel: () => "Free navigation",
+    categories: { referral: {} }, isMappableSite, isExactServiceSite, freeAccessModels: {}, freeAccessLabel: () => "Free navigation",
     icon: {}, formatResourcePlace: () => "Canada", sourceClosureMarkup: () => "", serviceLayerTags: () => "",
     window: { innerWidth: 500 }, availabilityInstructions: () => "Check contact details", kindLabel: () => "Contact route", checkedDate: date => date,
   });

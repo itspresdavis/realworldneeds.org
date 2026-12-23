@@ -1,3 +1,4 @@
+import { isMappableSite } from "./utils/map-precision.js";
 import { isContactOnly } from "./utils/resource-location.js";
 import { beforeYouGoFacts, serviceActions } from "./utils/service-access.js";
 import { getLocale, t } from "./utils/localization.js";
@@ -97,6 +98,15 @@ function enhanceCard(article) {
     article.append(scope);
   }
   actions.append(createAction("View details", `/service/${encodeURIComponent(resource.id)}`, `View details for ${resource.name}`));
+  if (isMappableSite(resource)) {
+    const view = document.createElement("button");
+    view.type = "button";
+    view.className = "result-direct-action";
+    view.dataset.satellite = resource.id;
+    view.setAttribute("aria-haspopup", "dialog");
+    view.textContent = "Satellite view";
+    actions.append(view);
+  }
   article.append(actions);
   if (routeActions.childElementCount) more.append(routeActions);
   if (accessFacts.length || routeActions.childElementCount) article.append(more);

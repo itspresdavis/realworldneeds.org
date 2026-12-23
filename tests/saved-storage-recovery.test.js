@@ -1,3 +1,4 @@
+import { isMappableSite } from "../src/utils/map-precision.js";
 import { resolveSearchIntent, resourceMatchesIntent } from "../src/utils/search-intent.js";
 import { searchGeographyChoices } from "../src/utils/search.js";
 import assert from "node:assert/strict";
@@ -41,12 +42,12 @@ function finderFixture({ denied = "", initial } = {}) {
   };
   document.getElementById = node;
   const records = [{ id: "first", name: "First", kind: "direct" }, { id: "second", name: "Second", kind: "direct" }];
-  const state = { savedIds: new Set(), savedStorageUnavailable: false, savedOnly: false, filtered: records, visibleResults: 8,
+  const state = { savedIds: new Set(), savedStorageUnavailable: false, savedOnly: false, filtered: records, mapSites: [], visibleResults: 8,
     viewMode: "aid", query: "First", accessMode: "all", activeTypes: new Set(["food"]), selectedId: "first", inspectorOpen: true };
   let resultsRenders = 0, panelRenders = 0;
   const messages = [], history = [];
   const context = vm.createContext({ resolveSearchIntent, resourceMatchesIntent, finderIntentControls: null, window: f.window, document, state, resources: records, URL, URLSearchParams,
-    renderResourcePanel() { panelRenders++; }, renderClusterTray() {}, wakeGlobe() {}, syncGlobePointLayer() {},
+    isMappableSite, orientToMatches() {}, renderResourcePanel() { panelRenders++; }, renderClusterTray() {}, wakeGlobe() {}, syncGlobePointLayer() {},
     availableResources: () => records, matchesResource: record => !state.query || record.name === state.query,
     searchGeographyChoices, resourceSearchScore: () => 1, initialResultCount: () => 8, pinSignature: "",
     CustomEvent: class { constructor(type) { this.type = type; } },
@@ -57,7 +58,7 @@ function finderFixture({ denied = "", initial } = {}) {
   });
   const load = between(app, "function loadSavedResources()", "\nconst requestedResource");
   const controls = between(app, '  const savedToggle = document.getElementById("toggleSaved");', "  renderLiveSourceState();");
-  const counts = between(app, "  const mappedCount = state.filtered.filter(hasMapCoordinates).length;", '  const savedToggle = document.getElementById("toggleSaved");');
+  const counts = between(app, "  const mappedCount = state.mapSites.length;", '  const savedToggle = document.getElementById("toggleSaved");');
   const globeEmpty = between(app, '  const empty = document.getElementById("globeEmpty");', "\n}\n\nfunction serviceLayerTags(");
   const filters = between(app, "function updateFilters()", "\nfunction nearbyExactCount(");
   const results = between(app, "function emptyResultsCopy(", "\nfunction setSelected(");

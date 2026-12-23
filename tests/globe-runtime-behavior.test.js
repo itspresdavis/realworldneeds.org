@@ -153,7 +153,7 @@ test("repeated wheel zoom uses incremental input, not the lagging animated zoom"
 
 test("failed WebGL recovery never announces success", () => {
   let notified = false; const messages = [];
-  const context = vm.createContext({ globeCanvasElement: {}, resetGlobeContextResources() {}, globeContextLost: true, globeUnavailableReported: true, globeStageElement: { classList: { remove() {} } }, document: { getElementById: () => ({}) }, initThreeGlobe: () => false, reportGlobeUnavailable: message => messages.push(message), notify: () => { notified = true; } });
+  const context = vm.createContext({ globeCanvasElement: {}, resetGlobeContextResources() {}, globeContextLost: true, globeUnavailableReported: true, globeStageElement: { classList: { remove() {}, toggle() {} } }, document: { getElementById: () => ({}) }, initThreeGlobe: () => false, reportGlobeUnavailable: message => messages.push(message), notify: () => { notified = true; } });
   vm.runInContext(functionSource("recoverGlobeContext", "renderThreeGlobe") + "recoverGlobeContext();", context);
   assert.equal(notified, false); assert.equal(context.globeContextLost, true);
   assert.match(messages[0], /still unavailable/);
@@ -173,7 +173,7 @@ test("context reset releases shared GPU objects once", () => {
 test("expensive detail work only applies and starts after interaction settles", () => {
   const calls = { apply: 0, geometry: 0, texture: 0 };
   const state = { globeVisible: true, dragging: true, pinching: false, velocityLon: 0, velocityLat: 0, zoom: 5, targetZoom: 5, targetLon: null };
-  const context = vm.createContext({ state, globeContextLost: false, document: { hidden: false }, globeCanvasElement: {}, globeViewportWidth: 390, globeViewportHeight: 440, advanceGlobe() {}, window: { innerWidth: 390 }, applyPendingGlobeDetail: () => calls.apply++, loadDetailGeometry: () => calls.geometry++, loadDetailEarthImagery: () => calls.texture++, globeCloseViewActive: true, renderThreeGlobe: () => true, renderPins() {}, updateGlobeReadout() {}, globeHasMotion: () => false, globeStageElement: { classList: { remove() {} } } });
+  const context = vm.createContext({ state, globeContextLost: false, document: { hidden: false, getElementById: () => ({ setAttribute() {} }) }, globeCanvasElement: {}, globeViewportWidth: 390, globeViewportHeight: 440, advanceGlobe() {}, window: { innerWidth: 390 }, applyPendingGlobeDetail: () => calls.apply++, loadDetailGeometry: () => calls.geometry++, loadDetailEarthImagery: () => calls.texture++, globeCloseViewActive: true, renderThreeGlobe: () => true, renderPins() {}, updateGlobeReadout() {}, globeHasMotion: () => false, globeStageElement: { classList: { remove() {}, toggle() {} } } });
   vm.runInContext(functionSource("animateGlobe", "focusRegion") + "animateGlobe(100);", context);
   assert.deepEqual(calls, { apply: 0, geometry: 0, texture: 0 });
   state.dragging = false; vm.runInContext("animateGlobe(200)", context);

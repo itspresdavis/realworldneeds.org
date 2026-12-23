@@ -1,4 +1,4 @@
-export function clusterProjectedEntries(entries, threshold, selectedId = null) {
+export function clusterProjectedEntries(entries, threshold, selectedId = null, centerGroups = false) {
   const distanceThreshold = Math.max(8, Number(threshold) || 8);
   const cellSize = distanceThreshold;
   const buckets = new Map();
@@ -70,5 +70,35 @@ export function clusterProjectedEntries(entries, threshold, selectedId = null) {
     addToBucket(cluster, cellX, cellY);
   }
 
+  if (centerGroups) centerOnMembers(entries, clusters);
   return clusters;
+}
+
+// Label a dense area at its most central real site. A mean by itself can
+// fall in the ocean. Keep the original anchor if labels would collide.
+function centerOnMembers(entries, clusters) {
+  const points = new Map(entries.map(entry => [entry.resource, entry]));
+  for (const group of clusters) {
+    if (group.members.length < 3) continue;
+    let x = 0, y = 0;
+    for (const resource of group.members) {
+      const { point } = points.get(resource);
+      x += point.x;
+      y += point.y;
+    }
+    x /= group.members.length;
+    y /= group.members.length;
+    let best = 0, nearest = Infinity;
+    for (const [index, resource] of group.members.entries()) {
+      const { point } = points.get(resource);
+      const score = (point.x - x) ** 2 + (point.y - y) ** 2;
+      if (score < nearest) { nearest = score; best = index; }
+    }
+    const anchor = points.get(group.members[best]);
+    if (!best || clusters.some(other => other !== group &&
+      (other.x - anchor.point.x) ** 2 + (other.y - anchor.point.y) ** 2 < 49 ** 2)) continue;
+    group.members[best] = group.members[0];
+    group.members[0] = anchor.resource;
+    Object.assign(group, anchor.point, { index: anchor.index });
+  }
 }

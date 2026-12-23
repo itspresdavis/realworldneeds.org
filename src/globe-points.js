@@ -8,24 +8,6 @@ const RWN_POINT_COLORS = {
   network: "#a2d3ee"
 };
 
-const POINT_OVERLAY_STYLE_ID = "rwn-globe-point-overlay";
-
-function installPointOverlayContract() {
-  if (document.getElementById(POINT_OVERLAY_STYLE_ID)) return;
-  const style = document.createElement("style");
-  style.id = POINT_OVERLAY_STYLE_ID;
-  style.textContent = `
-.globe-stage.has-gpu-points .globe-pin > span{opacity:.001!important;background:transparent!important;box-shadow:none!important;transition:opacity 90ms ease,border-color 90ms ease,transform 90ms ease!important}
-.globe-stage.has-gpu-points .globe-pin.globe-cluster > span{opacity:.001!important;border-color:transparent!important}
-.globe-stage.has-gpu-points .globe-pin:not(.is-selected):is(:hover,:focus-visible)>span{opacity:.72!important;border:2px solid rgba(255,255,255,.92)!important;background:rgba(7,83,141,.14)!important;box-shadow:0 0 0 3px rgba(7,83,141,.22)!important}
-.globe-stage.has-gpu-points .globe-pin.is-selected>span{opacity:1!important;border:2px solid #fff!important;background:rgba(33,138,61,.18)!important;box-shadow:0 0 0 4px rgba(33,138,61,.34)!important;transform:scale(1.08)!important}
-.globe-stage.has-gpu-points .globe-pin>strong{max-width:min(15rem,42vw)!important;border:1px solid rgba(205,222,217,.24)!important;border-radius:6px!important;background:rgba(4,24,34,.94)!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important}
-.globe-stage.has-gpu-points .globe-cluster>strong small{color:rgba(220,233,229,.72)!important}
-@media(prefers-reduced-motion:reduce){.globe-stage.has-gpu-points .globe-pin>span{transition:none!important}}
-`;
-  document.head.append(style);
-}
-
 const VERTEX_SHADER = `
   attribute vec3 pointColor;
   attribute float pointScale;
@@ -172,7 +154,6 @@ function showGroups(geometry, groups) {
 }
 
 export function createGlobePointLayer(resources, _categories, { pixelRatio = 1 } = {}) {
-  installPointOverlayContract();
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,

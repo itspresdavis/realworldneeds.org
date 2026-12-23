@@ -1,3 +1,4 @@
+import { isMappableSite } from "../src/utils/map-precision.js";
 import { freeAccessLabel } from "../src/data/free-access.js";
 import { resourceScope } from "../src/utils/resource-scope.js";
 import { postalAreas } from "../src/data/generated/postal-areas.js";
@@ -81,8 +82,8 @@ const records = resources.map((resource, index) => {
     ...(resource.kind !== "direct" ? { coverageScope: resourceScope(resource).type } : {}),
     ...(phoneContext ? { phone: resource.phone } : {}),
     phoneLinks: phones,
-    lat: !Object.hasOwn(resource, "serviceAccess") && !isContactOnly(resource) && Number.isFinite(resource.lat) ? resource.lat : null,
-    lng: !Object.hasOwn(resource, "serviceAccess") && !isContactOnly(resource) && Number.isFinite(resource.lng) ? resource.lng : null,
+    lat: !resource.serviceAccess && isMappableSite(resource) ? resource.lat : null,
+    lng: !resource.serviceAccess && isMappableSite(resource) ? resource.lng : null,
     checked: resource.lastChecked,
     costLabel: freeAccessLabel(resource),
     ...(resource.costModel === "free" ? { free: true } : {}),

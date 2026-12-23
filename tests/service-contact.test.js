@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { resources } from "../src/data/resources.js";
 import { phoneLinks } from "../src/utils/phone.js";
-import { hasMapCoordinates } from "../src/utils/resource-location.js";
+import { isMappableSite } from "../src/utils/map-precision.js";
 import { sourceClosureNotice } from "../src/utils/source-status.js";
 import { reviewedProviderUrl, serviceContactMarkup } from "../scripts/service-contact.mjs";
 
@@ -17,7 +17,7 @@ test("multi-service contact panels offer a local choice before route-specific tr
   assert.match(html, /Choose service access/);
   assert.match(html, /Call organization/);
   assert.doesNotMatch(html, /google\.com\/maps|maps\.apple\.com|Directions to|Shelter intake details/);
-  assert.match(html, /href="\/#resource=bowery-mission"/);
+  assert.doesNotMatch(html, /href="\/#resource=bowery-mission"/, "unverified map locations stay off the globe");
 });
 
 test("supplemental provider URLs must be reviewed HTTPS, safe, and distinct from existing routes", () => {
@@ -72,16 +72,16 @@ test("every generated service keeps source and phone semantics while exposing re
     const destinations = [...panel.matchAll(/class="is-map is-directions" href="([^"]+)"/g)].map(match => new URL(match[1].replaceAll('&amp;', '&')).searchParams.get('destination'));
     const expected = resource.serviceAccess
       ? resource.serviceAccess.filter(route => route.mode === 'walk-in' && route.directions !== false || route.mode === 'intake' && route.directions === true).map(route => route.address)
-      : resource.kind === 'direct' && hasMapCoordinates(resource) ? [`${resource.lat},${resource.lng}`] : [];
+      : resource.kind === 'direct' && isMappableSite(resource) ? [`${resource.lat},${resource.lng}`] : [];
     assert.deepEqual(destinations, resource.serviceAccess ? [] : expected, `${resource.id}: explicit service travel follows its restrictions`);
     const pageDestinations = [...page.matchAll(/href="(https:\/\/www\.google\.com\/maps\/dir\/[^\"]+)"/g)].map(match => new URL(match[1].replaceAll('&amp;', '&')).searchParams.get('destination'));
-    assert.deepEqual([...new Set(pageDestinations)].sort(), [...new Set(expected)].sort(), `${resource.id}: every page direction uses a verified service address or legacy coordinates`);
+    assert.deepEqual([...new Set(pageDestinations)].sort(), [...new Set(expected)].sort(), `${resource.id}: every page direction uses a verified service address or publisher coordinates`);
     if (resource.serviceAccess) {
       assert.match(panel, /href="#before-you-go-title"/);
       assert.ok(page.indexOf(panel) < page.indexOf('data-service-before-you-go'), `${resource.id}: contact and service choice are available first`);
       assert.match(page, /id="before-you-go-title" tabindex="-1"/);
     }
-    assert.equal(panel.includes('/#resource='), hasMapCoordinates(resource), resource.id);
+    assert.equal(panel.includes('/#resource='), isMappableSite(resource), resource.id);
     if (sourceClosureNotice(resource)) assert.ok(page.indexOf('class="source-status-notice"') < page.indexOf(panel), resource.id);
   }
   assert.ok(providerCount > 0, "catalog includes reviewed supplemental provider routes");

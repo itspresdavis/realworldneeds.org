@@ -1,6 +1,8 @@
 import { formatImpactCounts, validImpact } from "../public/impact.js";
 import { serviceActions, serviceAccessSummary, validateServiceAccess } from "../src/utils/service-access.js";
-import { isContactOnly, hasMapCoordinates, contactOnlyNotice } from "../src/utils/resource-location.js";
+import { minify } from "terser";
+import { isMappableSite } from "../src/utils/map-precision.js";
+import { isContactOnly, contactOnlyNotice } from "../src/utils/resource-location.js";
 import { phoneLinks, phoneMarkup } from "../src/utils/phone.js";
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -47,7 +49,7 @@ for (const resource of resources) {
   const error = validateServiceAccess(resource);
   if (error) throw new Error(`${resource.id}: ${error}`);
 }
-const mapResources = resources.filter(hasMapCoordinates);
+const mapResources = resources.filter(isMappableSite);
 const hasContactOnlyResources = resources.some(isContactOnly);
 const directCount = resources.filter((resource) => resource.kind === "direct").length;
 const coverageSummary = summarizeCoverage(resources);
@@ -83,12 +85,6 @@ function versionIndexAssets(html, hash) {
 
 function versionModuleImports(source, hash) {
   return source.replace(/(["'])(\.{1,2}\/[^"'?]+\.js)(?:\?[^"']*)?\1/g, (_match, quote, path) => `${quote}${path}?v=${hash}${quote}`);
-}
-
-function stripClusterCountMarkup(source) {
-  const marker = "<span><b>${cluster.members.length}</b></span>";
-  if (!source.includes(marker)) throw new Error("Production cluster-count transform could not find the expected marker markup.");
-  return source.replace(marker, "<span aria-hidden=\"true\"></span>");
 }
 
 function jsonLd(value) {
@@ -128,10 +124,10 @@ function resourceRecord(resource) {
     ? `<div><dt>Phone</dt><dd>${phoneMarkup(resource.phone)}</dd></div>`
     : "";
   const contactOnly = isContactOnly(resource);
-  const maps = !resource.serviceAccess && resource.kind === "direct" && hasMapCoordinates(resource)
+  const maps = !resource.serviceAccess && resource.kind === "direct" && isMappableSite(resource)
     ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(resource.name)}&amp;ll=${encodeURIComponent(coordinate)}" rel="noopener noreferrer">Apple Maps</a>`
     : "";
-  const globeLink = hasMapCoordinates(resource) ? `<a href="/#resource=${encodeURIComponent(resource.id)}">Show on the globe</a>` : "";
+  const globeLink = isMappableSite(resource) ? `<a href="/#resource=${encodeURIComponent(resource.id)}">Show on the globe</a>` : "";
   const contactFacts = contactOnly ? `<div><dt>Coverage details</dt><dd>${escapeHtml(resource.coverageNote)}</dd></div><div><dt>Eligibility</dt><dd>${escapeHtml(resource.eligibility)}</dd></div>${resource.phone ? `<div><dt>Phone dialing scope</dt><dd>${escapeHtml(resource.phoneAccess)}</dd></div>` : ""}` : "";
   const addressLabel = resource.serviceAccess ? "Service locations" : resource.kind === "direct" ? "Address" : "Coverage";
   return `<article class="directory-record" id="${escapeHtml(resource.id)}">
@@ -328,8 +324,8 @@ function resourcePage(resource) {
   const contactOnly = isContactOnly(resource);
   const direct = resource.kind === "direct";
   const phone = `<div><dt>Phone</dt><dd>${resource.phone ? phoneMarkup(resource.phone) : "Not listed in this snapshot. Check the official source for contact details."}</dd></div>`;
-  const mapLinks = !resource.serviceAccess && direct && hasMapCoordinates(resource) ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(resource.name)}&amp;ll=${encodeURIComponent(coordinate)}" rel="noopener noreferrer">Apple Maps</a><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(coordinate)}" rel="noopener noreferrer">Google Maps</a>` : "";
-  const globeLink = hasMapCoordinates(resource) ? `<a href="/#resource=${encodeURIComponent(resource.id)}">Show on interactive globe</a>` : "";
+  const mapLinks = !resource.serviceAccess && direct && isMappableSite(resource) ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(resource.name)}&amp;ll=${encodeURIComponent(coordinate)}" rel="noopener noreferrer">Apple Maps</a><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(coordinate)}" rel="noopener noreferrer">Google Maps</a>` : "";
+  const globeLink = isMappableSite(resource) ? `<a href="/#resource=${encodeURIComponent(resource.id)}">Show on interactive globe</a>` : "";
   const accessLink = contactOnly && resource.accessUrl ? `<a href="${escapeHtml(resource.accessUrl)}" rel="noopener noreferrer">Get help online</a>` : "";
   const correctionLink = platformStatus.publicCorrectionLinksEnabled
     ? `<a href="/corrections?resourceId=${encodeURIComponent(resource.id)}">Report a correction</a>` : "";
@@ -429,7 +425,6 @@ await writeFile("dist/index.html", builtIndex);
 const builtJsFiles = (await walkFiles("dist/src")).filter((path) => extname(path) === ".js");
 for (const path of builtJsFiles) {
   let source = await readFile(path, "utf8");
-  if (path.endsWith(join("src", "app.js"))) source = stripClusterCountMarkup(source);
   await writeFile(path, versionThreeReferences(versionModuleImports(source, release), three));
 }
 
@@ -596,6 +591,13 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
 await writeFile("dist/sitemap.xml", sitemap);
 
 await mkdir("dist/vendor", { recursive: true });
+// Import the satellite viewer only on demand. Keep code and styles same-origin.
+const leaflet = await minify(await readFile("node_modules/leaflet/dist/leaflet-src.esm.js", "utf8"), {
+  module: true, format: { comments: /@preserve/ }
+});
+await writeFile("dist/vendor/leaflet-1.9.4.js", leaflet.code);
+await cp("node_modules/leaflet/dist/leaflet.css", "dist/vendor/leaflet-1.9.4.css");
+await cp("node_modules/leaflet/LICENSE", "dist/vendor/leaflet-LICENSE.txt");
 await writeFile(`dist/vendor/${three.moduleName}`, three.moduleSource);
 await writeFile(`dist/vendor/${three.coreName}`, three.coreSource);
 // Keep the currently public URLs usable for an older cached app during rollout.

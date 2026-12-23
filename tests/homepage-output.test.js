@@ -15,7 +15,7 @@ const markup = '<span data-qa-injection="true">Forged assistance</span>';
 function renderer(record) {
   const panel = { contains: () => false, style: { setProperty() {} } };
   const context = vm.createContext({
-    categories, escapeHtml, safeExternalUrl, phoneMarkup,
+    categories, escapeHtml, safeExternalUrl, phoneMarkup, isMappableSite: () => true,
     state: { selectedId: null, savedIds: new Set(), filtered: [record], inspectorOpen: true, userLocation: null },
     allTypes: resource => [resource.category], isContactOnly: () => false, isExactServiceSite: () => true,
     freeAccessLabel: () => "Free", freeAccessModels: {}, formatResourcePlace: resource => resource.city,
@@ -69,10 +69,10 @@ test("escaped attributes preserve punctuation and cannot create new attributes",
 test("globe pins, grouped listings and geographic readouts escape catalog data", () => {
   const record = { ...original, id: 'quoted" data-qa-injection="true', name: markup, city: markup, country: markup };
   const layer = { querySelectorAll: () => [] }, tray = {}, readout = {};
-  const state = { filtered: [record], clusterIds: [record.id], selectedId: null, zoom: 1, targetZoom: 1, targetLon: null, velocityLon: 0, velocityLat: 0, focusPoint: true };
+  const state = { filtered: [record], mapSites: [record], clusterIds: [record.id], selectedId: null, zoom: 1, targetZoom: 1, targetLon: null, velocityLon: 0, velocityLat: 0, focusPoint: true };
   const context = vm.createContext({
     state, categories, escapeHtml, formatResourcePlace: resource => resource.city,
-    selectedResource: () => record, kindLabel: () => "Service location", isExactServiceSite: () => true, hasMapCoordinates: () => true,
+    selectedResource: () => record, kindLabel: () => "Service location", isMappableSite: () => true, isExactServiceSite: () => true, hasMapCoordinates: () => true,
     icon: { close: "", arrow: "" }, performance: { now: () => 1000 },
     globeServicePoints: null, globeStageElement: null, globePinLayerElement: layer, globeReadoutElement: readout,
     globeLastPinUpdate: 0, globeLastReadoutUpdate: 0, pinSignature: "", earthDetailTextureReady: false,

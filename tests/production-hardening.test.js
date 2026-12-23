@@ -1,4 +1,4 @@
-import { hasMapCoordinates } from "../src/utils/resource-location.js";
+import { isMappableSite } from "../src/utils/map-precision.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -46,10 +46,10 @@ test("built bootstrap installs release-versioned finder, presentation, and acces
   assert.match(bootstrap, /installAccessibility\(\)/);
 });
 
-test("production app output cannot render numeric cluster badges", async () => {
+test("group counts are visible and announced exactly once", async () => {
   const app = await text("dist/src/app.js");
   assert.doesNotMatch(app, /<span><b>\$\{cluster\.members\.length\}<\/b><\/span>/);
-  assert.match(app, /<span aria-hidden="true"><\/span>/);
+  assert.ok(app.includes('<span aria-hidden="true"><b>${cluster.members.length.toLocaleString()}</b></span>'));
   assert.match(app, /aria-label="Explore \$\{cluster\.members\.length\} grouped listings"/);
 });
 
@@ -93,7 +93,9 @@ test("every reviewed resource gets an indexable service detail page", async () =
   assert.match(html, new RegExp(`<h1>${sample.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h1>`));
   assert.match(html, /"@type":"Service"/);
   assert.match(html, /Visit original source/);
-  assert.match(html, /Show on interactive globe/);
+  assert.equal(html.includes("Show on interactive globe"), isMappableSite(sample));
+  const mapped = resources.find(isMappableSite);
+  assert.match(await text(`dist/service/${mapped.id}/index.html`), /Show on interactive globe/);
 
   const serviceDirectories = await readdir("dist/service");
   const reviewedNoticeIds = ["breakthrough-daytime-support", "father-joes-day-center"];
@@ -117,7 +119,7 @@ test("sitemap includes need pages and individual service pages", async () => {
 
 test("compact map index contains only lightweight globe fields", async () => {
   const data = JSON.parse(await text("dist/data/map-index.json"));
-  const mapped = resources.filter(hasMapCoordinates);
+  const mapped = resources.filter(isMappableSite);
   assert.equal(data.resourceCount, mapped.length);
   assert.equal(data.resources.length, mapped.length);
   assert.deepEqual(data.resources.map(record => record.id), mapped.map(record => record.id));

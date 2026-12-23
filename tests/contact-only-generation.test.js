@@ -14,7 +14,9 @@ const { serviceAccess: originalAccess, ...base } = resources.find(resource => re
 const mapped = [1, 2, 3].map(number => ({
   ...base, id: `fixture-mapped-${number}`, name: `Reviewed service ${number}`,
   city: "Boston", country: "United States", address: `${number} Main St, MA 02101`,
-  lat: 42.36 + number / 100, lng: -71.05, category: "food", secondaryCategories: [],
+  datasetId: "massachusetts-wic-locations", sourceRecordId: String(number),
+  sourceUrl: "https://www.mass.gov/", verificationMethod: "source-record", locationPrecision: "exact",
+  lat: 42.3601 + number / 100, lng: -71.05, category: "food", secondaryCategories: [],
   collectionStatus: undefined
 }));
 const contact = (id, fields) => ({

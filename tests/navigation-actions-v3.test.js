@@ -1,3 +1,4 @@
+import { isMappableSite } from "../src/utils/map-precision.js";
 import { SEARCH_CATALOG_SCHEMA } from "../public/catalog-request.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -56,7 +57,7 @@ test("service pages make contact and a safe service choice immediate while prese
   } else assert.match(next, /class="is-map is-directions"[^>]+google\.com\/maps\/dir\/\?api=1&amp;destination=/);
   assert.doesNotMatch(next, /maps\.apple\.com\/\?daddr=/);
   assert.match(next, /class="is-primary"[^>]*>[\s\S]*?<strong>Official source<\/strong>/);
-  assert.match(next, /href="\/#resource=/);
+  assert.equal(next.includes('href="/#resource='), isMappableSite(resource));
 });
 
 test("resource-finder service pages do not promise directions and explain their non-walk-in status", async () => {

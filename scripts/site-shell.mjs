@@ -17,6 +17,6 @@ export function siteHeader(path) {
   return `${path === "/" ? '<span id="top" class="page-start" tabindex="-1"></span>' : ""}<header class="rwn-site-header"><div class="rwn-site-header__inner">
     <a class="rwn-site-brand" href="/"><img src="/brand/rwn-logo-192.png" alt="" width="44" height="44" /><span><strong>Real World Needs</strong><small>${label('Essential services directory', 'Directorio de servicios esenciales')}</small></span></a>
     <nav class="rwn-site-nav" aria-label="Primary navigation">${links}</nav>
-    <div class="rwn-site-tools"><!--rwn-language-control--><details class="rwn-page-menu"><summary aria-label="Navigation menu">${label('Menu', 'Menú')}</summary><nav aria-label="Mobile navigation">${links}</nav></details></div>
+    <div class="rwn-site-tools"><!--rwn-language-control--><details class="rwn-page-menu"><summary aria-label="Navigation menu"><span class="rwn-menu-icon" aria-hidden="true"></span>${label('Menu', 'Menú')}</summary><nav aria-label="Mobile navigation">${links}</nav></details></div>
   </div></header>`;
 }

@@ -1,3 +1,4 @@
+import { isMappableSite } from "./map-precision.js";
 import { hasMapCoordinates } from "./resource-location.js";
 import { resourceTypes } from "../data/resources.js";
 import { normalizeSearch as normalizedText, resourceSearchScore } from "./search.js";
@@ -100,6 +101,9 @@ export function isExactServiceSite(resource) {
 
 export function resourceDistanceKm(userLocation, resource) {
   if (!userLocation || !isExactServiceSite(resource)) return null;
+  // Location sorting can also receive fresh, short-lived USDA results. They
+  // are outside the reviewed catalog and are never pinned to the map.
+  if (resource.datasetId && resource.verificationMethod !== "live-official-feed" && !isMappableSite(resource)) return null;
   return distanceKm(userLocation.lat, userLocation.lng, resource.lat, resource.lng);
 }
 

@@ -1,5 +1,6 @@
+import { isMappableSite } from "../src/utils/map-precision.js";
 import { serviceActions } from "../src/utils/service-access.js";
-import { isContactOnly, hasMapCoordinates, contactOnlyNotice } from "../src/utils/resource-location.js";
+import { isContactOnly, contactOnlyNotice } from "../src/utils/resource-location.js";
 import { phoneLinks } from "../src/utils/phone.js";
 import { sourceClosureNotice } from "../src/utils/source-status.js";
 
@@ -57,7 +58,7 @@ export function serviceContactMarkup(resource) {
   for (const action of serviceChoices ? [] : actions) {
     locations.push(`<a class="${action.kind === "directions" ? "is-map is-directions" : "is-access-details"}" href="${escapeHtml(action.href)}" rel="noopener noreferrer">${escapeHtml(action.label)}<span class="service-contact-link-note">${escapeHtml(action.address || "Official access details")}</span></a>`);
   }
-  if (hasMapCoordinates(resource)) locations.push(`<a href="/#resource=${encodeURIComponent(resource.id)}">Interactive map<span class="service-contact-link-note">View on RWN</span></a>`);
+  if (isMappableSite(resource)) locations.push(`<a href="/#resource=${encodeURIComponent(resource.id)}">Interactive map<span class="service-contact-link-note">View on RWN</span></a>`);
   const priority = phones.length ? "phone" : contactOnly && resource.accessUrl ? "online" : providerUrl ? "provider" : "source";
   return `<nav class="service-next-steps" aria-labelledby="service-contact-heading" data-contact-priority="${priority}"><div class="service-contact-intro"><span>Your next step</span><h2 id="service-contact-heading">${heading}</h2>${context}${phoneContext}</div><div class="service-contact-actions"><div class="service-contact-buttons">${links.join("")}</div>${locations.length ? `<div class="service-location-actions">${locations.join("")}</div>` : ""}</div></nav>`;
 }

@@ -101,6 +101,7 @@ function inspectorFixture({ clipboard, execCommand = () => true, share } = {}) {
     window: { innerWidth: 1440, innerHeight: 1000, location: { href: "https://www.realworldneeds.org/" } },
     categories: { food: { color: "blue" } }, icon: {}, freeAccessModels: {}, reduceMotion: true,
     selectedResource: () => state.filtered.find((record) => record.id === state.selectedId),
+    isMappableSite: (record) => record.exact !== false,
     isExactServiceSite: (record) => record.exact !== false,
     freeAccessLabel: () => "Free", formatResourcePlace: () => "Test city", sourceClosureMarkup: () => "",
     serviceLayerTags: () => "", availabilityInstructions: () => "", kindLabel: () => "Service location",

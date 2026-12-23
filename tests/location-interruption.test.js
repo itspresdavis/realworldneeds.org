@@ -33,6 +33,7 @@ function fixture({ country = "United Kingdom", geometry = () => Promise.resolve(
     addEventListener: (_, callback) => { button.click = callback; },
   };
   const state = { userLocation: null, filtered: [{ id: "test-site", name: "Test site" }], liveResources: [] };
+  state.mapSites = state.filtered;
   const context = vm.createContext({
     state, liveSourceController: null, locationRequestGeneration: 0, AbortController,
     document: { getElementById: (id) => id === "locateMe" ? button : null },

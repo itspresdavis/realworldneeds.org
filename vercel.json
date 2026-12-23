@@ -153,7 +153,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; connect-src 'self' https://services1.arcgis.com; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; manifest-src 'self'; media-src 'none'; object-src 'none'; script-src 'self' 'sha256-gNeN2rNq+ZHpN3+zV8eujw2DZ/nzkucckv90GHIEfG0='; style-src 'self' 'unsafe-inline'; worker-src 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'self'; connect-src 'self' https://services1.arcgis.com; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data: https://tiles.maps.eox.at https://data.geopf.fr https://imagery.nationalmap.gov https://basemap.nationalmap.gov; manifest-src 'self'; media-src 'none'; object-src 'none'; script-src 'self' 'sha256-gNeN2rNq+ZHpN3+zV8eujw2DZ/nzkucckv90GHIEfG0='; style-src 'self' 'unsafe-inline'; worker-src 'self'; upgrade-insecure-requests"
         },
         {
           "key": "Permissions-Policy",

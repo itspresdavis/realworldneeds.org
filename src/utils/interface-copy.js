@@ -5,6 +5,12 @@ import { editorialCopy } from './editorial-copy.js';
 export const interfaceCopy = Object.freeze([
   ...Object.values(messages),
   ...editorialCopy,
+  ['Satellite', 'Satélite'], ['Satellite view', 'Vista satelital'], ['View map', 'Ver mapa'],
+  ['Service map', 'Mapa de servicios'], ['Grouped locations', 'Lugares agrupados'],
+  ['View group on satellite map', 'Ver grupo en el mapa satelital'],
+  ['No confirmed map pins', 'Sin ubicaciones confirmadas'],
+  ['Matching listings have no map location. Read their coverage and contact details in the results below.', 'Consulta la cobertura y los datos de contacto de los servicios en los resultados.'],
+  ['Published site', 'Lugar indicado'], ['View on satellite map', 'Ver en el mapa satelital'],
   ['City, region or postal code', 'Ciudad, región o código postal'], ['Back to search', 'Volver a buscar'],
   ['Listing type', 'Tipo de ficha'], ['All listings', 'Todas las fichas'],
   ['No eligibility listed', 'Sin requisitos indicados'], ['Help finders', 'Buscadores de ayuda'],

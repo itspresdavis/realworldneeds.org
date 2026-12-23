@@ -24,15 +24,15 @@ document.addEventListener("keydown", event => {
   event.preventDefault();
   closeMenu();
 });
-document.addEventListener("click", ({target}) => {
-  if (!menu?.open) return;
-  if (!menu.contains(target)) closeMenu();
-  else if (target.closest?.("a[href]")) menu.removeAttribute("open");
+document.addEventListener("click", ({ target }) => {
+  if (menu?.open && (!menu.contains(target) || target.closest?.("a[href]"))) closeMenu();
 });
-menu?.addEventListener("focusout", ({target, relatedTarget}) => {
+header?.addEventListener("focusout", ({ target, relatedTarget }) => {
   if (relatedTarget) {
     if (menu.open && !menu.contains(relatedTarget) && !hidden()) menu.removeAttribute("open");
-  } else if (isControl(target) && document.hasFocus() && document.activeElement === document.body && hidden()) repairFocus();
+  } else if (document.hasFocus() && document.activeElement === document.body) {
+    if ((isControl(target) && hidden()) || (target.matches(".rwn-site-nav a") && !target.offsetWidth)) repairFocus();
+  }
 });
 window.addEventListener("resize", () => {
   if (menu && (menu.open || ownsFocus()) && hidden()) closeMenu();

@@ -1,3 +1,4 @@
+import { isMappableSite } from "../src/utils/map-precision.js";
 import { beforeYouGoFacts, serviceActions, serviceAccessSummary, serviceAccessNotice } from "../src/utils/service-access.js";
 import { getLocale, t } from "../src/utils/localization.js";
 import { escapeHtml, safeExternalUrl } from "../src/utils/html.js";
@@ -73,14 +74,14 @@ test("finder direct actions and inspector use the same safe targets and preserve
     const resource = fixture(phone);
     const article = new Element();
     article.querySelector = () => ({ dataset: { resourceId: resource.id }, replaceWith() {} });
-    const context = vm.createContext({ beforeYouGoFacts, getLocale, t, serviceActions, serviceAccessSummary, serviceAccessNotice, isContactOnly, hasMapCoordinates, contactOnlyNotice, document, phoneLinks, navigator: { userAgent: "" }, resourceById: new Map([[resource.id, resource]]) });
+    const context = vm.createContext({ isMappableSite, beforeYouGoFacts, getLocale, t, serviceActions, serviceAccessSummary, serviceAccessNotice, isContactOnly, hasMapCoordinates, contactOnlyNotice, document, phoneLinks, navigator: { userAgent: "" }, resourceById: new Map([[resource.id, resource]]) });
     const body = actions.slice(actions.indexOf("function createAction("), actions.indexOf("\nfunction enhanceResults("));
     vm.runInContext(`${body}\nenhanceCard(article);`, Object.assign(context, { article }));
     assert.deepEqual(domTargets(article), expected);
     vm.runInContext("enhanceCard(article)", context);
     assert.deepEqual(domTargets(article), expected, "repeated enhancement must not duplicate call links");
     const panel = new Element();
-    const inspector = vm.createContext({ serviceActions, serviceAccessSummary, serviceAccessNotice, isContactOnly, hasMapCoordinates, contactOnlyNotice, escapeHtml, safeExternalUrl,
+    const inspector = vm.createContext({ isMappableSite, serviceActions, serviceAccessSummary, serviceAccessNotice, isContactOnly, hasMapCoordinates, contactOnlyNotice, escapeHtml, safeExternalUrl,
       phoneMarkup, document: { getElementById: (id) => id === "resourcePanel" ? panel : null, querySelector: () => null },
       selectedResource: () => resource, state: { inspectorOpen: true, savedIds: new Set(), filtered: [resource] },
       categories: { food: {} }, isExactServiceSite: () => false, freeAccessModels: {}, freeAccessLabel: () => "Free",

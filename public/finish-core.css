@@ -48,182 +48,288 @@ html { accent-color: var(--ui-green); }
   .rwn-site-header {
     container: masthead / inline-size;
     color: var(--ui-ink);
-    border-bottom-color: #102f421a;
-    box-shadow: 0 1px 0 #0b263b05, 0 5px 22px #0b263b05;
+    border-bottom-color: var(--ui-line);
   }
   .rwn-site-header__inner, .rwn-site-footer__inner {
     width: min(var(--ui-max), 100% - 2 * var(--ui-gutter));
   }
-  .rwn-site-header__inner { position: relative; min-height: 5.1rem; gap: clamp(1.25rem, 2.2vw, 2.5rem); }
-  .rwn-site-header .rwn-site-brand { color: var(--ui-ink); gap: .75rem; }
-  .rwn-site-brand img { width: 3.25rem; height: 3.25rem; }
-  .rwn-site-brand strong { font-size: 1.4rem; line-height: 1.1; letter-spacing: -.045em; font-weight: 790; }
-  .rwn-site-brand small { margin-top: .22rem; font-size: .845rem; color: var(--ui-muted); font-weight: 475; }
-  .rwn-site-header .rwn-site-nav { gap: clamp(1.15rem, 2.35vw, 2.3rem); }
-  .rwn-site-header .rwn-site-nav a {
+  .rwn-site-header__inner {
     position: relative;
-    font: 680 clamp(.94rem, 1.14vw, 1.06rem)/1.25 var(--ui-font);
-    letter-spacing: -.018em;
+    min-height: 4.75rem;
+    gap: clamp(1.25rem, 2.35cqi, 2.5rem);
+  }
+  .rwn-site-header .rwn-site-brand {
+    min-height: 44px;
+    gap: .65rem;
     color: var(--ui-ink);
   }
-  .rwn-site-header .rwn-site-nav a:is(:hover,[aria-current]) { text-decoration: none; }
+  .rwn-site-brand img { width: 2.95rem; height: 2.95rem; flex: none; }
+  .rwn-site-brand strong {
+    font-size: 1.31rem;
+    line-height: 1.1;
+    letter-spacing: -.035em;
+    font-weight: 740;
+  }
+  .rwn-site-brand small {
+    margin-top: .2rem;
+    font-size: .81rem;
+    color: var(--ui-muted);
+    font-weight: 460;
+  }
+  .rwn-site-header .rwn-site-nav { gap: clamp(1.25rem, 2.2cqi, 2.25rem); }
+  .rwn-site-header .rwn-site-nav a {
+    position: relative;
+    font: 580 clamp(.94rem, 1.12cqi, 1rem)/1.3 var(--ui-font);
+    letter-spacing: -.015em;
+    color: var(--ui-ink);
+  }
+  .rwn-site-header .rwn-site-nav a:is(:hover,[aria-current]) {
+    color: var(--ui-green);
+    text-decoration: none;
+  }
   .rwn-site-header .rwn-site-nav a::after {
     content: "";
     position: absolute;
-    inset: auto 0 .2rem;
-    height: 3px;
-    border-radius: 2px;
-    background: #00a678;
+    inset: auto 0 .23rem;
+    height: 2px;
+    background: var(--ui-green);
     transform: scaleX(0);
     transform-origin: left;
   }
   .rwn-site-header .rwn-site-nav a:is(:hover,:focus-visible,[aria-current])::after {
     transform: scaleX(1);
   }
-  .rwn-site-tools { gap: .55rem; }
+  .rwn-site-header .rwn-site-nav a:not([aria-current])::after { opacity: .45; }
+  .rwn-site-tools { gap: .6rem; }
   .rwn-site-tools::before {
     content: "";
     width: 1px;
-    height: 1.6rem;
-    margin-right: .55rem;
-    background: #c8d6dd;
+    height: 1.35rem;
+    margin-right: .45rem;
+    background: var(--ui-line);
   }
   .rwn-language-bar select {
     background-color: transparent;
-    padding-inline: .3rem;
-    font: 520 .95rem var(--ui-font);
-    width: 5.9rem;
-    border-radius: .65rem;
-    color: #233e51;
+    padding-inline: .35rem;
+    font: 520 .935rem var(--ui-font);
+    width: 5.8rem;
+    border-radius: .35rem;
+    color: var(--ui-ink);
   }
-  .rwn-language-info summary { color: var(--ui-muted); border-radius: 2rem; }
-  .rwn-language-info summary span { width: max(17px, 1.05rem); height: max(17px, 1.05rem); line-height: 1; font-weight: 700; border-color: #688493; }
+  .rwn-language-info summary { color: var(--ui-muted); border-radius: .35rem; width: 2.25rem; }
+  .rwn-language-info summary span {
+    width: max(17px, 1.05rem);
+    height: max(17px, 1.05rem);
+    line-height: 1;
+    font-weight: 650;
+    border-color: currentColor;
+  }
   .rwn-language-bar :is(select, summary):hover { background-color: var(--ui-mist); }
-  /* Anchor both disclosures to the entire header, including wrapped lines.
-     Their contents scroll independently on short and landscape screens. */
+  /* Place disclosures below the full header, even when the brand wraps.
+     Each panel has its own scrollport on short screens. */
   .rwn-site-header :is(.rwn-page-menu, .rwn-language-info) { position: static; }
   .rwn-site-header .rwn-language-info p, .rwn-site-header .rwn-page-menu nav {
     position: absolute;
-    top: calc(100% + .25rem);
+    top: 100%;
     right: 0;
     width: min(21rem, 100%);
-    max-height: calc(100vh - 100% - .75rem);
-    max-height: calc(100dvh - 100% - .75rem);
+    max-height: calc(100vh - 100% - .5rem);
+    max-height: calc(100dvh - 100% - .5rem);
     margin: 0;
     overflow: auto;
     overscroll-behavior: contain;
     scroll-padding-block: .5rem;
+    scrollbar-width: thin;
     overflow-wrap: anywhere;
   }
   .rwn-language-info p, .rwn-site-header .rwn-page-menu nav {
     font-family: var(--ui-font);
     color: var(--ui-muted);
-    border-radius: 1rem;
+    border-radius: 0 0 .6rem .6rem;
     border-color: var(--ui-line);
-    box-shadow: 0 8px 18px #00233c0d, 0 20px 52px #00233c21;
+    box-shadow: 0 12px 28px #0b263b14;
   }
   .rwn-site-header .rwn-page-menu > summary {
-    font: 650 .875rem var(--ui-font);
+    min-width: 44px;
+    font: 600 .94rem var(--ui-font);
     color: var(--ui-ink);
-    border-color: var(--ui-line);
-    border-radius: .75rem;
-    gap: .52rem;
+    padding-inline: .6rem;
+    border: 0;
+    border-radius: .35rem;
+    gap: .55rem;
   }
-  .rwn-site-header .rwn-page-menu > summary::before {
-    content: "";
-    height: 6px;
-    width: .9rem;
-    border-block: 1.75px solid;
-    box-sizing: content-box;
-  }
+  .rwn-site-header .rwn-page-menu > summary:hover,
   .rwn-site-header .rwn-page-menu[open] > summary {
-    background: var(--ui-ink);
-    border-color: var(--ui-ink);
-    color: white;
+    background: var(--ui-mist);
+    color: var(--ui-ink);
   }
+  .rwn-menu-icon {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  }
+  [open] > summary .rwn-menu-icon { background: none; }
+  .rwn-menu-icon::before, .rwn-menu-icon::after {
+    content: "";
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    transform: translateY(-.375rem);
+  }
+  .rwn-menu-icon::after { transform: translateY(.375rem); }
+  [open] > summary .rwn-menu-icon::before { transform: rotate(45deg); }
+  [open] > summary .rwn-menu-icon::after { transform: rotate(-45deg); }
+  .rwn-site-header .rwn-page-menu nav { padding: .45rem .9rem; }
   .rwn-site-header .rwn-page-menu nav a {
     color: var(--ui-ink);
-    font: 620 1rem var(--ui-font);
-    border-radius: .65rem;
+    font: 550 1rem/1.35 var(--ui-font);
+    padding: .75rem .4rem;
+    gap: .65rem;
+    justify-content: space-between;
   }
-  .rwn-site-header .rwn-page-menu nav a:is(:hover,[aria-current]) {
-    color: #006349;
-    background: #e4f8f1;
-    text-decoration: none;
+  .rwn-site-header .rwn-page-menu nav a + a { border-top: 1px solid var(--ui-line); }
+  .rwn-site-header .rwn-page-menu nav a::after {
+    content: "";
+    flex: none;
+    width: .48rem;
+    height: .48rem;
+    color: var(--ui-muted);
+    border-top: 1.5px solid;
+    border-right: 1.5px solid;
+    transform: rotate(45deg);
+  }
+  .rwn-site-header .rwn-page-menu nav a:is(:hover,:focus-visible,[aria-current]) {
+    color: var(--ui-green);
+    background: transparent;
+    text-decoration: underline 2px;
+    text-underline-offset: .3em;
   }
   .rwn-site-header :is(a,select,summary):focus-visible {
     outline: 3px solid var(--ui-green);
-    border-radius: .4rem;
+    border-radius: .25rem;
   }
   .rwn-site-footer {
     border: 0;
-    background: radial-gradient(ellipse at 0 100%, #0a3844, transparent 57%), #071f30;
+    background: #071f30;
     padding-block: clamp(2.5rem, 5vw, 4.75rem);
   }
   .rwn-site-footer__inner { gap: clamp(1.5rem, 3.2vw, 3.75rem); }
-  .rwn-site-footer strong { font-size: 1.04rem; letter-spacing: -.02em; }
+  .rwn-site-footer strong { font-size: 1rem; letter-spacing: -.01em; font-weight: 650; }
   .rwn-site-footer .rwn-site-footer__brand a {
-    color: white;
-    font-size: 1.45rem;
-    font-weight: 760;
     min-height: 44px;
+    align-items: flex-start;
     padding-top: 0;
+  }
+  .rwn-site-footer__brand strong {
+    font-size: 1.31rem;
     line-height: 1.1;
-    letter-spacing: -.04em;
+    letter-spacing: -.035em;
+    font-weight: 740;
   }
   .rwn-site-footer .rwn-site-footer__brand p { color: #adcad7; }
-  .rwn-site-footer nav :is(a,button) { font: 480 .94rem/1.45 var(--ui-font); color: #d2e6ed; }
-  .rwn-site-footer :is(a, button):hover { color: #8bf0d2; }
+  .rwn-site-footer nav :is(a,button) { font: 450 .94rem/1.45 var(--ui-font); color: #d2e6ed; }
+  .rwn-site-footer :is(a, button):hover { color: white; text-underline-offset: .35em; }
 }
-/* Use the actual text size when the reader has enlarged fonts independently of zoom. */
+/* Use the reader's text size for breakpoints, including text-only zoom. */
 @container masthead (width <= 76em) {
-  .rwn-site-header__inner { width: calc(100% - 3rem); }
-  .rwn-site-header__inner:lang(es) { gap: 1rem; }
-  .rwn-site-header .rwn-site-nav { gap: 1.3rem; }
-  .rwn-site-header:lang(es) .rwn-site-nav { gap: 1.1rem; }
+  .rwn-site-header__inner { width: calc(100% - 3rem); gap: 1.25rem; }
+  .rwn-site-header .rwn-site-nav { gap: 1.25rem; }
 }
 @container masthead (width <= 68em) {
   .rwn-site-header .rwn-site-brand { min-width: 0; flex-shrink: 1; }
-  .rwn-site-header .rwn-site-nav { display: none; }
-  .rwn-site-header .rwn-site-tools { margin-left: auto; flex-shrink: 0; }
+  /* Keep the directory in one-tap reach alongside the full menu. */
+  .rwn-site-header .rwn-site-nav { display: contents; }
+  .rwn-site-header .rwn-site-nav a:not([href="/directory"]) { display: none; }
+  .rwn-site-header .rwn-site-nav a[href="/directory"] { margin-left: auto; }
+  .rwn-site-header .rwn-site-tools { margin-left: 0; flex-shrink: 0; }
   .rwn-site-header .rwn-page-menu { display: block; }
   .rwn-site-tools::before { display: none; }
-  .rwn-site-header__inner { min-height: 4.6rem; }
-  .rwn-site-brand strong { font-size: 1.18rem; }
-  .rwn-site-brand img { width: 2.75rem; height: 2.75rem; }
+  .rwn-site-header__inner { min-height: 4.25rem; }
+  .rwn-site-brand strong { font-size: 1.15rem; }
+  .rwn-site-brand img { width: 2.65rem; height: 2.65rem; }
 }
 @container masthead (width <= 40em) {
-  .rwn-site-header__inner, .rwn-site-header__inner:lang(es) { width: calc(100% - 1.75rem); gap: .375rem; min-height: 4.35rem; }
+  .rwn-site-header__inner { width: calc(100% - 2rem); gap: .7rem; min-height: 4rem; }
   .rwn-site-header .rwn-site-brand { gap: .45rem; }
   .rwn-site-brand img { width: 2.35rem; height: 2.35rem; }
   .rwn-site-brand strong { font-size: 1rem; max-width: none; }
   .rwn-site-brand small { display: none; }
-  .rwn-language-bar select { width: 4.95rem; font-size: .835rem; padding-inline: .1rem; }
+  .rwn-site-header .rwn-site-nav a { font-size: .915rem; }
+  .rwn-language-bar select { width: 5.2rem; font-size: .875rem; padding-inline: .1rem; }
   .rwn-site-tools { gap: .25rem; }
-  .rwn-language-info summary { width: 32px; }
+  .rwn-language-info summary { width: max(32px, 1.9rem); }
 }
-@container masthead (width <= 27em) {
-  .rwn-site-brand strong { max-width: 6.2rem; }
-}
-@container masthead (width <= 23em) {
-  .rwn-site-header .rwn-page-menu > summary { min-width: 60px; padding-inline: .45rem; }
-  .rwn-site-header .rwn-page-menu > summary::before { display: none; }
-  .rwn-site-brand img { width: 1.9rem; height: 1.9rem; }
-  .rwn-site-brand strong { font-size: .875rem; }
-  .rwn-site-header__inner, .rwn-site-header__inner:lang(es) { width: calc(100% - 1rem); }
-  .rwn-language-bar select { width: 4.6rem; }
+@container masthead (width <= 30em) {
+  .rwn-site-header .rwn-page-menu > summary { padding-inline: .25rem; }
+  .rwn-site-header .rwn-page-menu summary [data-rwn-label] { display: none; }
+  .rwn-site-header .rwn-page-menu nav { width: 100%; }
+  .rwn-site-header .rwn-site-nav a { font-size: .885rem; }
   .rwn-site-tools { gap: .1rem; }
 }
+@container masthead (width <= 26em) {
+  .rwn-site-brand strong { max-width: 6.25rem; }
+  /* The native select still owns pointer, keyboard and screen-reader input. */
+  .rwn-language-bar label { position: relative; min-height: 44px; width: max(44px, 2.8rem); }
+  .rwn-language-bar label::before {
+    content: "EN" / "";
+    font: 620 .84rem var(--ui-font);
+    padding-inline-start: .3rem;
+  }
+  .rwn-language-bar label:lang(es)::before { content: "ES" / ""; }
+  .rwn-language-bar label::after {
+    content: "";
+    width: .4rem;
+    height: .4rem;
+    margin: -.18rem 0 0 .42rem;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+    transform: rotate(45deg);
+  }
+  .rwn-language-bar label select { position: absolute; inset: 0; width: 100%; opacity: 0; }
+  .rwn-language-bar label:focus-within { outline: 3px solid var(--ui-green); border-radius: .25rem; }
+}
+@container masthead (width <= 23.5em) {
+  .rwn-site-header__inner { width: calc(100% - 1.5rem); gap: .5rem; }
+  .rwn-site-header .rwn-site-brand { gap: .32rem; }
+  .rwn-site-brand img { width: 2rem; height: 2rem; }
+  .rwn-site-brand strong { font-size: .9rem; }
+  .rwn-site-header .rwn-site-nav a { font-size: .83rem; }
+}
+@container masthead (width < 21.25em) {
+  .rwn-site-header__inner { width: calc(100% - 1rem); gap: .2rem; }
+  .rwn-site-brand img { width: 1.8rem; height: 1.8rem; }
+  .rwn-site-brand strong { font-size: .86rem; }
+  .rwn-language-info summary { width: max(28px, 1.7rem); }
+  .rwn-site-tools { gap: 0; }
+}
 @container masthead (width < 19em) {
-  .rwn-site-header .rwn-site-header__inner { flex-wrap: wrap; width: calc(100% - 1rem); }
+  .rwn-site-header__inner { flex-wrap: wrap; width: calc(100% - 1.25rem); gap: .2rem; padding-block: .25rem; }
   .rwn-site-header .rwn-site-brand { width: 100%; }
   .rwn-site-header .rwn-site-brand strong { max-width: none; }
+  .rwn-site-header .rwn-site-nav a[href="/directory"] { margin-left: 0; }
+  .rwn-site-header .rwn-site-tools { margin-left: auto; }
+}
+@container masthead (width < 13em) {
+  .rwn-site-header .rwn-site-nav { display: none; }
   .rwn-site-header .rwn-site-tools { width: 100%; justify-content: space-between; }
-  .rwn-site-header .rwn-page-menu { margin-left: auto; }
-  .rwn-site-header .rwn-page-menu > summary::before { display: none; }
-  .rwn-site-header .rwn-page-menu > summary { padding-inline: .3em; }
-  .rwn-site-header .rwn-language-bar, .rwn-site-header .rwn-language-bar label { min-width: 0; }
-  .rwn-site-header .rwn-language-bar select { width: 4.6rem; min-width: 0; font-size: .79rem; }
+  .rwn-site-header .rwn-page-menu > summary { padding-block: .25rem; }
+  /* At high text zoom in short viewports keep the language and menu
+     triggers in the same row as the logo. Preserve its accessible name. */
+  @media (max-height: 22rem) {
+    .rwn-site-header__inner { min-height: 0; }
+    .rwn-site-header .rwn-site-brand { width: auto; }
+    .rwn-site-header .rwn-site-brand > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .rwn-site-header .rwn-site-tools { width: auto; }
+  }
 }
 @media screen and (max-width: 40rem) {
   .contributor-header .rwn-language-bar select { width: 4.95rem; font-size: .835rem; padding-inline: .1rem; }
@@ -233,11 +339,14 @@ html { accent-color: var(--ui-green); }
   .rwn-site-footer nav:last-child strong { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rwn-site-header .rwn-site-nav a::after { transition: transform 180ms var(--ui-ease); }
+  .rwn-site-header .rwn-site-nav a::after, .rwn-menu-icon::before, .rwn-menu-icon::after {
+    transition: transform 150ms var(--ui-ease);
+  }
   .rwn-site-header details[open] > :is(nav, p) { animation: ui-reveal 100ms ease-out; }
   @keyframes ui-reveal { from { opacity: .6; } }
 }
 @media (forced-colors: active) {
+  .rwn-menu-icon::before, .rwn-menu-icon::after { background: ButtonText; }
   .rwn-site-header .rwn-site-nav a[aria-current] { text-decoration: underline; }
 }
 

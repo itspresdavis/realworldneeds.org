@@ -140,7 +140,7 @@ test("repeated synthetic US location uses the real country lookup before and aft
     classList: { contains: (name) => classes.has(name), add: (name) => classes.add(name), remove: (...names) => names.forEach((name) => classes.delete(name)) },
     addEventListener: (_, callback) => { button.click = callback; },
   };
-  const state = { userLocation: null, filtered: [], liveResources: [], countryFeatures: datasets[0].features, detailCountryFeatures: [], detailGeometryReady: false };
+  const state = { userLocation: null, filtered: [], mapSites: [], liveResources: [], countryFeatures: datasets[0].features, detailCountryFeatures: [], detailGeometryReady: false };
   const context = vm.createContext({
     state, normalizeLongitude, locationRequestGeneration: 0, liveSourceController: null, AbortController,
     globeRenderer: {}, pendingDetailGeometry: null, pendingDetailImage: null,

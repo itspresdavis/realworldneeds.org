@@ -1,3 +1,4 @@
+import { isMappableSite } from '../src/utils/map-precision.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -31,20 +32,22 @@ test('new service-access index suppresses legacy generic maps without changing I
   const map=JSON.parse(await readFile('dist/data/map-index.json')).resources;
   const source=sources.find(r=>r.id===record.id);
   assert.equal(source.lat,40.7219);assert.equal(source.lng,-73.9932);
-  assert.equal(map.length,sources.filter(r=>!['contact-only','address'].includes(r.locationPrecision)).length);
+  assert.equal(map.length,sources.filter(isMappableSite).length);
+  const byId=new Map(sources.map(r=>[r.id,r]));
+  const pins=new Map(map.map(r=>[r.id,r]));
   for(const indexed of index.records){
-    const raw=sources.find(r=>r.id===indexed.id);
+    const raw=byId.get(indexed.id);
     assert.ok(raw,'every compact ID retains its full source record');
-    if(raw.serviceAccess||raw.locationPrecision==='contact-only'){
+    if(raw.serviceAccess||!isMappableSite(raw)){
       assert.equal(indexed.lat,null,indexed.id);assert.equal(indexed.lng,null,indexed.id);
     }else{
       assert.equal(indexed.lat,raw.lat,indexed.id);assert.equal(indexed.lng,raw.lng,indexed.id);
     }
-    if(!['contact-only','address'].includes(raw.locationPrecision)){
-      const marker=map.find(r=>r.id===indexed.id);
+    if(isMappableSite(raw)){
+      const marker=pins.get(indexed.id);
       assert.equal(marker.lat,raw.lat,indexed.id);assert.equal(marker.lng,raw.lng,indexed.id);
     } else {
-      assert.ok(!map.some(r=>r.id===indexed.id),'unmapped records never acquire artificial globe points');
+      assert.ok(!pins.has(indexed.id),'unmapped records never acquire artificial globe points');
     }
   }
 });

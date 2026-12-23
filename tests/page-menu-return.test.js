@@ -13,14 +13,14 @@ function fixture({ open = true, active = 'link', narrow = true, present = true }
   const listen = (type, fn) => { (events[type] ||= []).push(fn); };
   const rect = visible => ({ width: visible ? 80 : 0, height: visible ? 44 : 0, top: 10, bottom: 54 });
   const nodes = Object.fromEntries(['summary', 'link', 'brand', 'desktop', 'input', 'result', 'body'].map(name => [name, {
-    name, closest(selector) {
+    name, matches: () => false, closest(selector) {
       if (selector.includes('dialog')) return name === 'input' ? this : null;
       return ['summary', 'link', 'brand', 'desktop', 'result'].includes(name) ? this : null;
     }, getBoundingClientRect: () => rect(name === 'summary' ? narrow : name === 'desktop' ? !narrow : true),
     focus(options) { focused.push({ name, options: JSON.parse(JSON.stringify(options)) }); document.activeElement = this; }
   }]));
-  const header = { querySelectorAll: () => [nodes.brand, nodes.desktop] };
-  const menu = { addEventListener: listen, open, contains: node => [nodes.summary, nodes.link].includes(node),
+  const header = { addEventListener: listen, querySelectorAll: () => [nodes.brand, nodes.desktop] };
+  const menu = { open, contains: node => [nodes.summary, nodes.link].includes(node),
     removeAttribute(name) { assert.equal(name, 'open'); mutations.push(name); this.open = false; },
     querySelector: () => nodes.summary, closest: () => header };
   const document = { body: nodes.body, hasFocus: () => true, addEventListener: listen, activeElement: nodes[active], querySelector(selector) { assert.equal(selector, '.rwn-page-menu'); return present ? menu : null; } };

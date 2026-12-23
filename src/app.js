@@ -4,6 +4,7 @@ import { mountSearchIntentControls } from "./utils/search-intent-controls.js";
 import { serviceActions, serviceAccessSummary, serviceAccessNotice } from "./utils/service-access.js";
 import { escapeHtml, safeExternalUrl } from "./utils/html.js";
 import { searchGeographyChoices, primeFinderTerms } from "./utils/search.js";
+import { isMappableSite } from "./utils/map-precision.js";
 import { isContactOnly, hasMapCoordinates, contactOnlyLabel, contactOnlyNotice } from "./utils/resource-location.js";
 import { rankFinderRecords } from "./utils/finder-ranking.js";
 import { warmSearchIndex } from "./utils/search-warmup.js";
@@ -12,7 +13,7 @@ import { loadGlobeEngine } from "./utils/globe-engine.js";
 let THREE, createGlobeSurface, createGlobePointLayer, replaceGlobePointResources, updateGlobePointLayer;
 import { globeHasMotion, globePointVisible, frameBufferMatches } from "./utils/globe-rendering.js";
 import { clusterProjectedEntries } from "./utils/globe-clustering.js";
-import { categories, resourceTypes, resources, trustPrinciples } from "./data/resources.js";
+import { categories, resourceTypes, resources as catalog, trustPrinciples } from "./data/resources.js";
 import { freeAccessLabel, freeAccessModels } from "./data/free-access.js";
 import { sourceClosureMarkup, availabilityInstructions } from "./utils/source-status.js";
 import { fetchNearbyUsdaSites, fetchUsdaActiveCount } from "./data/live-sources.js";
@@ -48,6 +49,11 @@ import {
   RESOURCE_TOPICS_KEY
 } from "./utils/privacy.js";
 
+// Keep raw coordinates in the source export. The finder, including postal
+// search and nearby ranking, sees only points that passed the same map review.
+const resources = catalog.map(site => hasMapCoordinates(site) && !isMappableSite(site)
+  ? { ...site, lat: null, lng: null }
+  : site);
 const DEFAULT_RESOURCE = null;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const MIN_GLOBE_ZOOM = 0.82;
@@ -60,6 +66,7 @@ const OFFSCREEN_POINT = Object.freeze({ x: -1e6, y: -1e6, z: -1 });
 let globeEngaged = false;
 function markGlobeEngaged() {
   globeEngaged = true;
+  searchOriented = false;
   globeStageElement?.classList.add("is-engaged");
   wakeGlobe();
 }
@@ -178,6 +185,7 @@ const state = {
   activeTypes: finderTypesFromHistory(initialFinderHistory?.activeTypes),
   selectedId: initialResource || (resources.some((resource) => resource.id === initialFinderHistory?.selectedId) ? initialFinderHistory.selectedId : null),
   filtered: resources,
+  mapSites: [],
   liveResources: [],
   liveSourceStatus: "idle",
   liveSourceError: "",
@@ -188,8 +196,8 @@ const state = {
   userCountry: null,
   locationRecovery: "",
   locationRetryAvailable: false,
-  rotationLon: -78,
-  rotationLat: 20,
+  rotationLon: -90,
+  rotationLat: 26,
   targetLon: null,
   targetLat: null,
   zoom: 1,
@@ -304,7 +312,7 @@ const icon = {
 };
 
 const regionViews = {
-  world: { label: "World view", lon: -78, lat: 20, zoom: 1 },
+  world: { label: "World view", lon: -90, lat: 26, zoom: 1 },
   americas: { label: "Americas", lon: -88, lat: 16, zoom: 1.02 },
   europeAfrica: { label: "Europe & Africa", lon: 13, lat: 18, zoom: 1.02 },
   asia: { label: "Asia", lon: 92, lat: 24, zoom: 1.02 },
@@ -376,7 +384,9 @@ function locationResultLabel(resource) {
   if (isContactOnly(resource)) return `${contactOnlyLabel} · check coverage`;
   if (resource.locationPrecision === "address") return resource.accessType;
   if (!state.userLocation) return resource.accessType;
-  if (isExactServiceSite(resource)) return [resource.accessType, distanceLabel(resource)].filter(Boolean).join(" · ");
+  if (resource.kind === "direct") return isMappableSite(resource)
+    ? [resource.accessType, distanceLabel(resource)].filter(Boolean).join(" · ")
+    : resource.accessType;
   if (["global", "worldwide"].includes(String(resource.country).toLowerCase())) return "Worldwide resource finder";
   if (state.userCountry && resource.country === state.userCountry) return `${state.userCountry} resource finder`;
   return "Resource finder for this area";
@@ -456,13 +466,17 @@ function shell() {
 
           </aside>
 
-          <section class="globe-stage" aria-label="Interactive globe of free essential services">
+          <section id="service-map" tabindex="-1" class="globe-stage" aria-label="Interactive globe of free essential services">
             <div class="globe-meta">
               <div><span class="status-dot"></span><strong>Service map</strong></div>
               <div class="globe-meta__tools">
                 <span id="globeCount"></span>
                 <span class="globe-detail-status" id="globeDetailStatus">Standard boundaries</span>
                 <button class="globe-inspector-toggle" id="openInspector" type="button" hidden>Service details</button>
+                <button type="button" class="map-satellite" data-satellite="" aria-haspopup="dialog">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+                  <span>Satellite</span>
+                </button>
                 <label class="region-menu">
                   <span class="sr-only">Focus globe region</span>
                   <select id="regionFocus" aria-label="Focus globe region">
@@ -690,6 +704,7 @@ function updateFilters() {
     : searchQuery && !ranked
       ? [...accessFiltered].sort((a, b) => resourceSearchScore(b, searchQuery) - resourceSearchScore(a, searchQuery) || a.name.localeCompare(b.name))
       : accessFiltered;
+  state.mapSites = state.filtered.filter(isMappableSite);
   const geographyHint = document.getElementById("searchGeographyHint");
   if (geographyHint) {
     const choices = searchGeographyChoices(state.filtered, searchQuery);
@@ -706,6 +721,7 @@ function updateFilters() {
     state.inspectorOpen = false;
   }
 
+  if (!state.selectedId && !state.dragging && !state.pinching) orientToMatches();
   syncGlobePointLayer();
   renderControls();
   renderResourcePanel();
@@ -717,7 +733,7 @@ function updateFilters() {
 
 function nearbyExactCount(maximumKm = 250) {
   if (!state.userLocation) return 0;
-  return state.filtered.filter((resource) => {
+  return state.mapSites.filter((resource) => {
     const distance = resourceDistanceKm(state.userLocation, resource);
     return distance !== null && distance <= maximumKm;
   }).length;
@@ -832,8 +848,8 @@ function renderControls() {
   document.getElementById("filterSummary").textContent = typeCount === resourceTypes.length
     ? `All ${resourceTypes.length} types of help`
     : `${typeCount} of ${resourceTypes.length} types of help`;
-  const mappedCount = state.filtered.filter(hasMapCoordinates).length;
-  document.getElementById("globeCount").textContent = aidMode && state.savedOnly && state.savedStorageUnavailable ? "Saved unavailable" : aidMode ? (mappedCount === state.filtered.length ? `${mappedCount} listings` : `${mappedCount} mapped · ${state.filtered.length - mappedCount} phone/online`) : "0 listings";
+  const mappedCount = state.mapSites.length;
+  document.getElementById("globeCount").textContent = aidMode && state.savedOnly && state.savedStorageUnavailable ? "Saved unavailable" : aidMode ? (mappedCount === state.filtered.length ? `${mappedCount} listings` : `${mappedCount} mapped · ${state.filtered.length - mappedCount} list only`) : "0 listings";
   document.getElementById("searchStatus").textContent = aidMode && state.savedOnly && state.savedStorageUnavailable ? "Saved list unavailable" : aidMode ? `${state.filtered.length} matching services` : "No public requests are listed";
   const savedToggle = document.getElementById("toggleSaved");
   savedToggle.classList.toggle("is-active", state.savedOnly);
@@ -861,11 +877,11 @@ function renderControls() {
     : `<span><i></i>Public requests</span>`;
 
   const empty = document.getElementById("globeEmpty");
-  empty.hidden = state.filtered.some(hasMapCoordinates);
+  empty.hidden = state.mapSites.length > 0;
   empty.innerHTML = state.viewMode === "needs"
     ? `<strong>No public requests are listed</strong><p>RWN does not guess where help is needed or publish requests that have not been reviewed.</p>`
     : state.filtered.length
-      ? `<strong>Phone or online help</strong><p>Matching listings have no map location. Read their coverage and contact details in the results below.</p>`
+      ? `<strong>No confirmed map pins</strong><p>Matching listings have no map location. Read their coverage and contact details in the results below.</p>`
     : state.savedOnly && state.savedStorageUnavailable
       ? `<strong>Saved services are unavailable</strong><p>Check this browser’s storage settings, then use Retry saved services below. You can turn off Saved to browse all services.</p>`
     : state.savedOnly
@@ -905,9 +921,9 @@ function renderResourcePanel() {
 
   const category = categories[resource.category];
   const saved = state.savedIds.has(resource.id);
-  const exact = isExactServiceSite(resource);
+  const exact = isMappableSite(resource);
   const addressOnly = resource.locationPrecision === "address";
-  const physical = exact || addressOnly;
+  const physical = exact || addressOnly || resource.kind === "direct";
   const resourceIndex = state.filtered.findIndex((item) => item.id === resource.id);
   const previous = resourceIndex > 0 ? state.filtered[resourceIndex - 1] : null;
   const next = resourceIndex >= 0 ? state.filtered[resourceIndex + 1] : null;
@@ -923,8 +939,9 @@ function renderResourcePanel() {
     <div class="panel-source"><span class="panel-source__verification">${icon.check} ${live ? "Current agency data" : "Source checked"}<b>· ${freeAccessLabel(resource, true)}</b></span><span class="panel-source__actions"><a href="#standards">Review process ${icon.arrow}</a><button id="closeInspector" type="button" title="Close service details" aria-label="Close service details">${icon.close}</button></span></div>
     <div role="group" class="panel-navigation" aria-label="Move through matching resources"><button id="previousResource" type="button" ${previous ? "" : "disabled"} aria-label="Previous matching resource">${icon.arrow}</button><span>${resourceIndex + 1} of ${state.filtered.length}</span><button id="nextResource" type="button" ${next ? "" : "disabled"} aria-label="Next matching resource">${icon.arrow}</button></div>
     <div class="panel-title"><span class="panel-pin">${icon.pin}</span><div><h2 id="resourcePanelHeading" tabindex="-1">${escapeHtml(resource.name)}</h2><p>${escapeHtml(formatResourcePlace(resource))}</p></div></div>
+    ${exact ? `<button class="map-open-site" type="button" data-satellite="${escapeHtml(resource.id)}" aria-haspopup="dialog">${icon.pin}<span>View on satellite map</span>${icon.arrow}</button>` : ""}
     ${sourceClosureMarkup(resource)}
-    <p class="panel-precision ${physical ? "is-exact" : "is-coverage"}">${Object.hasOwn(resource, "serviceAccess") ? `${icon.info}<span>${escapeHtml(serviceAccessNotice(resource))}</span>` : contactOnly ? `${icon.info}<span>${contactOnlyNotice(resource)}</span>` : addressOnly ? `${icon.check}<span><strong>Service location</strong>. Directions use the reviewed street address. No map pin or distance is shown.</span>` : exact ? `${icon.check}<span><strong>Service location</strong> — directions use the published street address.</span>` : `${icon.info}<span><strong>Resource finder</strong> — this marker shows the area served, not a place to walk in.</span>`}</p>
+    <p class="panel-precision ${physical ? "is-exact" : "is-coverage"}">${Object.hasOwn(resource, "serviceAccess") ? `${icon.info}<span>${escapeHtml(serviceAccessNotice(resource))}</span>` : contactOnly ? `${icon.info}<span>${contactOnlyNotice(resource)}</span>` : addressOnly ? `${icon.check}<span><strong>Service location</strong>. Directions use the reviewed street address. No map pin or distance is shown.</span>` : exact ? `${icon.check}<span><strong>Service location</strong> — the pin uses the published coordinates.</span>` : physical ? `${icon.info}<span>Confirm the service address with the provider before visiting.</span>` : `${icon.info}<span><strong>Resource finder</strong> — check coverage with the provider.</span>`}</p>
     <p class="panel-summary">${escapeHtml(resource.summary)}</p>
     <div class="service-tags">${serviceLayerTags(resource)}</div>
     <details class="panel-detail-disclosure" ${window.innerWidth > 1220 ? "open" : ""}>
@@ -949,10 +966,10 @@ function renderResourcePanel() {
     <div class="availability-note"><span>${icon.info}</span><p><strong>${contactOnly ? "Check before contacting" : "Confirm before you go"}</strong>${escapeHtml(availabilityInstructions(resource))}</p></div>
     <details class="panel-source-note"><summary>Where this information came from</summary><p><strong>${escapeHtml(resource.sourceName)}</strong> · ${escapeHtml(resource.sourceKind)} · ${kindLabel(resource)}</p><p>${escapeHtml(resource.sourceDetail)}</p>${!contactOnly && resource.coordinateNote ? `<p>${escapeHtml(resource.coordinateNote)}</p>` : ""}${resource.providerUrl && sourceUrl ? `<p><a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">View the original public data ${icon.external}</a></p>` : ""}<p>${live ? "Updated" : "Last checked"} <time datetime="${escapeHtml(resource.lastChecked)}">${checkedDate(resource.lastChecked)}</time></p></details>
     <div class="panel-actions panel-actions--primary">
-      ${Object.hasOwn(resource, "serviceAccess") ? (accessActions || []).map(action => `<a class="primary-button" href="${escapeHtml(action.href)}" target="_blank" rel="noopener noreferrer">${icon.route}<span>${escapeHtml(action.label)}</span></a>`).join("") : physical ? `<a class="primary-button" href="${escapeHtml(directionsUrl(resource))}" target="_blank" rel="noopener noreferrer">${icon.route}<span>Directions</span></a>` : ""}
+      ${Object.hasOwn(resource, "serviceAccess") ? (accessActions || []).map(action => `<a class="primary-button" href="${escapeHtml(action.href)}" target="_blank" rel="noopener noreferrer">${icon.route}<span>${escapeHtml(action.label)}</span></a>`).join("") : exact || addressOnly ? `<a class="primary-button" href="${escapeHtml(directionsUrl(resource))}" target="_blank" rel="noopener noreferrer">${icon.route}<span>Directions</span></a>` : ""}
       ${actionUrl ? `<a class="secondary-button" href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer">${sourceAction} ${icon.external}</a>` : '<span class="secondary-button">Official website unavailable</span>'}
     </div>
-    ${physical && !Object.hasOwn(resource, "serviceAccess") ? `<div class="panel-map-actions"><a href="${escapeHtml(appleMapsUrl(resource))}" target="_blank" rel="noopener noreferrer">Apple Maps</a><a href="${escapeHtml(googleMapsUrl(resource))}" target="_blank" rel="noopener noreferrer">Google Maps</a></div>` : ""}
+    ${exact && !Object.hasOwn(resource, "serviceAccess") ? `<div class="panel-map-actions"><a href="${escapeHtml(appleMapsUrl(resource))}" target="_blank" rel="noopener noreferrer">Apple Maps</a><a href="${escapeHtml(googleMapsUrl(resource))}" target="_blank" rel="noopener noreferrer">Google Maps</a></div>` : ""}
     <div class="panel-utilities">
       ${live ? "" : `<button type="button" id="saveResource" ${state.savedStorageUnavailable ? 'disabled aria-label="Saving unavailable" aria-describedby="savedStorageStatus"' : `aria-label="${saved ? "Remove saved service" : "Save service"}" aria-pressed="${saved}"`}>${icon.bookmark}<span>${state.savedStorageUnavailable ? "Save unavailable" : saved ? "Saved" : "Save"}</span></button>`}
       <button type="button" id="shareResource" aria-label="Share service">${icon.share}<span>Share</span></button>
@@ -1055,7 +1072,7 @@ function setSelected(id, focus = true, reveal = "panel", historyMode = "push") {
   state.inspectorOpen = true;
   state.clusterIds = [];
   const resource = selectedResource();
-  if (resource && !hasMapCoordinates(resource) && reveal === "map") reveal = "panel";
+  if (resource && !isMappableSite(resource) && reveal === "map") reveal = "panel";
   if (focus && resource) focusGlobeOn(resource, reveal === "map");
   renderResourcePanel();
   renderResults();
@@ -1177,23 +1194,88 @@ function downloadDirectory() {
   notify(`Downloaded ${state.filtered.length} listings`);
 }
 
+// Reframe geographically specific searches. Do not pull a global search, or
+// one spanning multiple continents, toward an arbitrary first match.
+function localExtent(sites) {
+  if (!sites.length) return null;
+  let west = 180, east = -180, north = -90, south = 90;
+  for (const site of sites) {
+    west = Math.min(west, site.lng);
+    east = Math.max(east, site.lng);
+    south = Math.min(south, site.lat);
+    north = Math.max(north, site.lat);
+    if (east - west > 65 || north - south > 50) return null;
+  }
+  const span = Math.max(east - west, north - south);
+  return {
+    center: { lat: (north + south) / 2, lng: (east + west) / 2 },
+    zoom: Math.max(3, Math.min(16, Math.floor(Math.log2(350 / Math.max(.002, span)))))
+  };
+}
+
+let searchOriented = false;
+function orientToMatches() {
+  const extent = (state.place || state.query || state.savedOnly) && localExtent(state.mapSites);
+  if (!extent) {
+    if (searchOriented) focusRegion("world");
+    searchOriented = false;
+    return;
+  }
+  searchOriented = true;
+  state.targetLat = extent.center.lat;
+  state.targetLon = extent.center.lng;
+  state.targetZoom = Math.min(5, Math.max(1.5, extent.zoom / 2));
+  state.velocityLon = state.velocityLat = 0;
+  state.focusedRegion = state.focusPoint = null;
+  setCountryHighlight(null);
+  document.getElementById("regionFocus").value = "focus";
+  state.interactionUntil = performance.now() + 7000;
+}
+
+let satelliteLoading = false;
+async function openSatellite(id) {
+  if (satelliteLoading || document.querySelector("dialog.satellite[open]")) return;
+  const group = id === "group";
+  const sites = group ? clusterMembers(state.clusterIds) : state.mapSites;
+  const requested = id && !group ? sites.find(site => site.id === id)
+    : !group && state.focusPoint && sites.find(site => site.id === state.selectedId);
+  const selected = requested || (sites.length === 1 ? sites[0] : null);
+  const extent = !selected && (group || searchOriented) && localExtent(sites);
+  const center = selected ? { lat: selected.lat, lng: selected.lng } : extent?.center || {
+    lat: state.targetLat ?? state.rotationLat, lng: state.targetLon ?? state.rotationLon
+  };
+  const zoom = selected ? 18 : extent?.zoom || Math.min(9, 3 + Math.floor(Math.log2(state.targetZoom)));
+  satelliteLoading = true;
+  try {
+    const { showSatellite } = await import("./satellite-view.js");
+    await showSatellite({
+      center, selected, sites, zoom,
+      countryAt: point => resourceCountryForFeature(countryAtCoordinate(point.lat, point.lng)?.properties.NAME),
+      onSelect: site => {
+        setSelected(site.id);
+        document.getElementById("resourcePanelHeading")?.focus({ preventScroll: true });
+      }
+    });
+  } catch {
+    notify("Satellite imagery is unavailable. The service directory is still available.");
+  } finally {
+    satelliteLoading = false;
+  }
+}
+
+
 function focusGlobeOn(resource, immediate = false) {
   wakeGlobe();
-  if (!hasMapCoordinates(resource)) {
+  if (!hasMapCoordinates(resource) || !isMappableSite(resource)) {
     state.focusPoint = null;
     state.targetLat = null;
     state.targetLon = null;
     setCountryHighlight(null);
     return;
   }
-  const exact = isExactServiceSite(resource);
-  const view = exact
-    ? { lat: resource.lat, lng: resource.lng, zoom: window.innerWidth <= 600 ? 3.8 : 4.8 }
-    : featureGlobeView(countryFeatureByName(resource.country), { lat: resource.lat, lng: resource.lng });
-  state.targetLon = view.lng;
-  state.targetLat = Math.max(-70, Math.min(70, view.lat));
-  const serviceZoom = exact ? (window.innerWidth <= 600 ? 3.8 : 4.8) : 1.55;
-  state.targetZoom = Math.min(maxGlobeZoom(), Math.max(view.zoom, serviceZoom));
+  state.targetLon = resource.lng;
+  state.targetLat = clampGlobeLatitude(resource.lat);
+  state.targetZoom = window.innerWidth <= 600 ? 3.8 : 4.8;
   if (immediate) {
     state.rotationLon = state.targetLon;
     state.rotationLat = state.targetLat;
@@ -1339,17 +1421,17 @@ function syncGlobePointLayer(drawing = false) {
     wakeGlobe();
     return;
   }
-  if (globePointResources === state.filtered) return;
+  if (globePointResources === state.mapSites) return;
   if (!globeServicePoints) {
-    globeServicePoints = createGlobePointLayer(state.filtered, categories, {
+    globeServicePoints = createGlobePointLayer(state.mapSites, categories, {
       pixelRatio: globeRenderer.getPixelRatio()
     });
     globeWorld.add(globeServicePoints);
     globeStageElement?.classList.add("has-gpu-points");
   } else {
-    replaceGlobePointResources(globeServicePoints, state.filtered, categories);
+    replaceGlobePointResources(globeServicePoints, state.mapSites, categories);
   }
-  globePointResources = state.filtered;
+  globePointResources = state.mapSites;
   pinSignature = "";
 }
 
@@ -1686,7 +1768,7 @@ function renderThreeGlobe(width, height, now) {
   if (!frameBufferMatches(canvas, width, height, dpr)) {
     globeRenderer.setDrawingBufferSize(width, height, dpr);
     globeCamera.aspect = width / height;
-    globeBaseCameraDistance = cameraDistanceForSphere(42, globeCamera.aspect, 1.055, 1.07);
+    globeBaseCameraDistance = cameraDistanceForSphere(42, globeCamera.aspect, 1.012, 1.036);
     globeCamera.updateProjectionMatrix();
   }
 
@@ -1709,8 +1791,8 @@ function renderThreeGlobe(width, height, now) {
 
 function clusterVisibleResources(width, height) {
   const selected = selectedResource();
-  const minimumThreshold = width < 480 ? 31 : 28;
-  const threshold = Math.max(minimumThreshold, (width < 480 ? 36 : 33) - Math.max(0, state.zoom - 0.86) * (state.zoom > 5 ? 5 : 7));
+  // Leave a full touch target between count labels, even on small screens.
+  const threshold = Math.max(54, Math.min(width * .15, 96) / Math.sqrt(state.zoom));
   const entries = [];
   let selectedEntry = null;
 
@@ -1718,13 +1800,15 @@ function clusterVisibleResources(width, height) {
   for (let index = 0; index < mapped.length; index++) {
     const resource = mapped[index];
     const point = projectResourceGlobePoint(resource, width, height);
-    if (!globePointVisible(point.z, globeCamera.position.z) || point.x <= 12 || point.x >= width - 12 || point.y <= 12 || point.y >= height - 12) continue;
+    if (!globePointVisible(point.z, globeCamera.position.z) || point.x <= 19 || point.x >= width - 19 || point.y <= 19 || point.y >= height - 19) continue;
     const entry = { resource, point, index };
     if (resource.id === selected?.id) selectedEntry = entry;
     else entries.push(entry);
   }
   if (selectedEntry) entries.unshift(selectedEntry);
-  return clusterProjectedEntries(entries, threshold, selected?.id || null);
+  // The selected site anchors its group, even with multiple providers at one
+  // address. Giving it a separate button would put two targets on one point.
+  return clusterProjectedEntries(entries, threshold, null, !selectedEntry);
 }
 
 function renderPins(width, height, now = performance.now()) {
@@ -1762,7 +1846,7 @@ function renderPins(width, height, now = performance.now()) {
       const key = resource.id;
       const kinds = [...new Set(cluster.members.map(kindLabel))].join(" and ");
       if (clustered) {
-        return `<button class="globe-pin globe-cluster" type="button" data-globe-key="${escapeHtml(key)}" style="--pin:${color};--pin-glow:${glow}" aria-label="Explore ${cluster.members.length} grouped listings"><span><b>${cluster.members.length}</b></span><strong>${cluster.members.length} listings in this area<small>${kinds}</small></strong></button>`;
+        return `<button class="globe-pin globe-cluster${resource.id === selected?.id ? " is-selected" : ""}" type="button" data-globe-key="${escapeHtml(key)}" style="--pin:${color};--pin-glow:${glow}" aria-label="Explore ${cluster.members.length} grouped listings"><span aria-hidden="true"><b>${cluster.members.length.toLocaleString()}</b></span><strong>${cluster.members.length} listings in this area<small>${kinds}</small></strong></button>`;
       }
       const discoveryClass = resource.kind === "direct" ? "is-direct" : "is-discovery";
       return `<button class="globe-pin ${discoveryClass} ${resource.id === selected?.id ? "is-selected" : ""}" type="button" data-globe-key="${escapeHtml(key)}" data-pin-id="${escapeHtml(resource.id)}" style="--pin:${color};--pin-glow:${glow}" aria-label="Select ${escapeHtml(resource.name)}, ${kindLabel(resource)}" aria-current="${resource.id === selected?.id ? "true" : "false"}"><span></span><strong>${escapeHtml(resource.name)}<small>${escapeHtml(formatResourcePlace(resource))} · ${isExactServiceSite(resource) ? "Listed service location" : kindLabel(resource)}</small></strong></button>`;
@@ -1814,10 +1898,10 @@ function updateGlobeReadout(now = performance.now()) {
   const detailLabel = earthDetailTextureReady
     ? "detailed + HD NASA"
     : state.detailGeometryReady ? "high-detail boundaries" : "standard boundaries";
-  const mappedCount = globeServicePoints?.userData?.resources?.length ?? state.filtered.filter(hasMapCoordinates).length;
+  const mappedCount = globeServicePoints?.userData?.resources?.length ?? state.mapSites.length;
   const content = state.focusedRegion
     ? `<strong>${escapeHtml(state.focusedRegion)}</strong><span>${mappedCount} visible · ${zoomLabel} · ${detailLabel}</span>`
-    : hasMapCoordinates(resource) && state.focusPoint
+    : isMappableSite(resource) && state.focusPoint
     ? `<strong>${escapeHtml(resource.country === "Global" ? resource.region : resource.country)}</strong><span>${formatCoordinate(resource.lat, "N", "S")}, ${formatCoordinate(resource.lng, "E", "W")} · ${zoomLabel}</span>`
     : state.focusedCountry && state.focusPoint
       ? `<strong>${escapeHtml(state.focusedCountry)}</strong><span>${formatCoordinate(state.focusPoint.lat, "N", "S")}, ${formatCoordinate(state.focusPoint.lng, "E", "W")} · ${zoomLabel}</span>`
@@ -1941,6 +2025,14 @@ function animateGlobe(now) {
   const detailTextureZoom = window.innerWidth <= 600 ? 2.7 : 2.15;
   if (interactionSettled && state.zoom > detailTextureZoom && !state.mapUnderLoad) loadDetailEarthImagery();
 
+  const nextIsSatellite = state.targetZoom >= 5;
+  if (nextIsSatellite !== state.nextIsSatellite) {
+    state.nextIsSatellite = nextIsSatellite;
+    const zoomButton = document.getElementById("zoomIn");
+    zoomButton.title = nextIsSatellite ? "Satellite view" : "Zoom in";
+    zoomButton.setAttribute("aria-label", zoomButton.title);
+    globeStageElement.classList.toggle("satellite-next", nextIsSatellite);
+  }
   const closeView = state.zoom > 1.9;
   if (closeView !== globeCloseViewActive) {
     globeCloseViewActive = closeView;
@@ -2000,11 +2092,12 @@ function renderClusterTray(currentMembers) {
   const visible = members.slice(0, 12);
   const rows = items => items.map(resource => `
       <button type="button" data-cluster-resource="${escapeHtml(resource.id)}" style="--cluster-accent:${categories[resource.category].color}">
-        <i></i><span><strong>${escapeHtml(resource.name)}</strong><small>${escapeHtml(formatResourcePlace(resource))} · ${isExactServiceSite(resource) ? "Exact site" : "Official locator"}</small></span>${icon.arrow}
+        <i></i><span><strong>${escapeHtml(resource.name)}</strong><small>${escapeHtml(formatResourcePlace(resource))} · Published site</small></span>${icon.arrow}
       </button>
     `).join("");
   tray.innerHTML = `
     <div class="globe-cluster-tray__heading"><div><strong>${members.length} listings here</strong><span>Choose a service or resource finder</span></div><button type="button" data-close-cluster aria-label="Close grouped listings">${icon.close}</button></div>
+    <button class="map-open-site" type="button" data-satellite="group" aria-haspopup="dialog">${icon.pin}<span>View group on satellite map</span>${icon.arrow}</button>
     <div class="globe-cluster-tray__list">${rows(visible)}</div>
     ${members.length > visible.length ? `<p>${members.length - visible.length} more become visible as you zoom closer.</p>
     <button type="button" data-more-in-group>Show more resources</button>` : ""}
@@ -2026,7 +2119,7 @@ function renderClusterTray(currentMembers) {
 
 function clusterMembers(ids) {
   const byId = new Map(state.filtered.map(resource => [resource.id, resource]));
-  return ids.map(id => byId.get(id)).filter(hasMapCoordinates);
+  return ids.map(id => byId.get(id)).filter(isMappableSite);
 }
 
 function focusCluster(ids) {
@@ -2148,7 +2241,7 @@ function selectCountryFromPointer(event) {
   const featureName = country.properties.NAME;
   const displayName = resourceCountryForFeature(featureName);
   const matches = rankResourcesForLocation(
-    state.filtered.filter((resource) => featureNameForCountry(resource.country) === featureName),
+    state.mapSites.filter((resource) => featureNameForCountry(resource.country) === featureName),
     { lat, lng },
     displayName,
     state.query
@@ -2507,6 +2600,11 @@ function bindEvents() {
     if (button) setSelected(button.dataset.pinId);
   });
 
+  root.addEventListener("click", event => {
+    const control = event.target.closest("[data-satellite]");
+    if (control) openSatellite(control.dataset.satellite);
+  });
+
   const clusterTray = document.getElementById("globeClusterTray");
   const closeGroup = () => {
     state.clusterIds = [];
@@ -2610,7 +2708,7 @@ function bindEvents() {
       if (requestGeneration !== locationRequestGeneration) return;
       button.classList.remove("is-loading");
       renderLocationState();
-      const nearest = state.filtered.find((resource) => {
+      const nearest = state.mapSites.find((resource) => {
         const distance = resourceDistanceKm(state.userLocation, resource);
         return distance !== null && distance <= 250;
       }) || state.filtered.find((resource) => resource.locationPrecision !== "address" && !isExactServiceSite(resource) && resource.country === state.userCountry) || state.filtered[0];
@@ -2881,8 +2979,11 @@ function bindEvents() {
     else if (event.key === "ArrowRight") state.rotationLon = normalizeLongitude(state.rotationLon + step);
     else if (event.key === "ArrowUp") state.rotationLat = clampGlobeLatitude(state.rotationLat + step);
     else if (event.key === "ArrowDown") state.rotationLat = clampGlobeLatitude(state.rotationLat - step);
-    else if (event.key === "+" || event.key === "=") state.targetZoom = Math.min(maxGlobeZoom(), state.targetZoom * 1.2);
-    else if (event.key === "-" || event.key === "_") state.targetZoom = Math.max(MIN_GLOBE_ZOOM, state.targetZoom / 1.2);
+    else if (event.key === "+" || event.key === "=") {
+      if (state.targetZoom >= 5) { event.preventDefault(); return openSatellite(); }
+      state.targetZoom = Math.min(maxGlobeZoom(), state.targetZoom * 1.57);
+    }
+    else if (event.key === "-" || event.key === "_") state.targetZoom = Math.max(MIN_GLOBE_ZOOM, state.targetZoom / 1.57);
     else if (event.key === "Home") {
       focusRegion("world");
       event.preventDefault();
@@ -2911,13 +3012,14 @@ function bindEvents() {
 
   document.getElementById("zoomIn").addEventListener("click", () => {
     markGlobeEngaged();
-    const step = state.targetZoom < 4 ? 1.22 : 1.14;
+    if (state.targetZoom >= 5) return openSatellite();
+    const step = 1.57;
     state.targetZoom = Math.min(maxGlobeZoom(), state.targetZoom * step);
     state.interactionUntil = performance.now() + 5000;
   });
   document.getElementById("zoomOut").addEventListener("click", () => {
     markGlobeEngaged();
-    const step = state.targetZoom <= 4 ? 1.22 : 1.14;
+    const step = 1.57;
     state.targetZoom = Math.max(MIN_GLOBE_ZOOM, state.targetZoom / step);
     state.interactionUntil = performance.now() + 5000;
   });

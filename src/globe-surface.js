@@ -58,8 +58,8 @@ export function createGlobeSurface(THREE, earth, mask) {
         vec2 coast = hasGeography ? textureGrad(geography, uv, dx, dy).rg : vec2(1., 0.);
         float sun = clamp(dot(normal, normalize(vec3(-.56, .72, .82))), 0., 1.);
         float land = smoothstep(.12, .82, coast.r + coast.g);
-        vec3 water = mix(vec3(.008, .076, .16), vec3(.012, .26, .42), sun) + photo * .39;
-        vec3 terrain = photo * (.79 + .27 * sun);
+        vec3 water = mix(vec3(.008, .054, .135), vec3(.018, .163, .308), sun) + photo * .66;
+        vec3 terrain = photo * (.8 + .35 * sun);
         vec3 color = mix(water, terrain, land);
         color = mix(color, vec3(.86, .95, 1.), coast.g * mix(.26, .49, smoothstep(1., 4., zoom)));
 
@@ -67,16 +67,16 @@ export function createGlobeSurface(THREE, earth, mask) {
         vec2 grid = uv * vec2(12.);
         vec2 line = abs(fract(grid + .5) - .5) / max(vec2(.00001), (abs(dx) + abs(dy)) * 12.);
         float rule = 1. - smoothstep(.12, .85, min(line.x, line.y));
-        color += vec3(.035, .082, .105) * rule * mu * (1. - .75 * land);
+        color += vec3(.024, .044, .05) * rule * mu * (1. - .75 * land);
 
         float light = .55 + .45 * sun;
-        float rim = pow(1. - mu, 3.3);
-        vec3 ice = vec3(.34, .94, 1.);
+        float rim = pow(1. - mu, 5.3);
+        vec3 ice = vec3(.56, .79, 1.);
         color = mix(color, ice, rim * light);
-        color += light * ( vec3(.005, .115, .22) * pow(1. - mu, 1.4));
+        color += light * ( vec3(.03, .091, .185) * pow(1. - mu, 1.4));
         float altitude = max(0., radius - 1.);
-        float haze = exp(-altitude * 41.) * (1. - smoothstep(.04, .095, altitude));
-        vec3 halo = mix(vec3(.015, .62, .86), ice, exp(-altitude * 185.));
+        float haze = exp(-altitude * 68.) * (1. - smoothstep(.04, .095, altitude));
+        vec3 halo = mix(vec3(.065, .30, .74), ice, exp(-altitude * 185.));
         float coverage = 1. - smoothstep(1. - edge * .55, 1. + edge * .55, radius);
         gl_FragColor = mix(vec4(halo * light, .83 * light) * haze, vec4(color, 1.), coverage);
         gl_FragDepth = radius > 1. ? 1. : .5 - .5 * (depthTerms.x + depthTerms.y / hit.z);

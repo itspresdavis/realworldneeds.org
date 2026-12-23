@@ -1,4 +1,4 @@
-import { hasMapCoordinates } from './resource-location.js';
+import { isMappableSite } from './map-precision.js';
 import { evaluateSchedule, scheduleText, validateSchedule, validScheduleTime } from './service-schedule.js';
 import { t } from './localization.js';
 
@@ -73,7 +73,7 @@ export function serviceActions(resource, { mapProvider = 'google', locale = 'en'
       categories: route.categories
     }, ...(route.mode === 'intake' && route.directions === true ? [{ label: t('directionsTo', { service: route.label.charAt(0).toLowerCase() + route.label.slice(1) }, locale), href: mapUrl(route.address, mapProvider), kind: 'directions', routeId: route.id }] : []), ...(route.contacts || []).map(contact => ({ label: contact.label, href: contact.url, kind: 'contact', routeId: route.id }))]);
   }
-  if (resource?.kind !== 'direct' || (resource.locationPrecision && resource.locationPrecision !== 'exact') || !hasMapCoordinates(resource)) return [];
+  if (!isMappableSite(resource)) return [];
   return [{ label: t('directions', {}, locale), href: mapUrl(`${resource.lat},${resource.lng}`, mapProvider), kind: 'directions' }];
 }
 

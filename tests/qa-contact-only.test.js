@@ -135,9 +135,14 @@ test("full isolated fixture build has complete homepage exports, local-only labe
     const data = await (await fetch(`${app.host}/data/resources.json`)).json();
     assert.deepEqual(data.resources, JSON.parse(JSON.stringify(contactFixtureResources)));
     const map = await (await fetch(`${app.host}/data/map-index.json`)).json();
-    assert.deepEqual(map.resources.map(resource => resource.id), ["qa-physical-1", "qa-physical-2", "qa-physical-3"]);
+    assert.deepEqual(map.resources, [], "fictional QA addresses have no reviewed source coordinates");
+    assert.equal(map.resourceCount, 0);
     const index = await (await fetch(`${app.host}/data/search-index.json`)).json();
     assert.equal(index.records.length, 6);
+    for (const record of index.records) {
+      assert.equal(record.lat, null);
+      assert.equal(record.lng, null);
+    }
     const css = await fetch(`${app.host}/legal.css`, { method: "HEAD" });
     assert.equal(css.status, 200);
     assert.match(css.headers.get("content-type"), /^text\/css/);

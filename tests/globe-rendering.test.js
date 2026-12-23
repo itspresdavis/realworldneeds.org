@@ -33,10 +33,10 @@ test('moving frames keep elapsed rendering time while waking from rest resets it
     globeFrameHandle: null, globeContextLost: false, lastFrame: 0,
     globeRenderer: {}, pendingDetailGeometry: null, pendingDetailImage: null,
     state: { globeVisible: true, dragging: false, pinching: false, velocityLon: 0, velocityLat: 0, zoom: 1, targetZoom: 1, targetLon: null },
-    document: { hidden: false }, window: { innerWidth: 1440, requestAnimationFrame: callback => { callbacks.push(callback); return callbacks.length; } },
+    document: { hidden: false, getElementById: () => ({ setAttribute() {} }) }, window: { innerWidth: 1440, requestAnimationFrame: callback => { callbacks.push(callback); return callbacks.length; } },
     performance: { now: () => context.clock }, clock: 1000,
     globeCanvasElement: {}, globeViewportWidth: 800, globeViewportHeight: 800,
-    globeCloseViewActive: false, globeStageElement: { classList: { remove() {} } },
+    globeCloseViewActive: false, globeStageElement: { classList: { remove() {}, toggle() {} } },
     advanceGlobe: now => { context.deltas.push(now - context.lastFrame); context.lastFrame = now; },
     renderThreeGlobe: () => { context.clock += 12; return true; },
     renderPins() {}, updateGlobeReadout() {},
@@ -66,7 +66,7 @@ test('returning to the globe replaces stale frame state and observes current lay
   const context = {
     globeFrameHandle: 41, globeContextLost: false, globeRenderer: {}, lastFrame: 0,
     globeStageElement: { getBoundingClientRect: () => box },
-    state: { globeVisible: false }, document: { hidden: false },
+    state: { globeVisible: false }, document: { hidden: false, getElementById: () => ({ setAttribute() {} }) },
     window: { innerWidth: 390, innerHeight: 844, cancelAnimationFrame: id => cancelled.push(id), requestAnimationFrame: callback => { frames.push(callback); return 42; } },
     performance: { now: () => 1000 }, animateGlobe: now => rendered.push(now),
   };
