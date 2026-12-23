@@ -247,5 +247,8 @@ test("finder URLs change with generated snapshot content, including collection s
   assert.notEqual(changedSnapshot.digest("hex").slice(0, 12), expected);
   assert.ok((await read("dist/index.html")).includes(`/src/bootstrap.js?v=${expected}`));
   assert.ok((await read("dist/src/data/resources.js")).includes(`./generated/trussell-foodbanks.js?v=${expected}`));
-  assert.ok((await read("dist/src/app.js")).includes(`./utils/source-status.js?v=${expected}`));
+  const app = await read("dist/src/app.js");
+  for (const dependency of ["utils/source-status.js", "utils/map-precision.js", "satellite-view.js"]) {
+    assert.ok(app.includes(`./${dependency}?v=${expected}`), `${dependency} must use the current snapshot`);
+  }
 });

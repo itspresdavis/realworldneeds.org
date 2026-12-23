@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { resources } from '../src/data/resources.js';
 import { beforeYouGoFacts, isSafeServiceAction, serviceActions, serviceAccessSummary, serviceScheduleStatus, validateServiceAccess } from '../src/utils/service-access.js';
 
 const route = (changes = {}) => ({ id: 'meals', label: 'Meal service', categories: ['food'], mode: 'walk-in', address: '227 Bowery, New York, NY 10002', sourceUrl: 'https://www.bowery.org/get-help/', reviewedAt: '2026-11-06', instructions: 'Confirm current hours before traveling.', ...changes });
@@ -42,10 +43,22 @@ test('invalid explicit access fails closed instead of reviving organization dire
   }
 });
 
-test('single physical site retains maps but area, contact-only and invalid coordinates do not', () => {
-  const { serviceAccess: _, ...single } = resource();
-  assert.equal(serviceActions(single).length, 1);
-  for (const item of [{ ...single, kind: 'locator' }, { ...single, locationPrecision: 'coverage' }, { ...single, locationPrecision: 'contact-only' }, { ...single, lat: null }, { ...single, lat: 100 }]) assert.deepEqual(serviceActions(item), []);
+test('single-site directions require reviewed coordinates with no source hold', () => {
+  const single = resources.find(row => row.id === 'paris-water-450019158');
+  const held = resources.find(row => row.id === 'philly-food-31');
+  assert.ok(single);
+  assert.equal(held?.locationPrecision, 'exact');
+  for (const [mapProvider, key] of [['google', 'destination'], ['apple', 'daddr']]) {
+    const actions = serviceActions(single, { mapProvider });
+    assert.equal(actions.length, 1);
+    assert.equal(actions[0].kind, 'directions');
+    assert.equal(new URL(actions[0].href).searchParams.get(key), `${single.lat},${single.lng}`);
+    for (const item of [
+      held, { ...single, kind: 'locator' }, { ...single, locationPrecision: 'coverage' },
+      { ...single, locationPrecision: 'contact-only' }, { ...single, lat: null },
+      { ...single, lat: 100 }, { ...single, verificationMethod: '' }
+    ]) assert.deepEqual(serviceActions(item, { mapProvider }), [], item.id);
+  }
 });
 
 test('service categories stay within the listing and physical routes cannot bypass contact-only semantics', () => {
@@ -134,7 +147,8 @@ test('legacy before-you-go facts preserve useful access, cost and unknown hours 
   assert.equal(route.reviewedAt, '2026-08-01');
   assert.deepEqual(route.fieldEvidence, {});
   assert.equal(serviceAccessSummary(legacy), '');
-  assert.equal(serviceActions(legacy).length, 1, 'single-site legacy maps keep their existing contract');
+  assert.equal(route.address, legacy.address);
+  assert.deepEqual(serviceActions(legacy), [], 'an address without reviewed site coordinates cannot anchor a route');
   const finder = beforeYouGoFacts({ ...legacy, kind: 'locator', locationPrecision: 'contact-only', address: 'National coverage', coverageNote: 'People in Canada; no walk-in site.', lat: null, lng: null }, { locale: 'es' })[0];
   assert.equal(finder.addressLabel, 'Cobertura');
   assert.equal(finder.address, 'People in Canada; no walk-in site.');

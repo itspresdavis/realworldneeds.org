@@ -36,12 +36,18 @@ test('finder composition reuses each existing interactive node exactly once', ()
   assert.equal(appended.length, 8, 'reinstallation is a no-op');
 });
 
-test('forest hero, map legend and warning colors retain normal text contrast', () => {
+test('finder, service map, selected controls and warning colors retain normal text contrast', async () => {
+  const styles = await readFile('public/finish-core.css', 'utf8') + await readFile('public/finish-home.css', 'utf8');
   const luminance = hex => (hex.length === 3 ? [...hex].map(v => v + v).join('') : hex).match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
-  for (const [foreground,background] of [['f9f8ef','102f27'],['c6d7cc','102f27'],['bfd1c5','102f27'],['d3e2d8','2b5948'],['eef4ec','163e34'],['fff','275243'],['c2e5cc','275243'],['153c30','fffefb']]) {
+  for (const [foreground,background] of [
+    ['0b263b','fbfcfa'], ['486071','fbfcfa'], ['006849','fbfcfa'], ['081d31','fbfcfa'],
+    ['e9f6fc','03162f'], ['071c31','fff'], ['fff','00644a'], ['00563b','e4f7ef']
+  ]) {
     const levels = [luminance(foreground),luminance(background)].sort((a,b)=>a-b);
     assert.ok((levels[1]+.05)/(levels[0]+.05)>=4.5, `${foreground} on ${background}`);
-    assert.ok(css.includes('#'+foreground), 'the tested foreground is used');
+    for (const color of [foreground, background]) {
+      assert.ok(styles.includes('#'+color), 'the tested color is used: '+color);
+    }
   }
 });
 

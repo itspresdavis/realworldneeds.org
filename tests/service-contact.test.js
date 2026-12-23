@@ -62,11 +62,15 @@ test("every generated service keeps source and phone semantics while exposing re
     assert.match(panel, /<h2 id="service-contact-heading">/);
     assert.ok(panel.includes(`class="is-primary" href="${escape(resource.sourceUrl)}"`), resource.id);
     const providerUrl = reviewedProviderUrl(resource);
+    const locationsAt = panel.indexOf('class="service-location-actions"');
+    assert.equal(locationsAt >= 0, Boolean(resource.serviceAccess) || isMappableSite(resource), resource.id);
     assert.equal(panel.includes('class="is-provider"'), Boolean(providerUrl), resource.id);
     if (providerUrl) {
       providerCount++;
-      assert.ok(panel.includes(`href="${escape(providerUrl)}"`), resource.id);
-      assert.ok(panel.indexOf('class="is-provider"') < panel.indexOf('class="service-location-actions"'), resource.id);
+      const providerAt = panel.indexOf(`class="is-provider" href="${escape(providerUrl)}"`);
+      assert.ok(providerAt >= 0, resource.id);
+      assert.ok(providerAt < panel.indexOf('class="is-primary"'), resource.id);
+      if (locationsAt >= 0) assert.ok(providerAt < locationsAt, resource.id);
     }
     assert.deepEqual([...panel.matchAll(/href="(tel:[^"]+)"/g)].map(match => match[1]), phoneLinks(resource.phone).map(link => link.href), resource.id);
     const destinations = [...panel.matchAll(/class="is-map is-directions" href="([^"]+)"/g)].map(match => new URL(match[1].replaceAll('&amp;', '&')).searchParams.get('destination'));
@@ -81,7 +85,8 @@ test("every generated service keeps source and phone semantics while exposing re
       assert.ok(page.indexOf(panel) < page.indexOf('data-service-before-you-go'), `${resource.id}: contact and service choice are available first`);
       assert.match(page, /id="before-you-go-title" tabindex="-1"/);
     }
-    assert.equal(panel.includes('/#resource='), isMappableSite(resource), resource.id);
+    const mapLinks = [...panel.matchAll(/href="\/#resource=([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(mapLinks, isMappableSite(resource) ? [encodeURIComponent(resource.id)] : [], resource.id);
     if (sourceClosureNotice(resource)) assert.ok(page.indexOf('class="source-status-notice"') < page.indexOf(panel), resource.id);
   }
   assert.ok(providerCount > 0, "catalog includes reviewed supplemental provider routes");

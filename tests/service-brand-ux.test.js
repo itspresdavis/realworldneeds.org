@@ -1,4 +1,5 @@
 import { serviceActions } from "../src/utils/service-access.js";
+import { isMappableSite } from "../src/utils/map-precision.js";
 import { phoneLinks } from "../src/utils/phone.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -39,6 +40,7 @@ test("RWN publishes one crawlable brand mark across favicon, manifest, organizat
 test("every major public page family carries the same official RWN logo in its visible header", async () => {
   const sampleService = resources.find((resource) => resource.id === "whitechapel-mission") || resources[0];
   const pages = [
+    "dist/index.html",
     "dist/directory/index.html",
     `dist/service/${sampleService.id}/index.html`,
     "dist/transparency.html",
@@ -51,11 +53,12 @@ test("every major public page family carries the same official RWN logo in its v
 
   for (const path of pages) {
     const html = await text(path);
-    assert.match(
-      html,
-      /<img class="legal-brand__mark" src="\/brand\/rwn-logo-192\.png" alt="" width="192" height="192" decoding="async" \/>/,
-      `${path} must use the official RWN logo in its visible header`
-    );
+    const headers = [...html.matchAll(/<header class="rwn-site-header">([\s\S]*?)<\/header>/g)];
+    assert.equal(headers.length, 1, path);
+    const brand = headers[0][1].match(/<a class="rwn-site-brand" href="\/">([\s\S]*?)<\/a>/)?.[1];
+    assert.ok(brand, path);
+    assert.match(brand, /<img src="\/brand\/rwn-logo-192\.png" alt="" width="44" height="44" \/>/, path);
+    assert.match(brand, /<strong>Real World Needs<\/strong>/, path);
     assert.doesNotMatch(html, /<span class="legal-brand__mark">RWN<\/span>/, `${path} must not fall back to a text placeholder logo`);
   }
 });
@@ -63,10 +66,13 @@ test("every major public page family carries the same official RWN logo in its v
 test("service landing pages surface reviewed next steps before the caution/detail block", async () => {
   const samples = [
     resources.find((resource) => resource.kind === "direct" && resource.phone),
+    resources.find((resource) => resource.id === "paris-water-450019158"),
+    resources.find((resource) => resource.id === "philly-food-31"),
     resources.find((resource) => resource.kind === "locator"),
     resources.find((resource) => resource.kind === "network")
-  ].filter(Boolean);
-  assert.ok(samples.length >= 2, "catalog should expose more than one service listing type");
+  ];
+  assert.ok(samples.every(Boolean), "the samples cover reviewed, held, network and locator entries");
+  assert.ok(samples.some(isMappableSite), "include a reviewable map link");
 
   for (const resource of samples) {
     const html = await text(`dist/service/${resource.id}/index.html`);
@@ -75,7 +81,13 @@ test("service landing pages surface reviewed next steps before the caution/detai
     assert.ok(actionsAt >= 0, `${resource.id} should have a next-step action bar`);
     assert.ok(cautionAt > actionsAt, `${resource.id} should show next steps before caution/details`);
     assert.ok(html.includes(`href="${escapeHtml(resource.sourceUrl)}"`), `${resource.id} should link its reviewed source in the next steps`);
-    assert.ok(html.includes(`/#resource=${encodeURIComponent(resource.id)}`), `${resource.id} should link back to its interactive RWN map state`);
+    const mapLinks = [...html.matchAll(/href="\/#resource=([^"]+)"/g)].map(match => match[1]);
+    if (isMappableSite(resource)) {
+      assert.ok(mapLinks.length > 0, resource.id);
+      assert.ok(mapLinks.every(id => id === encodeURIComponent(resource.id)), resource.id);
+    } else {
+      assert.deepEqual(mapLinks, [], resource.id);
+    }
 
     for (const { href } of phoneLinks(resource.phone)) {
       assert.ok(html.includes(`href="${href}"`), `${resource.id} should expose its unambiguous phone numbers as call actions`);
@@ -86,9 +98,13 @@ test("service landing pages surface reviewed next steps before the caution/detai
         assert.ok(html.includes(escapeHtml(action.label)));
       }
       assert.doesNotMatch(html, /(?:destination|query|ll|daddr)=40\.7219/);
-    } else if (resource.kind === "direct") {
+    } else if (isMappableSite(resource)) {
+      const point = encodeURIComponent(`${resource.lat},${resource.lng}`);
       assert.match(html, /maps\.apple\.com/);
-      assert.match(html, /google\.com\/maps\/search/);
+      assert.ok(html.includes(`&amp;ll=${point}"`), resource.id);
+      assert.ok(html.includes(`google.com/maps/search/?api=1&amp;query=${point}"`), resource.id);
+    } else {
+      assert.doesNotMatch(html, /maps\.apple\.com|google\.com\/maps\//, resource.id);
     }
   }
 });

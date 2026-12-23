@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import test from "node:test";
 
 const read = (root, path) => readFile(join(root, path), "utf8");
@@ -28,21 +28,40 @@ async function graph(root) {
     assert.ok(source.includes(`/vendor/${module}`), path);
     assert.equal(source.includes('"/vendor/three.module.js"'), false, path);
   }
+  const satellite = await read(root, "dist/src/satellite-view.js");
+  const { dependencies } = JSON.parse(await read(root, "package.json"));
+  const leaflet = `leaflet-${dependencies.leaflet}`;
+  for (const extension of ["css", "js"]) {
+    const path = `/vendor/${leaflet}.${extension}`;
+    assert.ok(satellite.includes(path), `the satellite view must use ${path}`);
+    assert.ok(!index.includes(path), "satellite assets load only on demand");
+  }
+  const leafletFiles = [`${leaflet}.css`, `${leaflet}.js`, "leaflet-LICENSE.txt"];
+  assert.equal(await read(root, `dist/vendor/${leaflet}.css`), await read(root, "node_modules/leaflet/dist/leaflet.css"));
+  assert.equal(await read(root, "dist/vendor/leaflet-LICENSE.txt"), await read(root, "node_modules/leaflet/LICENSE"));
+  const leafletSource = await read(root, `dist/vendor/${leaflet}.js`);
+  assert.match(leafletSource, /export\s*\{/);
+  assert.doesNotMatch(leafletSource, /sourceMappingURL/);
   const renderer = await read(root, `dist/vendor/${module}`);
   const coreSource = await read(root, `dist/vendor/${core}`);
   assert.ok(renderer.includes(`./${core}`));
   assert.equal(renderer.includes("./three.core.min.js"), false);
   assert.equal(await read(root, "dist/vendor/three.module.js"), renderer, "old app URL must still load a renderer paired with its hashed core");
   assert.equal(await read(root, "dist/vendor/three.core.min.js"), coreSource, "old cached renderer dependency must remain available");
-  return { ...info, module, core, renderer, coreSource, vendorPaths: await readdir(join(root, "dist/vendor")) };
+  return { ...info, module, core, renderer, coreSource, leafletFiles, leafletSource, vendorPaths: await readdir(join(root, "dist/vendor")) };
 }
 
-test("dependency-only updates rotate the built source and complete Three graph while retaining current compatibility URLs", { timeout: 120_000 }, async () => {
+// Each run renders the entire catalog and minifies the deferred Leaflet module.
+test("dependency-only updates rotate the built source and complete Three graph while retaining current compatibility URLs", { timeout: 240_000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), "rwn-vendor-cache-"));
   try {
     for (const path of ["src", "public", "scripts", "index.html", "package.json"]) await cp(path, join(root, path), { recursive: true });
     await mkdir(join(root, "node_modules/three/build"), { recursive: true });
-    // Copy vendor bytes, never symlink them: mutate only this synthetic fixture.
+    // Link read-only build dependencies. The Three files we mutate must be
+    // private copies so the test can never modify the installed package.
+    for (const name of ["terser", "leaflet"]) {
+      await symlink(resolve("node_modules", name), join(root, "node_modules", name), "dir");
+    }
     for (const name of ["three.module.min.js", "three.core.min.js"]) {
       await cp(`node_modules/three/build/${name}`, join(root, `node_modules/three/build/${name}`));
     }
@@ -60,7 +79,8 @@ test("dependency-only updates rotate the built source and complete Three graph w
     assert.equal(warmCache.has(`/vendor/${after.module}`), false, "new renderer cannot reuse an old vendor cache entry");
     assert.equal(warmCache.has(`/vendor/${after.core}`), false, "new renderer cannot load the old cached core");
     assert.ok(after.coreSource.endsWith("// synthetic dependency-only update\n"));
-    assert.deepEqual(after.vendorPaths.sort(), [after.module, after.core, "three.module.js", "three.core.min.js"].sort());
+    assert.equal(after.leafletSource, before.leafletSource, "Three updates must not alter Leaflet");
+    assert.deepEqual(after.vendorPaths.sort(), [...after.leafletFiles, after.module, after.core, "three.module.js", "three.core.min.js"].sort());
   } finally {
     await rm(root, { recursive: true, force: true });
   }

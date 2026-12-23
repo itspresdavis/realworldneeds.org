@@ -55,23 +55,23 @@ test("homepage uses one final presentation system and plain organizational langu
   assert.doesNotMatch(html, /\/src\/professional\.css\?v=/);
   assert.doesNotMatch(presentation, /href=\"\/src\/professional\.css/);
   assert.match(copy, /Find help/);
-  const helpCopy = /Look for food, shelter, clothing and other essentials\. Contact the provider directly\./;
+  const helpCopy = /Free food, water, clothing, shelter and healthcare\. Search by need or place to find a service and how to reach it\./;
   assert.match(copy, helpCopy);
   assert.match(html, helpCopy);
   assert.match(copy, /Browse the directory/);
-  assert.match(copy, /A quick call can save you a trip\./);
+  assert.match(copy, /Contact local emergency services\. This directory is not an emergency service\./);
   assert.doesNotMatch(copy, /care-drawing\.svg/);
   assert.doesNotMatch(refinement, /No account|No paywall|Original sources/);
 });
 
 test("generated public pages use the same official mark and compact shared presentation", async () => {
   const directory = await readFile("dist/directory/index.html", "utf8");
-  const pages = await readFile("public/professional-pages.css", "utf8");
+  const pages = await readFile("public/finish-directory.css", "utf8");
 
   assert.match(directory, /\/brand\/rwn-logo-192\.png/);
   assert.match(directory, /\/professional-pages\.[a-f0-9]{12}\.css\?v=/);
-  assert.match(directory, /Find a service in the directory\./);
+  assert.match(directory, /<h1>Find free help<\/h1>/);
   assert.doesNotMatch(directory, /Text directory/);
-  assert.match(pages, /--page-blue:\s*#24583e/);
-  assert.match(pages, /font-size:\s*clamp\(2\.35rem,4\.3vw,3\.8rem\)/);
+  assert.match(pages, /--dir-ink:\s*var\(--ui-ink\)/);
+  assert.match(pages, /font:\s*730 clamp\(2\.1rem, 4vw, 3\.65rem\)/);
 });

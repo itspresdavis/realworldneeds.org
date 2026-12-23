@@ -9,7 +9,8 @@ import { platformStatus } from "../src/data/platform.js";
 import { freeAccessLabel, freeAccessModels } from "../src/data/free-access.js";
 import { formatResourcePlace } from "../src/utils/geo.js";
 import { phoneLinks, phoneMarkup } from "../src/utils/phone.js";
-import { isContactOnly, hasMapCoordinates, contactOnlyNotice } from "../src/utils/resource-location.js";
+import { isMappableSite } from "../src/utils/map-precision.js";
+import { isContactOnly, contactOnlyNotice } from "../src/utils/resource-location.js";
 import { sourceClosureNotice, sourceClosureMarkup, availabilityInstructions } from "../src/utils/source-status.js";
 import { summarizeCoverage } from '../scripts/coverage-report.mjs';
 
@@ -75,10 +76,23 @@ async function renderService(fixture, platform = platformStatus) {
     platformStatus: platform,
     fixture, resources: [fixture], categories, sourceRegistry: [], serviceActions, serviceAccessSummary, validateServiceAccess,
     freeAccessLabel, freeAccessModels, formatResourcePlace, phoneLinks, phoneMarkup,
-    isContactOnly, hasMapCoordinates, contactOnlyNotice,
+    isContactOnly, isMappableSite, contactOnlyNotice,
     sourceClosureNotice, sourceClosureMarkup, availabilityInstructions, resourceDescription, summarizeCoverage
   });
 }
+
+test("service pages expose map actions only for eligible physical sites", async () => {
+  const site = resources.find(record => record.id === "paris-water-450019158");
+  assert.ok(site);
+  const html = await renderService(site);
+  assert.ok(html.includes(`href="/#resource=${site.id}"`));
+  assert.ok(html.includes(`ll=${encodeURIComponent(site.lat + "," + site.lng)}`));
+  assert.ok(html.includes(`query=${encodeURIComponent(site.lat + "," + site.lng)}`));
+  for (const record of [closed, resources.find(row => row.id === "philly-food-31")]) {
+    assert.ok(record);
+    assert.doesNotMatch(await renderService(record), /href="(?:\/#resource=|https:\/\/(?:maps\.apple\.com|www\.google\.com\/maps)\/)/);
+  }
+});
 
 test("the actual service template escapes source/name text in metadata and JSON-LD", async () => {
   const fixture = { ...closed, name: 'Example "centre" & </script><script>alert(1)</script>', sourceName: 'Publisher "quoted" & <unsafe>' };

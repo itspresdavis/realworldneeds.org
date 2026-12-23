@@ -28,7 +28,7 @@ test("built homepage contains useful server-visible finder content before JavaSc
   const html = await text("dist/index.html");
   assert.match(html, /<main class="preboot-finder"/);
   assert.match(html, /Find help/);
-  assert.match(html, /Look for food, shelter, clothing and other essentials/);
+  assert.match(html, /Free food, water, clothing, shelter and healthcare/);
   assert.match(html, /\/directory\/help\/food/);
   assert.match(html, /href="\/directory"><strong>Find Help<\/strong>/);
   assert.doesNotMatch(html, /No account required\. No paywall/);
